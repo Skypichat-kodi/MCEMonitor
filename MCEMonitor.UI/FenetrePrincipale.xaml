@@ -621,7 +621,7 @@
                                         </Grid>
 
                                         <TextBlock Style="{StaticResource Aide}" Margin="0,4,0,0"
-                                                   Text="{loc:Tr 'Laissez un sous-domaine vide pour ne pas publier ce module. Les ports sont ceux des serveurs web de chaque module ; une autre machine se déclare par « Autres serveurs ».'}" />
+                                                   Text="{loc:Tr 'Cochez un module pour le publier : son adresse suit le domaine saisi ci-dessus. Une autre machine se déclare par « Autres serveurs ».'}" />
 
                                         <CheckBox x:Name="chkHttpsDdns"
                                                   Content="{loc:Tr 'Mettre à jour l’adresse IP des sous-domaines (toutes les 15 minutes)'}"
