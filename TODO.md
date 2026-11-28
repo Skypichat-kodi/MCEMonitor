@@ -102,7 +102,8 @@ _(rien)_
     acheté le jour même met de quelques heures à deux jours à être connu de tous les résolveurs
   - **À vérifier demain** : les quatre sous-domaines répondent depuis un réseau extérieur (téléphone en
     4G, Wi-Fi coupé), et `http://` bascule bien en `https://`
-  - **À révoquer** : les jetons Infomaniak collés en clair pendant la mise au point
+  - **Jetons révoqués** le 2026-11-28 : ceux collés en clair pendant la mise au point ne sont plus
+    valides
   - **MyAutoDNS** n a plus de rôle : `skypichat.mooo.com` peut être abandonné, et le logiciel désinstallé une
     fois l accès par `mcemonitor.org` confirmé
   - **Priorité** : 🟡 moyenne
