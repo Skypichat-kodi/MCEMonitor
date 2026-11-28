@@ -3448,6 +3448,9 @@ namespace MCEMonitor.UI
             if (!actif)
             {
                 txtHttpsEtat.Text = LanguageManager.Get("Accès distant désactivé") ?? "Accès distant désactivé";
+                txtHttpsEtat.Foreground = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(160, 160, 160));
+
                 AfficherPastillePasserelle(false, false);
                 BoutonDemarrerPasserelle.IsEnabled = false;
                 BoutonArreterPasserelle.IsEnabled  = false;
@@ -3461,6 +3464,12 @@ namespace MCEMonitor.UI
             txtHttpsEtat.Text = enMarche
                 ? (LanguageManager.Get("Passerelle en marche") ?? "Passerelle en marche")
                 : (LanguageManager.Get("Passerelle à l’arrêt") ?? "Passerelle à l’arrêt");
+
+            // Le texte prend la même couleur que la pastille : un état en marche se lit
+            // en vert, un état interrompu en ambre.
+            txtHttpsEtat.Foreground = new System.Windows.Media.SolidColorBrush(
+                enMarche ? System.Windows.Media.Color.FromRgb(76, 175, 80)
+                         : System.Windows.Media.Color.FromRgb(230, 150, 30));
 
             AfficherPastillePasserelle(true, enMarche);
 
