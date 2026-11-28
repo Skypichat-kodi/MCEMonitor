@@ -180,14 +180,16 @@ La configuration **SMTP est également commune** à tous les modules : un seul f
 
 Chaque service embarque un serveur HTTP autonome, désactivable, avec sa propre page :
 
-| Module | Port par défaut | Authentification |
+| Module | Plage de ports | Authentification |
 |---|---|---|
-| MediaMonitor | 8081 | login + session (15 min) |
-| SystemMonitor | 8083 | login + session (15 min) |
-| RomMonitor | 8085 | login + session (15 min) |
-| NetMonitor | 8086 | login + session + **OTP par email** (optionnel) |
+| MediaMonitor | 11000 – 11050 | login + session (15 min) |
+| SystemMonitor | 13000 – 13050 | login + session (15 min) |
+| RomMonitor | 12000 – 12050 | login + session (15 min) |
+| NetMonitor | 14000 – 14050 | login + session + **OTP par email** (optionnel) |
 
-> Les ports ci-dessus sont ceux du code ; le fichier `*.web.config` peut les changer.
+> Chaque module réserve sa plage, dans le service comme dans l'interface : une valeur hors plage,
+> venue d'un fichier modifié à la main, est ramenée au défaut et signalée au journal. Ces plages
+> permettent à la passerelle HTTPS de retrouver un module sans connaître son port exact.
 
 - **Sessions** : cookie `HttpOnly`, `SameSite=Strict`, 15 minutes, qualifié par le port
   (deux instances sur le même hôte ne se marchent pas dessus).
@@ -202,6 +204,25 @@ Chaque service embarque un serveur HTTP autonome, désactivable, avec sa propre 
 - Les pages sont servies avec `Cache-Control: no-store` : modifier un template puis
   redémarrer le service suffit, sans recompiler.
 
+### Accès distant HTTPS
+
+Une machine du réseau peut publier tous les modules en HTTPS sous un nom de domaine, avec un
+certificat Let's Encrypt reconnu partout. L'onglet **HTTPS** de l'interface pilote l'ensemble ;
+décoché, il est inerte — aucun binaire lancé, aucun port ouvert.
+
+- **certificat wildcard** obtenu par défi DNS avec `lego` : aucun port à ouvrir, et
+  `*.exemple.org` couvre tous les sous-domaines d'un seul niveau ;
+- **passerelle `Caddy`** : un site par sous-domaine, relais vers le module, HSTS, redirection
+  `http://` ; tâche planifiée au démarrage de la machine ;
+- **autres machines du réseau** : déclarées dans une fenêtre dédiée, publiées sous des noms
+  aplatis (`netmonitor-mce-salon.exemple.org`), avec détection automatique — le nom par
+  résolution inverse, le type de module par le realm annoncé par son `401` ;
+- **enregistrements A** entretenus par l'API du fournisseur DNS, sans intervention ;
+- **renouvellement** quotidien, qui ne fait rien tant qu'il reste plus de trente jours ;
+- un seul port exposé sur la box : le **443**.
+
+Les modules lisent `X-Forwarded-Proto` pour construire leurs liens entre eux en HTTPS.
+
 ## 10. Clients Windows et Android
 
 Le **client Windows** (`MCEMonitorClient`) se connecte aux serveurs déclarés dans sa
@@ -212,6 +233,12 @@ périodique) et `Tray` (notifications). La liste des serveurs est stockée dans
 
 Le **client Android** (MAUI) fait de même sur mobile ; il consomme les routes API en lecture
 seule. Voir `BuildAndroid.bat`.
+
+Les deux clients partagent le **même format d'export JSON** (identifiants en clair), ce qui
+permet de transférer les serveurs d'un appareil à l'autre : le client Windows propose
+« Configuration pour Android » dans son dialogue d'export, et sait relire ce même fichier à
+l'import. Le format `.config` propre à Windows reste disponible, avec son mot de passe chiffré
+en DPAPI — donc illisible ailleurs.
 
 ## 11. Internationalisation
 
@@ -266,9 +293,13 @@ chaque fenêtre plutôt que mutualisés, pour éviter tout couplage entre module
 - **Tâches planifiées plutôt que services Windows.** Les modules tournent via `schtasks`,
 crées par l'application. Cela simplifie la désinstallation et évite un service noyau
 supplémentaire.
-- **HTTPS abandonné** pour les interfaces web : en réseau local privé, le certificat
-auto-signé imposait une installation manuelle sur chaque navigateur pour un gain marginal.
-La sécurité repose sur Basic Auth + session + OTP (NetMonitor) et sur le filtrage réseau.
+- **HTTPS par une passerelle unique.** Une machine expose le 443 et porte le certificat ; les
+modules continuent de servir du HTTP en local, sur leur plage de ports. Conséquence assumée :
+une seule machine peut publier un domaine, et les autres s'y déclarent. Le certificat vient
+de Let's Encrypt par défi DNS, ce qui évite d'ouvrir un port supplémentaire et autorise le
+wildcard.
+- **Plages de ports par module.** Chacun réserve son intervalle, ce qui permet à la passerelle
+de le retrouver en balayant quelques dizaines de ports, sans configuration préalable.
 - **Pages web chargées depuis le disque** : les templates sont lus dans
 `ProgramData\MCEMonitor\Templates` et mis en cache en mémoire. Modifier un template impose
 donc un redémarrage du service, mais aucune recompilation.
@@ -285,6 +316,9 @@ un JavaScript périmé après une mise à jour.
 | Capture réseau inactive | Pilote WinDivert bloqué (antivirus, `STOP_PENDING`) : voir le journal `NetMonitor.Service.log` |
 | Températures absentes | PawnIO non installé |
 | Données GeoIP absentes pendant 24 h | Quota de l'API atteint : le service reprend automatiquement (mention `[GEOIP] Quota épuisé` dans le journal) |
+| Page HTTPS en erreur 502 | La passerelle répond mais le module est muet : vérifier que son service tourne et que son serveur web est activé |
+| `ERR_CERT_AUTHORITY_INVALID` | Un autre serveur occupe le 443 sur la machine (`netstat -ano | findstr ":443"`, puis `tasklist`) |
+| Nom publié introuvable, innerrivable depuis le LAN | Cache négatif du routeur : comparer `nslookup <nom> 8.8.8.8` et la résolution locale |
 
 Les journaux sont dans `C:\ProgramData\MCEMonitor\Logs\`.
 
@@ -296,8 +330,9 @@ Les journaux sont dans `C:\ProgramData\MCEMonitor\Logs\`.
 
 ## 16. État du projet
 
-- Versionnement `vX.Y.Z`, tag automatique tous les 100 commits (`GitVersion.yml`).
-- Le client Android est en pause.
+- Versionnement `vX.Y.Z`, tag automatique (`GitVersion.yml`). Chaque série mineure marque un
+  grand changement : **2.x** WinForms, **3.0.x** WPF, **3.5.x** HTTPS.
+- Dernière version publiée : **3.5.2**, l'accès distant HTTPS.
 - Le `TODO.md` recense les chantiers en cours et les points d'hygiène connus.
 
 ## 17. Licence
