@@ -2588,7 +2588,11 @@ namespace MCEMonitor.UI
                 _champsDns[champ.Cle] = boite;
             }
 
-            txtHttpsAide.Text = fournisseur.Aide;
+            // Le fournisseur ne fournit plus d adresse : le jeton s obtient dans son
+            // espace client, et l explication vaut pour les sept.
+            txtHttpsAide.Text = LanguageManager.Get(
+                "Le jeton autorise MCEMonitor à écrire dans la zone DNS de votre domaine : c’est lui qui crée les enregistrements et permet d’obtenir le certificat sans ouvrir de port. Il se crée dans l’espace client de votre fournisseur de nom de domaine, avec les droits de lecture et d’écriture sur la zone. Il est chiffré sur cette machine et n’est jamais réaffiché.")
+                ?? "Le jeton autorise MCEMonitor à écrire dans la zone DNS de votre domaine.";
         }
 
         /// <summary>Reporte les valeurs affichées dans le dictionnaire d identifiants.</summary>

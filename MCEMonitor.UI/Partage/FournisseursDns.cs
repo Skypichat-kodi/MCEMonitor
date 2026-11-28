@@ -50,16 +50,12 @@ namespace MCEMonitor.UI.Partage
         /// <summary>Nom affiché dans la liste. Nom propre, non traduit.</summary>
         public string Nom { get; }
 
-        /// <summary>Page où trouver les clés.</summary>
-        public string Aide { get; }
-
         public IReadOnlyList<ChampDns> Champs { get; }
 
-        public FournisseurDns(string id, string nom, string aide, params ChampDns[] champs)
+        public FournisseurDns(string id, string nom, params ChampDns[] champs)
         {
             Id = id;
             Nom = nom;
-            Aide = aide;
             Champs = champs;
         }
 
@@ -79,35 +75,28 @@ namespace MCEMonitor.UI.Partage
             // En tête : c’est le fournisseur de Christophe, et donc le choix par
             // défaut quand le fichier ne dit rien.
             new("infomaniak", "Infomaniak",
-                "https://manager.infomaniak.com/v3/ng/profile/user/token/list",
                 new ChampDns("INFOMANIAK_ACCESS_TOKEN", "Jeton d’API (dns:read, dns:write)", "jeton créé dans le manager")),
 
             new("cloudflare", "Cloudflare",
-                "https://dash.cloudflare.com/profile/api-tokens",
                 new ChampDns("CLOUDFLARE_DNS_API_TOKEN", "Jeton d’API (DNS:Edit)", "jeton créé dans les profils API")),
 
             new("ovh", "OVH",
-                "https://www.ovh.com/manager/",
                 new ChampDns("OVH_APPLICATION_KEY", "Application key", "clé d’application"),
                 new ChampDns("OVH_APPLICATION_SECRET", "Application secret", "secret d’application"),
                 new ChampDns("OVH_CONSUMER_KEY", "Consumer key", "consumer key"),
                 new ChampDns("OVH_ENDPOINT", "Endpoint", "ovh-eu", secret: false, defaut: "ovh-eu")),
 
             new("gandi", "Gandi",
-                "https://account.gandi.net/",
                 new ChampDns("GANDI_API_KEY", "Clé d’API", "clé d’API Gandi")),
 
             new("namecheap", "Namecheap",
-                "https://ap.www.namecheap.com/settings/tools/apiaccess/",
                 new ChampDns("NAMECHEAP_API_USER", "Utilisateur d’API", "nom d’utilisateur", secret: false),
                 new ChampDns("NAMECHEAP_API_KEY", "Clé d’API", "clé d’API")),
 
             new("desec", "deSEC",
-                "https://desec.io/tokens",
                 new ChampDns("DESEC_TOKEN", "Jeton de domaine", "x-…")),
 
             new("hetzner", "Hetzner",
-                "https://dns.hetzner.com/settings/api-token",
                 new ChampDns("HETZNER_API_TOKEN", "Jeton d’API", "jeton Hetzner"))
         };
 
