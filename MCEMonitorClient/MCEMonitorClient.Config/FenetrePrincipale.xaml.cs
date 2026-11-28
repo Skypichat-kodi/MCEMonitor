@@ -279,9 +279,14 @@ namespace MCEMonitorClient.Config
             var dlg = new Microsoft.Win32.SaveFileDialog
             {
                 Title      = LanguageManager.Get("Exporter la configuration") ?? "Exporter la configuration",
-                Filter     = "Configuration MCEMonitorClient (*.config)|*.config|Tous les fichiers (*.*)|*.*",
-                FileName   = $"MCEMonitorClient_{DateTime.Now:yyyy-MM-dd}.config",
-                DefaultExt = "config",
+
+                // Le JSON vient en tete : c est la seule forme que le client Android sait
+                // lire. Le .config reste disponible pour une sauvegarde propre à Windows.
+                Filter     = "Configuration pour Android (*.json)|*.json|"
+                           + "Configuration MCEMonitorClient (*.config)|*.config|"
+                           + "Tous les fichiers (*.*)|*.*",
+                FileName   = $"MCEMonitorClient_{DateTime.Now:yyyy-MM-dd}.json",
+                DefaultExt = "json",
                 AddExtension = true,
                 OverwritePrompt = true
             };
@@ -289,12 +294,28 @@ namespace MCEMonitorClient.Config
             if (dlg.ShowDialog(this) != true)
                 return;
 
-            // Le fichier courant est réécrit avant d'être copié, comme avant.
+            // Le fichier courant est réécrit avant d'être copié ou converti.
             if (!ServerConfigStore.Save(_config)) { MessageErreurSauvegarde(); return; }
 
             try
             {
-                File.Copy(ServerConfigStore.GetConfigPath(), dlg.FileName, overwrite: true);
+                if (dlg.FileName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Le format Android porte les identifiants en clair : il faut le dire
+                    // avant d écrire le fichier, pas après.
+                    var accord = Boite.Show(this,
+                        LanguageManager.Get("Ce fichier contiendra les identifiants des serveurs en clair, pour que le client Android puisse les relire.\n\nConservez-le en lieu sûr et ne le partagez pas.")
+                        ?? "Ce fichier contiendra les identifiants des serveurs en clair.",
+                        LanguageManager.Get("Exporter pour Android") ?? "Exporter pour Android",
+                        MessageBoxButton.OKCancel, MessageBoxImage.Warning);
+
+                    if (accord != MessageBoxResult.OK)
+                        return;
+
+                    EcrireExportAndroid(dlg.FileName);
+                }
+                else
+                    File.Copy(ServerConfigStore.GetConfigPath(), dlg.FileName, overwrite: true);
 
                 Boite.Show(this,
                     string.Format(
@@ -309,6 +330,38 @@ namespace MCEMonitorClient.Config
                     LanguageManager.Get("Erreur") ?? "Erreur",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        /// <summary>
+        /// Export au format du client Android : mêmes noms de champs, identifiants en
+        /// clair. Le fichier .config de Windows porte un mot de passe chiffré en DPAPI
+        /// machine, qu aucune autre machine — et surtout aucun téléphone — ne peut relire.
+        /// </summary>
+        private void EcrireExportAndroid(string chemin)
+        {
+            var export = new
+            {
+                pollIntervalSeconds = _config.PollIntervalSeconds,
+                notifyOnStateChange = _config.NotifyOnStateChange,
+                playSoundOnCritical = _config.PlaySoundOnCritical,
+                servers = _config.Servers.Select(s => new
+                {
+                    id          = s.Id,
+                    name        = s.Name,
+                    baseUrl     = s.BaseUrl,
+                    port        = s.Port,
+                    username    = s.Username,
+                    password    = s.Password,
+                    serviceType = s.ServiceType,
+                    enabled     = s.Enabled
+                }).ToList()
+            };
+
+            File.WriteAllText(chemin, JsonSerializer.Serialize(export, new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+            }));
         }
 
         private void SurImporter(object sender, RoutedEventArgs e)
