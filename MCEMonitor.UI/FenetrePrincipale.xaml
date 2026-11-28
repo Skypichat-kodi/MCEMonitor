@@ -487,14 +487,6 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <!-- Marque de disponibilité : verte quand le module répond sur son port. -->
-                                                <TextBlock x:Name="MarqueHttpsNet"
-                                                           Text=""
-                                                           Width="14"
-                                                           FontSize="12"
-                                                           FontWeight="Bold"
-                                                           VerticalAlignment="Center"
-                                                           Foreground="#4CAF50" />
                                                 <CheckBox x:Name="chkHttpsPublierNetMonitor"
                                                           Content="{loc:Tr 'NetMonitor :'}"
                                                           Foreground="{StaticResource Texte}"
@@ -506,10 +498,21 @@
                                             <TextBlock x:Name="txtHttpsSousNet" Grid.Column="2"
                                                        VerticalAlignment="Center"
                                                        Foreground="{StaticResource Texte}" />
-                                            <TextBox x:Name="txtHttpsCibleNet" Grid.Column="1"
-                                                       Style="{StaticResource ChampParametre}"
-                                                       Width="70"
-                                                       Margin="0,0,12,0" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <!-- Marque de disponibilité : verte quand le module répond sur son port. -->
+                                                <TextBlock x:Name="MarqueHttpsNet"
+                                                           Text=""
+                                                           Width="14"
+                                                           Margin="0,0,6,0"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="#4CAF50" />
+                                                <TextBox x:Name="txtHttpsCibleNet"
+                                                           Style="{StaticResource ChampParametre}"
+                                                           Width="70"
+                                                           Margin="0,0,12,0" />
+                                            </StackPanel>
                                         </Grid>
                                         <Grid Margin="0,0,0,8">
                                             <Grid.ColumnDefinitions>
@@ -519,14 +522,6 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <!-- Marque de disponibilité : verte quand le module répond sur son port. -->
-                                                <TextBlock x:Name="MarqueHttpsRom"
-                                                           Text=""
-                                                           Width="14"
-                                                           FontSize="12"
-                                                           FontWeight="Bold"
-                                                           VerticalAlignment="Center"
-                                                           Foreground="#4CAF50" />
                                                 <CheckBox x:Name="chkHttpsPublierRomMonitor"
                                                           Content="{loc:Tr 'RomMonitor :'}"
                                                           Foreground="{StaticResource Texte}"
@@ -538,10 +533,21 @@
                                             <TextBlock x:Name="txtHttpsSousRom" Grid.Column="2"
                                                        VerticalAlignment="Center"
                                                        Foreground="{StaticResource Texte}" />
-                                            <TextBox x:Name="txtHttpsCibleRom" Grid.Column="1"
-                                                       Style="{StaticResource ChampParametre}"
-                                                       Width="70"
-                                                       Margin="0,0,12,0" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <!-- Marque de disponibilité : verte quand le module répond sur son port. -->
+                                                <TextBlock x:Name="MarqueHttpsRom"
+                                                           Text=""
+                                                           Width="14"
+                                                           Margin="0,0,6,0"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="#4CAF50" />
+                                                <TextBox x:Name="txtHttpsCibleRom"
+                                                           Style="{StaticResource ChampParametre}"
+                                                           Width="70"
+                                                           Margin="0,0,12,0" />
+                                            </StackPanel>
                                         </Grid>
                                         <Grid Margin="0,0,0,8">
                                             <Grid.ColumnDefinitions>
@@ -551,14 +557,6 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <!-- Marque de disponibilité : verte quand le module répond sur son port. -->
-                                                <TextBlock x:Name="MarqueHttpsSystem"
-                                                           Text=""
-                                                           Width="14"
-                                                           FontSize="12"
-                                                           FontWeight="Bold"
-                                                           VerticalAlignment="Center"
-                                                           Foreground="#4CAF50" />
                                                 <CheckBox x:Name="chkHttpsPublierSystemMonitor"
                                                           Content="{loc:Tr 'SystemMonitor :'}"
                                                           Foreground="{StaticResource Texte}"
@@ -570,10 +568,21 @@
                                             <TextBlock x:Name="txtHttpsSousSystem" Grid.Column="2"
                                                        VerticalAlignment="Center"
                                                        Foreground="{StaticResource Texte}" />
-                                            <TextBox x:Name="txtHttpsCibleSystem" Grid.Column="1"
-                                                       Style="{StaticResource ChampParametre}"
-                                                       Width="70"
-                                                       Margin="0,0,12,0" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <!-- Marque de disponibilité : verte quand le module répond sur son port. -->
+                                                <TextBlock x:Name="MarqueHttpsSystem"
+                                                           Text=""
+                                                           Width="14"
+                                                           Margin="0,0,6,0"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="#4CAF50" />
+                                                <TextBox x:Name="txtHttpsCibleSystem"
+                                                           Style="{StaticResource ChampParametre}"
+                                                           Width="70"
+                                                           Margin="0,0,12,0" />
+                                            </StackPanel>
                                         </Grid>
                                         <Grid Margin="0,0,0,8">
                                             <Grid.ColumnDefinitions>
@@ -583,14 +592,6 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <!-- Marque de disponibilité : verte quand le module répond sur son port. -->
-                                                <TextBlock x:Name="MarqueHttpsMedia"
-                                                           Text=""
-                                                           Width="14"
-                                                           FontSize="12"
-                                                           FontWeight="Bold"
-                                                           VerticalAlignment="Center"
-                                                           Foreground="#4CAF50" />
                                                 <CheckBox x:Name="chkHttpsPublierMediaMonitor"
                                                           Content="{loc:Tr 'MediaMonitor :'}"
                                                           Foreground="{StaticResource Texte}"
@@ -602,10 +603,21 @@
                                             <TextBlock x:Name="txtHttpsSousMedia" Grid.Column="2"
                                                        VerticalAlignment="Center"
                                                        Foreground="{StaticResource Texte}" />
-                                            <TextBox x:Name="txtHttpsCibleMedia" Grid.Column="1"
-                                                       Style="{StaticResource ChampParametre}"
-                                                       Width="70"
-                                                       Margin="0,0,12,0" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <!-- Marque de disponibilité : verte quand le module répond sur son port. -->
+                                                <TextBlock x:Name="MarqueHttpsMedia"
+                                                           Text=""
+                                                           Width="14"
+                                                           Margin="0,0,6,0"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="#4CAF50" />
+                                                <TextBox x:Name="txtHttpsCibleMedia"
+                                                           Style="{StaticResource ChampParametre}"
+                                                           Width="70"
+                                                           Margin="0,0,12,0" />
+                                            </StackPanel>
                                         </Grid>
 
                                         <TextBlock Style="{StaticResource Aide}" Margin="0,4,0,0"
