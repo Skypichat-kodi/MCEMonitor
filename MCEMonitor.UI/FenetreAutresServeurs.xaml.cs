@@ -185,13 +185,12 @@ namespace MCEMonitor.UI
             bloc.Actualiser = new Button
             {
                 Content   = "↻",
-                Style     = StyleDe("BoutonFantome"),
-                Width     = 38,
-                Height    = 30,
+                Style     = StyleDe("BoutonFleche"),
+                Width     = 42,
+                Height    = 32,
                 Padding   = new Thickness(0),
-                FontSize  = 24,
+                FontSize  = 28,
                 FontWeight = FontWeights.Bold,
-                Foreground = new SolidColorBrush(Color.FromRgb(76, 175, 80)),
                 Margin    = new Thickness(6, 0, 0, 0),
                 ToolTip   = L("Réactualiser la détection")
             };
