@@ -96,17 +96,6 @@ _(rien)_
 
 ### 🟡 Planifié
 
-- [ ] **Confirmer l accès public par mcemonitor.org** *(relevé du 2026-11-27 au soir)*
-  - La chaîne est complète et vérifiée en local sur MCE-SERVER : certificat, relais, redirection 301,
-    enregistrements A entretenus. Seule la **propagation DNS** manquait au moment du test — un domaine
-    acheté le jour même met de quelques heures à deux jours à être connu de tous les résolveurs
-  - **À vérifier demain** : les quatre sous-domaines répondent depuis un réseau extérieur (téléphone en
-    4G, Wi-Fi coupé), et `http://` bascule bien en `https://`
-  - **Jetons révoqués** le 2026-11-28 : ceux collés en clair pendant la mise au point ne sont plus
-    valides
-  - **MyAutoDNS** n a plus de rôle : `skypichat.mooo.com` peut être abandonné, et le logiciel désinstallé une
-    fois l accès par `mcemonitor.org` confirmé
-  - **Priorité** : 🟡 moyenne
 
 - [ ] **Nettoyer les noms de la zone devenus inutiles** *(question du 2026-11-28)*
   - Le DDNS ne fait que lire, créer et modifier : `LireIpPubliqueAsync`, `LireEnregistrementsAAsync`,
@@ -356,6 +345,19 @@ que c est cet ordre qui rend la lecture utile.
 - **l enregistrement des réglages ne régénérait pas le Caddyfile non plus.** Seul le bouton « Démarrer la
   passerelle » le faisait. Avec la cause précédente, cela voulait dire qu aucune modification de domaine,
   de port ou de machine n avait d effet tant qu on ne cliquait pas sur Démarrer
+
+**Vérifié depuis l extérieur, et l ancien DDNS abandonné.** Treize sites répondent en HTTPS sur quatre
+machines : les quatre de MCE-SERVER, trois sur `mce11-salon`, trois sur `w11-mel`, trois sur
+`tof-dell-port`. *MediaMonitor n existe que sur MCE-SERVER ; les noms publiés par erreur sur les autres ont été
+retirés du Caddyfile, leurs enregistrements A sont laissés pour les tests.*
+
+**Les ports HTTP sont fermés** dans la box : 11001, 12001, 13001, 14001 et les anciens 8081/8085 ne répondent
+plus depuis l extérieur. Seul le 443 reste ouvert. Le port 80 aussi reste fermé, donc `http://` ne bascule
+pas — décision assumée, l HTTPS direct suffit.
+
+**MyAutoDNS n a plus de rôle** : MCEMonitor et la boîte mail passent par `mcemonitor.org`. `skypichat.mooo.com`
+peut être abandonné et le logiciel désinstallé.
+
 
 **Les liens entre modules suivent le schéma.** En HTTPS, les boutons de la barre de navigation
 renvoyaient vers `http://<hote>:<port>/` : un port interne, en clair, sur un nom qui ne correspond à aucun
