@@ -13,7 +13,8 @@ namespace MCEMonitor.UI.Partage
     /// <summary>
     /// Maintient à jour l'enregistrement A des sous-domaines publiés.
     ///
-    /// Remplace le DDNS d'Afraid.org : l'IP publique change, le nom doit suivre.
+    /// Entretient le nom quand l'adresse IP publique n'est pas fixe : elle change,
+    /// et le nom doit suivre.
     /// Passe par l'API Infomaniak, avec le même jeton que le certificat — les
     /// portées dns:read et dns:write couvrent la lecture comme l'écriture.
     /// </summary>

@@ -629,7 +629,7 @@
                                                   Margin="0,12,0,0" />
 
                                         <TextBlock Style="{StaticResource Aide}" Margin="0,4,0,0"
-                                                   Text="{loc:Tr 'Sans cela, un changement d’adresse IP publique coupe l’accès jusqu’à ce qu’on la corrige à la main. Remplace le DDNS d’Afraid.org.'}" />
+                                                   Text="{loc:Tr 'À cocher si l’adresse IP publique n’est pas fixe : sans cela, un changement couperait l’accès jusqu’à ce qu’on la corrige à la main.'}" />
                                     </StackPanel>
                                 </Border>
 
