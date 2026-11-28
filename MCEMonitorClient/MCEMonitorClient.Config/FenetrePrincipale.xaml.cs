@@ -369,7 +369,10 @@ namespace MCEMonitorClient.Config
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
                 Title        = LanguageManager.Get("Importer une configuration") ?? "Importer une configuration",
-                Filter       = "Configuration MCEMonitorClient (*.config)|*.config|Tous les fichiers (*.*)|*.*",
+                Filter       = "Configuration (*.config ; *.json)|*.config;*.json|"
+                             + "Configuration MCEMonitorClient (*.config)|*.config|"
+                             + "Configuration pour Android (*.json)|*.json|"
+                             + "Tous les fichiers (*.*)|*.*",
                 DefaultExt   = "config",
                 CheckFileExists = true,
                 Multiselect  = false
@@ -394,6 +397,18 @@ namespace MCEMonitorClient.Config
                         LanguageManager.Get("Erreur") ?? "Erreur",
                         MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
+                }
+
+                // Un fichier venu d Android porte « password » en clair, que le modèle
+                // range dans PasswordLegacy. Sans cette reprise, la sauvegarde écrirait
+                // un mot de passe chiffré vide et les serveurs resteraient muets.
+                foreach (var serveur in importe.Servers)
+                {
+                    if (string.IsNullOrEmpty(serveur.Password) &&
+                        !string.IsNullOrEmpty(serveur.PasswordLegacy))
+                    {
+                        serveur.Password = serveur.PasswordLegacy;
+                    }
                 }
 
                 MessageBoxResult confirm = Boite.Show(this,
