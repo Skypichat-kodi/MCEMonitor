@@ -176,15 +176,18 @@ namespace MCEMonitor.UI
             ligneIp.Children.Add(bloc.Detecter);
 
             // Petit bouton de réactualisation : les services peuvent avoir été
-            // démarrés après le premier essai, sans quitter la fenêtre.
+            // démarrés après le premier essai, sans quitter la fenêtre. Symbole seul,
+            // plus grand et en vert, sans le contour du bouton.
             bloc.Actualiser = new Button
             {
                 Content   = "↻",
-                Style     = StyleDe("BoutonSecondaire"),
-                Width     = 34,
+                Style     = StyleDe("BoutonFantome"),
+                Width     = 32,
                 Height    = 26,
                 Padding   = new Thickness(0),
-                FontSize  = 14,
+                FontSize  = 18,
+                FontWeight = FontWeights.Bold,
+                Foreground = new SolidColorBrush(Color.FromRgb(76, 175, 80)),
                 Margin    = new Thickness(6, 0, 0, 0),
                 ToolTip   = L("Réactualiser la détection")
             };
