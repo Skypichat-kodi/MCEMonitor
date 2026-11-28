@@ -184,14 +184,22 @@ namespace MCEMonitor.UI
             // plus grand et en vert, sans le contour du bouton.
             bloc.Actualiser = new Button
             {
-                Content   = "↻",
+                // Le glyphe est dans un TextBlock : le caractère ↻ tombe sous la ligne
+                // de base dans Segoe UI, et une marge négative est le seul moyen de le
+                // remonter sans déplacer le bouton lui-même.
+                Content = new TextBlock
+                {
+                    Text              = "↻",
+                    FontSize          = 28,
+                    FontWeight        = FontWeights.Bold,
+                    Margin            = new Thickness(0, -5, 0, 0),
+                    VerticalAlignment = VerticalAlignment.Center
+                },
                 Style     = StyleDe("BoutonFleche"),
-                Width     = 42,
-                Height    = 32,
+                Width     = 32,
+                Height    = 30,
                 Padding   = new Thickness(0),
-                FontSize  = 28,
-                FontWeight = FontWeights.Bold,
-                Margin    = new Thickness(6, 0, 0, 0),
+                Margin    = new Thickness(2, 0, 0, 0),
                 ToolTip   = L("Réactualiser la détection")
             };
             bloc.Actualiser.Click += SurActualiser;
