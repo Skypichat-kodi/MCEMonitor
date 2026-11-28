@@ -57,10 +57,11 @@ namespace MCEMonitor.UI.Partage
         /// </summary>
         private static IEnumerable<(string Sous, string Cible)> Candidats(HttpsConfig config)
         {
-            if (config.PublierNetMonitor)    yield return (config.SousNetMonitor,    config.CibleNetMonitor);
+            // Ordre des onglets, et des ports croissants : 11000, 12000, 13000, 14000.
+            if (config.PublierMediaMonitor)  yield return (config.SousMediaMonitor,  config.CibleMediaMonitor);
             if (config.PublierRomMonitor)    yield return (config.SousRomMonitor,    config.CibleRomMonitor);
             if (config.PublierSystemMonitor) yield return (config.SousSystemMonitor, config.CibleSystemMonitor);
-            if (config.PublierMediaMonitor)  yield return (config.SousMediaMonitor,  config.CibleMediaMonitor);
+            if (config.PublierNetMonitor)    yield return (config.SousNetMonitor,    config.CibleNetMonitor);
 
             foreach (var serveur in config.ServeursSupplementaires)
             {

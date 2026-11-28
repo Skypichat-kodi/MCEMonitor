@@ -25,9 +25,13 @@ namespace MCEMonitor.UI
     /// </summary>
     public partial class FenetreAutresServeurs : Window
     {
+        /// <summary>
+        /// Ordre des onglets de MCEMonitor, qui est aussi celui des ports :
+        /// 11000, 12000, 13000, 14000.
+        /// </summary>
         private static readonly string[] NomsModules =
         {
-            "NetMonitor", "RomMonitor", "SystemMonitor", "MediaMonitor"
+            "MediaMonitor", "RomMonitor", "SystemMonitor", "NetMonitor"
         };
 
         /// <summary>
@@ -182,10 +186,10 @@ namespace MCEMonitor.UI
             {
                 Content   = "↻",
                 Style     = StyleDe("BoutonFantome"),
-                Width     = 32,
-                Height    = 26,
+                Width     = 38,
+                Height    = 30,
                 Padding   = new Thickness(0),
-                FontSize  = 18,
+                FontSize  = 24,
                 FontWeight = FontWeights.Bold,
                 Foreground = new SolidColorBrush(Color.FromRgb(76, 175, 80)),
                 Margin    = new Thickness(6, 0, 0, 0),
