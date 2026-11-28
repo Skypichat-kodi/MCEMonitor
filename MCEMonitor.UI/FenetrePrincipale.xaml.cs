@@ -3346,24 +3346,78 @@ namespace MCEMonitor.UI
 
                     _rafraichissementPasserelle = true;
 
-                    try { await RafraichirEtatPasserelleAsync(); }
+                    try
+                    {
+                        await RafraichirEtatPasserelleAsync();
+                        await AfficherEtatModulesAsync();
+                    }
                     catch { }
                     finally { _rafraichissementPasserelle = false; }
                 };
             }
 
             _ = RafraichirEtatPasserelleAsync();
+            _ = AfficherEtatModulesAsync();
             _minuteurPasserelle.Start();
+        }
+
+        /// <summary>
+        /// Marque verte devant chaque module de cette machine, comme dans la fenêtre des
+        /// autres serveurs : il répond sur son port.
+        /// </summary>
+        private async Task AfficherEtatModulesAsync()
+        {
+            var essais = new (System.Windows.Controls.TextBlock Marque, string Cible)[]
+            {
+                (MarqueHttpsNet,    txtHttpsCibleNet.Text),
+                (MarqueHttpsRom,    txtHttpsCibleRom.Text),
+                (MarqueHttpsSystem, txtHttpsCibleSystem.Text),
+                (MarqueHttpsMedia,  txtHttpsCibleMedia.Text)
+            };
+
+            await Task.WhenAll(essais.Select(async essai =>
+            {
+                bool vivant = await ModuleRepondAsync(essai.Cible);
+                essai.Marque.Text = vivant ? "✔" : "";
+            }));
+        }
+
+        /// <summary>
+        /// Le module répond-il sur son port ? Un 401 prouve qu il est là et protégé ;
+        /// un 200 signale un module sans authentification. Le reste est un silence.
+        /// </summary>
+        private static async Task<bool> ModuleRepondAsync(string cible)
+        {
+            if (!int.TryParse(PortDeCible(cible), out int port) || port <= 0) return false;
+
+            try
+            {
+                using var client = new System.Net.Http.HttpClient
+                {
+                    Timeout = TimeSpan.FromSeconds(1)
+                };
+
+                using var reponse = await client.GetAsync($"http://127.0.0.1:{port}/api/summary");
+
+                return reponse.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                       || reponse.IsSuccessStatusCode;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private void ArreterVeillePasserelle() => _minuteurPasserelle?.Stop();
 
         private void AfficherPastillePasserelle(bool actif, bool enMarche)
         {
+            // Mêmes teintes que la pastille SMTP de l onglet Email, pour que deux
+            // états qui veulent dire la même chose se ressemblent.
             if (!actif)
             {
-                PastillePasserelle.Fill = (System.Windows.Media.Brush)
-                    (TryFindResource("TexteSecondaire") ?? System.Windows.Media.Brushes.Gray);
+                PastillePasserelle.Fill = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(160, 160, 160));
                 PastillePasserelle.ToolTip = LanguageManager.Get("Accès distant désactivé")
                                             ?? "Accès distant désactivé";
                 return;
@@ -3371,8 +3425,8 @@ namespace MCEMonitor.UI
 
             if (enMarche)
             {
-                PastillePasserelle.Fill = (System.Windows.Media.Brush)
-                    (TryFindResource("Succes") ?? System.Windows.Media.Brushes.Green);
+                PastillePasserelle.Fill = new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromRgb(76, 175, 80));
                 PastillePasserelle.ToolTip = LanguageManager.Get("Passerelle en marche")
                                             ?? "Passerelle en marche";
                 return;
@@ -3380,7 +3434,7 @@ namespace MCEMonitor.UI
 
             // Ambre : l'accès est voulu, mais Caddy ne répond pas.
             PastillePasserelle.Fill = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromRgb(0xFF, 0xB9, 0x00));
+                System.Windows.Media.Color.FromRgb(230, 150, 30));
             PastillePasserelle.ToolTip = LanguageManager.Get("Passerelle à l’arrêt")
                                         ?? "Passerelle à l’arrêt";
         }
@@ -4070,12 +4124,42 @@ namespace MCEMonitor.UI
                 .OfType<AssemblyInformationalVersionAttribute>()
                 .FirstOrDefault()?.InformationalVersion ?? "Inconnue";
 
-            // GitVersion produit « 2.3.11-7+Branch.main.Sha… » : on ne garde que le
-            // numéro de version, sans la branche ni le numéro de commit.
+            // GitVersion produit « 3.5.1+Branch.main.Sha.77a56de » : on garde le numéro
+            // de version, et le commit entre parenthèses.
+            //
+            // Le commit est indispensable depuis que les séries sont taguées : sans
+            // commits après le tag, GitVersion n ajoute plus de quatrième nombre, et
+            // deux binaires différents annoncent tous deux « 3.5.1 ».
             string versionAffichable = versionComplete.Split('+')[0].Split('-')[0];
+            string commit = CommitCourt(versionComplete);
 
-            TexteVersion.Text = "Version " + versionAffichable;
+            TexteVersion.Text = commit.Length > 0
+                ? $"Version {versionAffichable} ({commit})"
+                : "Version " + versionAffichable;
+
             TexteLicence.Text = LicenceMit;
+        }
+
+        /// <summary>
+        /// Sept premiers caractères du commit, extraits de l InformationalVersion
+        /// (« …Sha.77a56de »). Chaîne vide si l information n y figure pas.
+        /// </summary>
+        private static string CommitCourt(string versionComplete)
+        {
+            int marque = versionComplete.IndexOf("Sha.", StringComparison.OrdinalIgnoreCase);
+            if (marque < 0) return "";
+
+            string reste = versionComplete.Substring(marque + 4).Trim();
+
+            var propre = new System.Text.StringBuilder();
+            foreach (char c in reste)
+            {
+                if (!Uri.IsHexDigit(c)) break;
+                propre.Append(c);
+            }
+
+            string hash = propre.ToString();
+            return hash.Length > 7 ? hash.Substring(0, 7) : hash;
         }
 
         private static string DossierLogs => Path.Combine(

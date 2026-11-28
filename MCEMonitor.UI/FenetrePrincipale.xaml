@@ -486,13 +486,23 @@
                                                 <ColumnDefinition Width="260" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <CheckBox x:Name="chkHttpsPublierNetMonitor"
-                                                      Content="{loc:Tr 'NetMonitor :'}"
-                                                      Foreground="{StaticResource Texte}"
-                                                      VerticalAlignment="Center"
-                                                      Margin="0"
-                                                      Checked="ChkHttpsPublier_Changed"
-                                                      Unchecked="ChkHttpsPublier_Changed" />
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <!-- Marque de disponibilité : verte quand le module répond sur son port. -->
+                                                <TextBlock x:Name="MarqueHttpsNet"
+                                                           Text=""
+                                                           Width="14"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="#4CAF50" />
+                                                <CheckBox x:Name="chkHttpsPublierNetMonitor"
+                                                          Content="{loc:Tr 'NetMonitor :'}"
+                                                          Foreground="{StaticResource Texte}"
+                                                          VerticalAlignment="Center"
+                                                          Margin="0"
+                                                          Checked="ChkHttpsPublier_Changed"
+                                                          Unchecked="ChkHttpsPublier_Changed" />
+                                            </StackPanel>
                                             <TextBlock x:Name="txtHttpsSousNet" Grid.Column="2"
                                                        VerticalAlignment="Center"
                                                        Foreground="{StaticResource Texte}" />
@@ -508,13 +518,23 @@
                                                 <ColumnDefinition Width="260" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <CheckBox x:Name="chkHttpsPublierRomMonitor"
-                                                      Content="{loc:Tr 'RomMonitor :'}"
-                                                      Foreground="{StaticResource Texte}"
-                                                      VerticalAlignment="Center"
-                                                      Margin="0"
-                                                      Checked="ChkHttpsPublier_Changed"
-                                                      Unchecked="ChkHttpsPublier_Changed" />
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <!-- Marque de disponibilité : verte quand le module répond sur son port. -->
+                                                <TextBlock x:Name="MarqueHttpsRom"
+                                                           Text=""
+                                                           Width="14"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="#4CAF50" />
+                                                <CheckBox x:Name="chkHttpsPublierRomMonitor"
+                                                          Content="{loc:Tr 'RomMonitor :'}"
+                                                          Foreground="{StaticResource Texte}"
+                                                          VerticalAlignment="Center"
+                                                          Margin="0"
+                                                          Checked="ChkHttpsPublier_Changed"
+                                                          Unchecked="ChkHttpsPublier_Changed" />
+                                            </StackPanel>
                                             <TextBlock x:Name="txtHttpsSousRom" Grid.Column="2"
                                                        VerticalAlignment="Center"
                                                        Foreground="{StaticResource Texte}" />
@@ -530,13 +550,23 @@
                                                 <ColumnDefinition Width="260" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <CheckBox x:Name="chkHttpsPublierSystemMonitor"
-                                                      Content="{loc:Tr 'SystemMonitor :'}"
-                                                      Foreground="{StaticResource Texte}"
-                                                      VerticalAlignment="Center"
-                                                      Margin="0"
-                                                      Checked="ChkHttpsPublier_Changed"
-                                                      Unchecked="ChkHttpsPublier_Changed" />
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <!-- Marque de disponibilité : verte quand le module répond sur son port. -->
+                                                <TextBlock x:Name="MarqueHttpsSystem"
+                                                           Text=""
+                                                           Width="14"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="#4CAF50" />
+                                                <CheckBox x:Name="chkHttpsPublierSystemMonitor"
+                                                          Content="{loc:Tr 'SystemMonitor :'}"
+                                                          Foreground="{StaticResource Texte}"
+                                                          VerticalAlignment="Center"
+                                                          Margin="0"
+                                                          Checked="ChkHttpsPublier_Changed"
+                                                          Unchecked="ChkHttpsPublier_Changed" />
+                                            </StackPanel>
                                             <TextBlock x:Name="txtHttpsSousSystem" Grid.Column="2"
                                                        VerticalAlignment="Center"
                                                        Foreground="{StaticResource Texte}" />
@@ -552,13 +582,23 @@
                                                 <ColumnDefinition Width="260" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <CheckBox x:Name="chkHttpsPublierMediaMonitor"
-                                                      Content="{loc:Tr 'MediaMonitor :'}"
-                                                      Foreground="{StaticResource Texte}"
-                                                      VerticalAlignment="Center"
-                                                      Margin="0"
-                                                      Checked="ChkHttpsPublier_Changed"
-                                                      Unchecked="ChkHttpsPublier_Changed" />
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <!-- Marque de disponibilité : verte quand le module répond sur son port. -->
+                                                <TextBlock x:Name="MarqueHttpsMedia"
+                                                           Text=""
+                                                           Width="14"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="#4CAF50" />
+                                                <CheckBox x:Name="chkHttpsPublierMediaMonitor"
+                                                          Content="{loc:Tr 'MediaMonitor :'}"
+                                                          Foreground="{StaticResource Texte}"
+                                                          VerticalAlignment="Center"
+                                                          Margin="0"
+                                                          Checked="ChkHttpsPublier_Changed"
+                                                          Unchecked="ChkHttpsPublier_Changed" />
+                                            </StackPanel>
                                             <TextBlock x:Name="txtHttpsSousMedia" Grid.Column="2"
                                                        VerticalAlignment="Center"
                                                        Foreground="{StaticResource Texte}" />
