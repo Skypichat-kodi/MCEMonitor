@@ -40,11 +40,13 @@
                     CornerRadius="12,12,0,0"
                     MouseLeftButtonDown="EnTete_MouseLeftButtonDown">
                 <Grid Margin="20,12,10,12">
-                    <StackPanel VerticalAlignment="Center">
+                    <!-- Marge à droite : le texte court sur plusieurs lignes et passerait
+                         sous la croix de fermeture, posée dans la même cellule. -->
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,46,0">
                         <TextBlock Text="{loc:Tr 'Autres serveurs'}"
                                    FontSize="14"
                                    FontWeight="SemiBold" />
-                        <TextBlock Text="{loc:Tr 'Machines du réseau local dont cette passerelle relaie les modules. Une seule machine expose le 443 : celle qui exécute MCEMonitor.'}"
+                        <TextBlock Text="{loc:Tr 'Une seule machine du réseau peut porter le HTTPS : la box ne redirige le 443 que vers une adresse, et c’est elle qui détient le certificat. Déclarez ici les autres — leurs modules seront publiés par cette machine, sous des adresses comme netmonitor-mce-salon.mcemonitor.org.'}"
                                    FontSize="11"
                                    Foreground="{StaticResource TexteSecondaire}"
                                    TextWrapping="Wrap"
