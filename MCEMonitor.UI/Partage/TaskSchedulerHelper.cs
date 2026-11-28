@@ -365,17 +365,21 @@ namespace MCEMonitor.Utils
         /// </summary>
         public static string CreateCertRenewTask()
         {
-            string exePath = Environment.ProcessPath ?? string.Empty;
+            // 18:00 plutôt que 04:00 : le serveur dort la nuit, et une tâche manquée
+            // n'est rattrapée qu'au démarrage suivant.
+            string demain = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
 
-            if (!File.Exists(exePath))
-                return "ERREUR : MCEMonitor.exe introuvable.";
+            string declencheur = $@"    <CalendarTrigger>
+      <StartBoundary>{demain}T18:00:00</StartBoundary>
+      <Enabled>true</Enabled>
+      <ScheduleByDay>
+        <DaysInterval>1</DaysInterval>
+      </ScheduleByDay>
+    </CalendarTrigger>";
 
-            return RunAdmin(
-                $"schtasks /Create /TN \"{NomTacheCertRenew}\" " +
-                "/SC DAILY /ST 04:00 " +
-                $"/TR \"\\\"{exePath}\\\" --renew-cert\" " +
-                "/RU SYSTEM /RL HIGHEST /F"
-            );
+            return CreerTacheParallel(NomTacheCertRenew,
+                "Renouvellement du certificat Let's Encrypt (lego ne fait rien au-delà de trente jours)",
+                declencheur, "--renew-cert");
         }
 
         public static string DeleteCertRenewTask()
@@ -392,17 +396,17 @@ namespace MCEMonitor.Utils
         /// </summary>
         public static string CreateCaddyTask()
         {
-            string exePath = Environment.ProcessPath ?? string.Empty;
+            // Trente secondes de délai : au démarrage, les modules doivent déjà être
+            // en train de se lancer. Et la politique parallèle évite le refus d une
+            // instance au profit d une autre tâche du même exécutable.
+            string declencheur = @"    <BootTrigger>
+      <Enabled>true</Enabled>
+      <Delay>PT30S</Delay>
+    </BootTrigger>";
 
-            if (!File.Exists(exePath))
-                return "ERREUR : MCEMonitor.exe introuvable.";
-
-            return RunAdmin(
-                $"schtasks /Create /TN \"{NomTacheCaddy}\" " +
-                "/SC ONSTART " +
-                $"/TR \"\\\"{exePath}\\\" --run-gateway\" " +
-                "/RU SYSTEM /RL HIGHEST /F"
-            );
+            return CreerTacheParallel(NomTacheCaddy,
+                "Passerelle Caddy : publie les modules en HTTPS au démarrage de la machine",
+                declencheur, "--run-gateway");
         }
 
         public static string DeleteCaddyTask()
@@ -420,17 +424,24 @@ namespace MCEMonitor.Utils
         /// </summary>
         public static string CreateDdnsTask()
         {
-            string exePath = Environment.ProcessPath ?? string.Empty;
+            string aujourdhui = DateTime.Today.ToString("yyyy-MM-dd");
 
-            if (!File.Exists(exePath))
-                return "ERREUR : MCEMonitor.exe introuvable.";
+            string declencheur = $@"    <CalendarTrigger>
+      <StartBoundary>{aujourdhui}T00:00:00</StartBoundary>
+      <Enabled>true</Enabled>
+      <Repetition>
+        <Interval>PT15M</Interval>
+        <Duration>P1D</Duration>
+        <StopAtDurationEnd>false</StopAtDurationEnd>
+      </Repetition>
+      <ScheduleByDay>
+        <DaysInterval>1</DaysInterval>
+      </ScheduleByDay>
+    </CalendarTrigger>";
 
-            return RunAdmin(
-                $"schtasks /Create /TN \"{NomTacheDdns}\" " +
-                "/SC MINUTE /MO 15 " +
-                $"/TR \"\\\"{exePath}\\\" --update-ddns\" " +
-                "/RU SYSTEM /RL HIGHEST /F"
-            );
+            return CreerTacheParallel(NomTacheDdns,
+                "Mise à jour des enregistrements A toutes les quinze minutes",
+                declencheur, "--update-ddns");
         }
 
         public static string DeleteDdnsTask()
@@ -442,6 +453,81 @@ namespace MCEMonitor.Utils
         // ============================================================
         // OUTILS COMMUNS
         // ============================================================
+        /// <summary>
+        /// Crée une tâche depuis un XML, seule façon de fixer
+        /// MultipleInstancesPolicy : « schtasks /Create » n'expose pas cette option.
+        ///
+        /// La politique est Parallel. Sans elle, Windows refuse de lancer une tâche si
+        /// une AUTRE instance de MCEMonitor.exe tourne déjà — les trois tâches de
+        /// l'accès distant se gênent alors au démarrage, et l'une d'elles est
+        /// silencieusement abandonnée (ERROR_REQUEST_REFUSED).
+        /// </summary>
+        private static string CreerTacheParallel(string nom, string description,
+                                                 string declencheurs, string arguments)
+        {
+            string exePath = Environment.ProcessPath ?? string.Empty;
+
+            if (!File.Exists(exePath))
+                return "ERREUR : MCEMonitor.exe introuvable.";
+
+            string commande = System.Security.SecurityElement.Escape(exePath) ?? exePath;
+            string args = System.Security.SecurityElement.Escape(arguments) ?? arguments;
+            string desc = System.Security.SecurityElement.Escape(description) ?? description;
+
+            string xml = $@"<?xml version=""1.0"" encoding=""UTF-16""?>
+<Task version=""1.4"" xmlns=""http://schemas.microsoft.com/windows/2004/02/mit/task"">
+  <RegistrationInfo>
+    <Description>{desc}</Description>
+  </RegistrationInfo>
+  <Triggers>
+{declencheurs}
+  </Triggers>
+  <Principals>
+    <Principal id=""Author"">
+      <UserId>S-1-5-18</UserId>
+      <RunLevel>HighestAvailable</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>Parallel</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT2H</ExecutionTimeLimit>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+  </Settings>
+  <Actions Context=""Author"">
+    <Exec>
+      <Command>{commande}</Command>
+      <Arguments>{args}</Arguments>
+    </Exec>
+  </Actions>
+</Task>";
+
+            string fichier = Path.Combine(Path.GetTempPath(), nom + ".xml");
+
+            try
+            {
+                // schtasks attend un fichier Unicode, pas de l UTF-8.
+                File.WriteAllText(fichier, xml, Encoding.Unicode);
+
+                return RunAdmin($"schtasks /Create /TN \"{nom}\" /XML \"{fichier}\" /F");
+            }
+            catch (Exception ex)
+            {
+                return "ERREUR : " + ex.Message;
+            }
+            finally
+            {
+                try { if (File.Exists(fichier)) File.Delete(fichier); } catch { }
+            }
+        }
+
         private static bool QueryTask(string taskName)
         {
             try

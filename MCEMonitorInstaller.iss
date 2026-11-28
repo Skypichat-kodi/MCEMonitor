@@ -337,14 +337,15 @@ Filename: "taskkill.exe"; Parameters: "/IM RomMonitor.UI.exe /F";      Flags: ru
 Filename: "taskkill.exe"; Parameters: "/IM SystemMonitor.Service.exe /F"; Flags: runhidden; RunOnceId: "KillSysSvc"
 Filename: "taskkill.exe"; Parameters: "/IM SystemMonitor.Tray.exe /F";    Flags: runhidden; RunOnceId: "KillSysTray"
 Filename: "taskkill.exe"; Parameters: "/IM SystemMonitor.UI.exe /F";    Flags: runhidden; RunOnceId: "KillSysTray"
+; --- Arrêt de la passerelle : Caddy vit détaché de MCEMonitor, la
+;     désinstallation doit le terminer ou le port 443 resterait occupé. ---
+Filename: "taskkill.exe"; Parameters: "/IM caddy.exe /F"; Flags: runhidden; RunOnceId: "KillCaddy"
+
 ; --- Arrêt des processus NetMonitor ---
 Filename: "taskkill.exe"; Parameters: "/IM NetMonitor.Service.exe /F"; Flags: runhidden; RunOnceId: "KillNetSvc"
 Filename: "taskkill.exe"; Parameters: "/IM NetMonitor.Tray.exe /F";    Flags: runhidden; RunOnceId: "KillNetTray"
 Filename: "taskkill.exe"; Parameters: "/IM NetMonitor.UI.exe /F";      Flags: runhidden; RunOnceId: "KillNetUI"
 
-; --- Suppression des tâches planifiées NetMonitor ---
-Filename: "schtasks.exe"; Parameters: "/Delete /TN ""MCEMonitor_NetMonitorService"" /F"; Flags: runhidden; RunOnceId: "DelNetSvcTask"
-Filename: "schtasks.exe"; Parameters: "/Delete /TN ""MCEMonitor_NetMonitorTray"" /F";    Flags: runhidden; RunOnceId: "DelNetTrayTask"
 ; --- Suppression des tâches planifiées MediaMonitor ---
 Filename: "schtasks.exe"; Parameters: "/Delete /TN ""MCEMonitor_MediaMonitorService"" /F"; Flags: runhidden; RunOnceId: "DelMediaSvcTask"
 Filename: "schtasks.exe"; Parameters: "/Delete /TN ""MCEMonitor_MediaMonitorTray"" /F";    Flags: runhidden; RunOnceId: "DelMediaTrayTask"
@@ -364,6 +365,12 @@ Filename: "schtasks.exe"; Parameters: "/Delete /TN ""MCEMonitor_StopMonitor_Shut
 ; --- Suppression des tâches planifiées NetMonitor ---
 Filename: "schtasks.exe"; Parameters: "/Delete /TN ""MCEMonitor_NetMonitorService"" /F"; Flags: runhidden; RunOnceId: "DelNetSvcTask"
 Filename: "schtasks.exe"; Parameters: "/Delete /TN ""MCEMonitor_NetMonitorTray"" /F";    Flags: runhidden; RunOnceId: "DelNetTrayTask"
+
+; --- Suppression des tâches planifiées de l'accès distant ---
+Filename: "schtasks.exe"; Parameters: "/Delete /TN ""MCEMonitor_Caddy"" /F";               Flags: runhidden; RunOnceId: "DelCaddyTask"
+Filename: "schtasks.exe"; Parameters: "/Delete /TN ""MCEMonitor_CertRenew"" /F";           Flags: runhidden; RunOnceId: "DelCertRenewTask"
+Filename: "schtasks.exe"; Parameters: "/Delete /TN ""MCEMonitor_Ddns"" /F";                Flags: runhidden; RunOnceId: "DelDdnsTask"
+Filename: "schtasks.exe"; Parameters: "/Delete /TN ""MCEMonitor_WolSchedule"" /F";         Flags: runhidden; RunOnceId: "DelWolScheduleTask"
 
 ; --- Suppression des anciens noms de tâches (migration) ---
 Filename: "schtasks.exe"; Parameters: "/Delete /TN ""MCEMonitor_Tray"" /F";                Flags: runhidden; RunOnceId: "DelOldTrayTask"

@@ -3151,11 +3151,11 @@ namespace MCEMonitor.UI
                 // au bout de quatre-vingt-dix jours sans que rien ne le signale.
                 if (config.Actif && !string.IsNullOrWhiteSpace(config.Domaine))
                 {
-                    if (!MCEMonitor.Utils.TaskSchedulerHelper.CertRenewTaskExists())
-                    {
-                        string resultat = MCEMonitor.Utils.TaskSchedulerHelper.CreateCertRenewTask();
-                        CoreLog.Info("HTTPS", "Tâche de renouvellement : " + resultat);
-                    }
+                    // Recréée à chaque enregistrement : une modification du code, comme
+                    // l heure ou la politique d instances, s applique alors sans avoir à
+                    // supprimer la tâche à la main.
+                    string resultat = MCEMonitor.Utils.TaskSchedulerHelper.CreateCertRenewTask();
+                    CoreLog.Info("HTTPS", "Tâche de renouvellement : " + resultat);
                 }
                 else if (MCEMonitor.Utils.TaskSchedulerHelper.CertRenewTaskExists())
                 {
@@ -3191,11 +3191,10 @@ namespace MCEMonitor.UI
 
                 if (aPublier)
                 {
-                    if (!MCEMonitor.Utils.TaskSchedulerHelper.CaddyTaskExists())
-                    {
-                        string resultat = MCEMonitor.Utils.TaskSchedulerHelper.CreateCaddyTask();
-                        CoreLog.Info("HTTPS", "Tâche de passerelle : " + resultat);
-                    }
+                    // Recréée à chaque enregistrement, comme les deux autres : c est ce
+                    // qui permet à une correction du code de s appliquer d elle-même.
+                    string resultat = MCEMonitor.Utils.TaskSchedulerHelper.CreateCaddyTask();
+                    CoreLog.Info("HTTPS", "Tâche de passerelle : " + resultat);
                 }
                 else if (MCEMonitor.Utils.TaskSchedulerHelper.CaddyTaskExists())
                 {
@@ -3237,11 +3236,8 @@ namespace MCEMonitor.UI
 
                 if (ddnsActif)
                 {
-                    if (!MCEMonitor.Utils.TaskSchedulerHelper.DdnsTaskExists())
-                    {
-                        string resultat = MCEMonitor.Utils.TaskSchedulerHelper.CreateDdnsTask();
-                        CoreLog.Info("HTTPS", "Tâche de mise à jour DNS : " + resultat);
-                    }
+                    string resultat = MCEMonitor.Utils.TaskSchedulerHelper.CreateDdnsTask();
+                    CoreLog.Info("HTTPS", "Tâche de mise à jour DNS : " + resultat);
                 }
                 else if (MCEMonitor.Utils.TaskSchedulerHelper.DdnsTaskExists())
                 {
