@@ -147,7 +147,7 @@ namespace RomMonitor.Service
         // ------------------------------------------------------------------
         //  Surcharge de lecture / écriture
         // ------------------------------------------------------------------
-        // Un disque saturé reste à 100 % d'occupation quel que soit son débit :
+        // Un disque saturé garde une charge élevée quel que soit son débit :
         // c'est ce qui distingue une vraie surcharge d'une simple copie de fichier.
         // L'alerte ne part qu'après plusieurs relevés consécutifs au-dessus du seuil.
         private void CheckDiskIo()
@@ -194,7 +194,7 @@ namespace RomMonitor.Service
                         // pas le débit. Un disque peut être à genoux en transportant
                         // quelques centaines de kilo-octets par seconde, s'il s'agit de
                         // milliers de petites E/S.
-                        Message   = $"Surcharge disque {io.Name} : {io.PercentBusy:F0} % d'occupation "
+                        Message   = $"Surcharge disque {io.Name} : charge {io.PercentBusy:F0} "
                                   + $"({io.ReadsPerSec:F0} lectures/s, {io.WritesPerSec:F0} écritures/s, "
                                   + $"file d'attente {io.QueueLength:F0}) pendant {secondes} s "
                                   + $"— soit {io.ReadMoPerSec:F1} Mo/s lus, {io.WriteMoPerSec:F1} Mo/s écrits",

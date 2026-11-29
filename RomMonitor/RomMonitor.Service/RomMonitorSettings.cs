@@ -43,7 +43,7 @@ namespace RomMonitor.Service
         // attente, si bien qu un disque débordé rapporte plusieurs centaines de
         // pour cent. 100 % veut dire « occupé sans arrêt », 600 % « la file s allonge ».
         public bool AlertOnDiskIo { get; set; } = true;
-        public int DiskIoWarnPercent { get; set; } = 150;
+        public int DiskIoWarnPercent { get; set; } = 200;
         public int DiskIoCriticalPercent { get; set; } = 400;
         public int DiskIoConfirmTicks { get; set; } = 6;
         public int DiskIoIntervalSeconds { get; set; } = 10;

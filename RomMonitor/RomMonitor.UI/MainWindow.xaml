@@ -806,8 +806,8 @@
                                               VerticalAlignment="Center"/>
 
                                     <TextBlock Grid.Row="2" Grid.Column="0"
-                                               Text="{loc:Tr 'Surcharge : seuil (% occupé) :'}"
-                                               ToolTip="{loc:Tr 'Un disque saturé peut dépasser 100 % : la valeur compte aussi le temps passé par les requêtes en attente.'}"
+                                               Text="{loc:Tr 'Surcharge : indice de charge :'}"
+                                               ToolTip="{loc:Tr 'Charge du disque, sans plafond : la valeur compte le temps passé par les requêtes en attente. Un disque saturé reste au-dessus de 100 pendant tout l incident.'}"
                                                VerticalAlignment="Center"
                                                Margin="0,0,10,10"/>
                                     <TextBox x:Name="txtDiskIoWarn"
@@ -820,8 +820,8 @@
                                              VerticalContentAlignment="Center"/>
 
                                     <TextBlock Grid.Row="3" Grid.Column="0"
-                                               Text="{loc:Tr 'Surcharge : seuil critique (% occupé) :'}"
-                                               ToolTip="{loc:Tr 'Un disque saturé peut dépasser 100 % : la valeur compte aussi le temps passé par les requêtes en attente.'}"
+                                               Text="{loc:Tr 'Surcharge critique : indice de charge :'}"
+                                               ToolTip="{loc:Tr 'Charge du disque, sans plafond : la valeur compte le temps passé par les requêtes en attente. Un disque saturé reste au-dessus de 100 pendant tout l incident.'}"
                                                VerticalAlignment="Center"
                                                Margin="0,0,10,10"/>
                                     <TextBox x:Name="txtDiskIoCrit"

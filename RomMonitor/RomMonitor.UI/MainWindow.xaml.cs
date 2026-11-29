@@ -871,7 +871,7 @@ namespace RomMonitor.UI
             // compte aussi le temps passé par les requêtes en attente, si bien qu un
             // disque débordé rapporte plusieurs centaines de pour cent.
             chkDiskIoAlert.IsChecked = true;
-            txtDiskIoWarn.Text       = "150";
+            txtDiskIoWarn.Text       = "200";
             txtDiskIoCrit.Text       = "400";
             txtDiskIoConfirm.Text    = "6";
             txtDiskIoInterval.Text   = "10";
@@ -975,7 +975,7 @@ namespace RomMonitor.UI
                 if (!int.TryParse(txtDiskIoWarn.Text.Trim(), out int ioWarn) || ioWarn < 10 || ioWarn > 1000)
                 {
                     Boite.Show(this,
-                        LanguageManager.Get("Surcharge disque : seuil entre 10 et 1000 (%).") ?? "Surcharge disque : seuil entre 10 et 1000 (%).",
+                        LanguageManager.Get("Surcharge disque : indice de charge entre 10 et 1000.") ?? "Surcharge disque : indice de charge entre 10 et 1000.",
                         LanguageManager.Get("Valeur invalide") ?? "Valeur invalide", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
@@ -983,7 +983,7 @@ namespace RomMonitor.UI
                 if (!int.TryParse(txtDiskIoCrit.Text.Trim(), out int ioCrit) || ioCrit < 20 || ioCrit > 1000)
                 {
                     Boite.Show(this,
-                        LanguageManager.Get("Surcharge disque : seuil critique entre 20 et 1000 (%).") ?? "Surcharge disque : seuil critique entre 20 et 1000 (%).",
+                        LanguageManager.Get("Surcharge disque : indice de charge critique entre 20 et 1000.") ?? "Surcharge disque : indice de charge critique entre 20 et 1000.",
                         LanguageManager.Get("Valeur invalide") ?? "Valeur invalide", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }

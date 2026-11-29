@@ -538,7 +538,7 @@ namespace RomMonitor.Tray
                             Timestamp = DateTime.Now,
                             Severity  = criticalIo ? "critical" : "warning",
                             Category  = criticalIo ? "DiskIoSaturated" : "DiskIoBusy",
-                            Message   = $"Disque {name} saturé : {charge:F0} % d'occupation "
+                            Message   = $"Disque {name} saturé : charge {charge:F0} "
                                       + $"({lectures:F0} lectures/s, {ecritures:F0} écritures/s, file {file:F0})"
                         });
                     }

@@ -282,7 +282,7 @@ namespace RomMonitor.Service.Web
                             severity = criticalIo ? "critical" : "warning",
                             category = "DiskIo",
                             target   = io.Name,
-                            message  = $"Disque {io.Name} : {io.PercentBusy:F0} % d'occupation "
+                            message  = $"Disque {io.Name} : charge {io.PercentBusy:F0} "
                                      + $"({io.ReadsPerSec:F0} lectures/s, {io.WritesPerSec:F0} écritures/s, "
                                      + $"file {io.QueueLength:F0})"
                         });
@@ -386,7 +386,7 @@ namespace RomMonitor.Service.Web
                             severity = criticalIo ? "critical" : "warning",
                             category = "DiskIo",
                             target   = io.Name,
-                            message  = $"Disque {io.Name} : {io.PercentBusy:F0} % d'occupation "
+                            message  = $"Disque {io.Name} : charge {io.PercentBusy:F0} "
                                      + $"({io.ReadsPerSec:F0} lectures/s, {io.WritesPerSec:F0} écritures/s, "
                                      + $"file {io.QueueLength:F0})"
                         });
