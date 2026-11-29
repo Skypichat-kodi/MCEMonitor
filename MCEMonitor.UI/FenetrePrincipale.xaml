@@ -1280,7 +1280,7 @@
                                                Style="{StaticResource Libelle}"
                                                Margin="10,0,0,10"
                                                VerticalAlignment="Center"
-                                               Text="{loc:Tr 'Surcharge disque (% occupé) :'}" />
+                                               Text="{loc:Tr 'Surcharge disque (indice) :'}" />
                                     <TextBox Style="{StaticResource ChampParametre}" Grid.Row="1" Grid.Column="3"
                                              x:Name="ChampRomIoSeuil"
                                              Margin="0,0,0,10"
@@ -1292,7 +1292,7 @@
                                                Style="{StaticResource Libelle}"
                                                Margin="10,0,0,10"
                                                VerticalAlignment="Center"
-                                               Text="{loc:Tr 'Surcharge critique (%) :'}" />
+                                               Text="{loc:Tr 'Surcharge critique (indice) :'}" />
                                     <TextBox Style="{StaticResource ChampParametre}" Grid.Row="2" Grid.Column="3"
                                              x:Name="ChampRomIoCritique"
                                              Margin="0,0,0,10"

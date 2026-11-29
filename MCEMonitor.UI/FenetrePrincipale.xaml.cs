@@ -1570,8 +1570,8 @@ namespace MCEMonitor.UI
             CaseRomSmart.IsChecked = !config.TryGetValue("AlertOnSmartFailure", out var smart)
                                      || !smart.Equals("false", StringComparison.OrdinalIgnoreCase);
 
-            ChampRomIoSeuil.Text      = config.TryGetValue("DiskIoWarnPercent", out var ioSeuil) && int.TryParse(ioSeuil, out int s1) ? s1.ToString() : "80";
-            ChampRomIoCritique.Text   = config.TryGetValue("DiskIoCriticalPercent", out var ioCrit) && int.TryParse(ioCrit, out int s2) ? s2.ToString() : "95";
+            ChampRomIoSeuil.Text      = config.TryGetValue("DiskIoWarnPercent", out var ioSeuil) && int.TryParse(ioSeuil, out int s1) ? s1.ToString() : "200";
+            ChampRomIoCritique.Text   = config.TryGetValue("DiskIoCriticalPercent", out var ioCrit) && int.TryParse(ioCrit, out int s2) ? s2.ToString() : "400";
             ChampRomIoReleves.Text    = config.TryGetValue("DiskIoConfirmTicks", out var ioRel) && int.TryParse(ioRel, out int s3) ? s3.ToString() : "6";
             ChampRomIoIntervalle.Text = config.TryGetValue("DiskIoIntervalSeconds", out var ioMes) && int.TryParse(ioMes, out int s4) ? s4.ToString() : "10";
 
@@ -1589,14 +1589,14 @@ namespace MCEMonitor.UI
                 int critique   = Borner(ChampRomSeuilCritique.Text,  1,  100,  5);
                 int delai      = Borner(ChampRomDelai.Text,          1,  168, 24);
 
-                int ioSeuil    = Borner(ChampRomIoSeuil.Text,       10, 100, 80);
-                int ioCritique = Borner(ChampRomIoCritique.Text,    20, 100, 95);
+                int ioSeuil    = Borner(ChampRomIoSeuil.Text,       10, 1000, 200);
+                int ioCritique = Borner(ChampRomIoCritique.Text,    20, 1000, 400);
                 int ioReleves  = Borner(ChampRomIoReleves.Text,      1,  60,  6);
                 int ioMesure   = Borner(ChampRomIoIntervalle.Text,   5, 300, 10);
 
                 if (ioCritique <= ioSeuil)
                 {
-                    ioCritique = Math.Min(100, ioSeuil + 5);
+                    ioCritique = Math.Min(1000, ioSeuil + 5);
                     ChampRomIoCritique.Text = ioCritique.ToString();
                 }
 
