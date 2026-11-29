@@ -126,10 +126,10 @@ namespace RomMonitor.Service
                                 if (bool.TryParse(value, out bool adi)) settings.AlertOnDiskIo = adi;
                                 break;
                             case "DiskIoWarnPercent":
-                                if (int.TryParse(value, out int iwp)) settings.DiskIoWarnPercent = Math.Clamp(iwp, 10, 1000);
+                                if (int.TryParse(value, out int iwp)) settings.DiskIoWarnPercent = Math.Clamp(iwp, 100, 1000);
                                 break;
                             case "DiskIoCriticalPercent":
-                                if (int.TryParse(value, out int icp)) settings.DiskIoCriticalPercent = Math.Clamp(icp, 20, 1000);
+                                if (int.TryParse(value, out int icp)) settings.DiskIoCriticalPercent = Math.Clamp(icp, 150, 1000);
                                 break;
                             case "DiskIoConfirmTicks":
                                 if (int.TryParse(value, out int ict)) settings.DiskIoConfirmTicks = ict;

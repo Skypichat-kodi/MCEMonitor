@@ -1589,8 +1589,8 @@ namespace MCEMonitor.UI
                 int critique   = Borner(ChampRomSeuilCritique.Text,  1,  100,  5);
                 int delai      = Borner(ChampRomDelai.Text,          1,  168, 24);
 
-                int ioSeuil    = Borner(ChampRomIoSeuil.Text,       10, 1000, 200);
-                int ioCritique = Borner(ChampRomIoCritique.Text,    20, 1000, 400);
+                int ioSeuil    = Borner(ChampRomIoSeuil.Text,      100, 1000, 200);
+                int ioCritique = Borner(ChampRomIoCritique.Text,   150, 1000, 400);
                 int ioReleves  = Borner(ChampRomIoReleves.Text,      1,  60,  6);
                 int ioMesure   = Borner(ChampRomIoIntervalle.Text,   5, 300, 10);
 

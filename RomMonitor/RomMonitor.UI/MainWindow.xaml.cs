@@ -972,18 +972,18 @@ namespace RomMonitor.UI
                 }
 
                 // Surcharge disque
-                if (!int.TryParse(txtDiskIoWarn.Text.Trim(), out int ioWarn) || ioWarn < 10 || ioWarn > 1000)
+                if (!int.TryParse(txtDiskIoWarn.Text.Trim(), out int ioWarn) || ioWarn < 100 || ioWarn > 1000)
                 {
                     Boite.Show(this,
-                        LanguageManager.Get("Surcharge disque : indice de charge entre 10 et 1000.") ?? "Surcharge disque : indice de charge entre 10 et 1000.",
+                        LanguageManager.Get("Surcharge disque : indice de charge entre 100 et 1000.") ?? "Surcharge disque : indice de charge entre 100 et 1000.",
                         LanguageManager.Get("Valeur invalide") ?? "Valeur invalide", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
-                if (!int.TryParse(txtDiskIoCrit.Text.Trim(), out int ioCrit) || ioCrit < 20 || ioCrit > 1000)
+                if (!int.TryParse(txtDiskIoCrit.Text.Trim(), out int ioCrit) || ioCrit < 150 || ioCrit > 1000)
                 {
                     Boite.Show(this,
-                        LanguageManager.Get("Surcharge disque : indice de charge critique entre 20 et 1000.") ?? "Surcharge disque : indice de charge critique entre 20 et 1000.",
+                        LanguageManager.Get("Surcharge disque : indice de charge critique entre 150 et 1000.") ?? "Surcharge disque : indice de charge critique entre 150 et 1000.",
                         LanguageManager.Get("Valeur invalide") ?? "Valeur invalide", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
