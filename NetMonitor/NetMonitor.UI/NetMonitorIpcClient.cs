@@ -381,14 +381,23 @@ namespace NetMonitor.UI
         private const string PIPE_NAME = "MCEMonitor_NetMonitorPipe";
         private const int GLOBAL_TIMEOUT_MS = 3000;
 
+        /// <summary>
+        /// Délai des commandes qui prennent du temps : réévaluation d'un millier d'IP
+        /// avec recréation des règles de pare-feu, analyse forcée, export PDF.
+        /// Trois secondes n'y suffisaient pas, et le client abandonnait pendant que le
+        /// service travaillait encore — d'où « le service n'a pas répondu » et un tuyau
+        /// cassé côté service.
+        /// </summary>
+        private const int LONG_TIMEOUT_MS = 120_000;
+
         private static readonly SemaphoreSlim _ipcLock = new(1, 1);
 
-        private static async Task<string?> SendCommand(string command)
+        private static async Task<string?> SendCommand(string command, int timeoutMs = GLOBAL_TIMEOUT_MS)
         {
             await _ipcLock.WaitAsync();
             try
             {
-                using var cts = new CancellationTokenSource(GLOBAL_TIMEOUT_MS);
+                using var cts = new CancellationTokenSource(timeoutMs);
                 return await SendCommandInternal(command, cts.Token);
             }
             catch { return null; }
@@ -504,7 +513,7 @@ namespace NetMonitor.UI
             => IsOk(await SendCommand("reload-config"));
 
         public static async Task<bool> ForceScanAsync()
-            => IsOk(await SendCommand("force-scan"));
+            => IsOk(await SendCommand("force-scan", LONG_TIMEOUT_MS));
 
         /// <summary>
         /// Retire l IP des intrusions actives, sans la bloquer ni la whitelister :
@@ -518,7 +527,7 @@ namespace NetMonitor.UI
 
         /// <summary>Réanalyse les blocages existants et renvoie le rapport.</summary>
         public static async Task<ReevaluationReportDto?> ReevaluateBlockedAsync()
-            => Deserialize<ReevaluationReportDto>(await SendCommand("reevaluate-blocked"));
+            => Deserialize<ReevaluationReportDto>(await SendCommand("reevaluate-blocked", LONG_TIMEOUT_MS));
 
         public static async Task<bool> ClearBlockedIpRetriesAsync()
             => IsOk(await SendCommand("clear-blocked-retries"));
