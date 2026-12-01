@@ -32,9 +32,16 @@ namespace NetMonitor.UI
             {
                 var bloc = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
 
+                // Microsoft publie un fichier dont le nom porte la date : l'adresse
+                // change chaque semaine. Le champ reste donc vide par défaut, et
+                // l'adresse est découverte à chaque téléchargement.
+                bool facultatif = libelle.Contains("Microsoft", StringComparison.OrdinalIgnoreCase);
+
                 bloc.Children.Add(new TextBlock
                 {
-                    Text = libelle,
+                    Text = facultatif ? libelle + " " + (LanguageManager.Get("— adresse directe, facultative")
+                                                          ?? "— adresse directe, facultative")
+                                      : libelle,
                     FontSize = 11,
                     Margin = new Thickness(0, 0, 0, 4),
                     Foreground = (TryFindResource("TexteSecondaire") as Brush) ?? Brushes.Gray
@@ -43,13 +50,31 @@ namespace NetMonitor.UI
                 var champ = new TextBox
                 {
                     Text = valeur,
-                    Style = TryFindResource("ChampParametre") as Style,
                     VerticalContentAlignment = VerticalAlignment.Center
                 };
+
+                if (facultatif)
+                    champ.ToolTip = LanguageManager.Get("Laissée vide, l’adresse est découverte à chaque téléchargement : Microsoft publie un fichier dont le nom porte la date.")
+                                   ?? "Laissée vide, l'adresse est découverte à chaque téléchargement.";
 
                 _champs.Add(champ);
                 _libelles.Add(libelle);
                 bloc.Children.Add(champ);
+
+                if (facultatif)
+                {
+                    bloc.Children.Add(new TextBlock
+                    {
+                        Text = LanguageManager.Get("Vide : l’adresse est découverte à chaque téléchargement, car le fichier de Microsoft change de nom chaque semaine.")
+                               ?? "Vide : l'adresse est découverte à chaque téléchargement.",
+                        FontSize = 11,
+                        TextWrapping = TextWrapping.Wrap,
+                        Margin = new Thickness(0, 4, 0, 0),
+                        Foreground = (TryFindResource("TexteTernaire") as Brush)
+                                     ?? (TryFindResource("TexteSecondaire") as Brush)
+                                     ?? Brushes.Gray
+                    });
+                }
 
                 ZoneChamps.Children.Add(bloc);
             }

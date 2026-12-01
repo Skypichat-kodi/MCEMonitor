@@ -2838,7 +2838,7 @@
                                                 <TextBox x:Name="txtMicrosoftIpRangeRefreshHours" Width="80"
                                                          Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
                                                 <Button x:Name="BoutonUrlMicrosoft" Content="{loc:Tr 'Éditer l’URL'}"
-                                                        Style="{StaticResource BoutonSecondaire}" Height="26" Padding="10,0"
+                                                        Height="26" Padding="10,0"
                                                         Margin="10,0,0,0" VerticalAlignment="Center"
                                                         Click="SurEditerUrlMicrosoft" />
                                             </StackPanel>
@@ -2854,7 +2854,7 @@
                                                 <TextBox x:Name="txtGoogleIpRangeRefreshHours" Width="80"
                                                          Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
                                                 <Button x:Name="BoutonUrlGoogle" Content="{loc:Tr 'Éditer l’URL'}"
-                                                        Style="{StaticResource BoutonSecondaire}" Height="26" Padding="10,0"
+                                                        Height="26" Padding="10,0"
                                                         Margin="10,0,0,0" VerticalAlignment="Center"
                                                         Click="SurEditerUrlGoogle" />
                                             </StackPanel>
@@ -2871,7 +2871,7 @@
                                                 <TextBox x:Name="txtAwsIpRangeRefreshHours" Width="80"
                                                          Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
                                                 <Button x:Name="BoutonUrlAws" Content="{loc:Tr 'Éditer l’URL'}"
-                                                        Style="{StaticResource BoutonSecondaire}" Height="26" Padding="10,0"
+                                                        Height="26" Padding="10,0"
                                                         Margin="10,0,0,0" VerticalAlignment="Center"
                                                         Click="SurEditerUrlAws" />
                                             </StackPanel>

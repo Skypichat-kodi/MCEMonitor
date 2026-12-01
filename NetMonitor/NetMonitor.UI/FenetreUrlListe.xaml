@@ -14,6 +14,52 @@
         FontFamily="Segoe UI"
         FontSize="13"
         UseLayoutRounding="True">
+    <Window.Resources>
+        <!-- Styles implicites, comme les autres dialogues du module : sans eux, les
+             contrôles prennent le rendu WPF par défaut, qui jure avec le thème. -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#2D2D30"/>
+            <Setter Property="Foreground" Value="#E5E5E5"/>
+            <Setter Property="Padding" Value="10 5"/>
+            <Setter Property="BorderBrush" Value="#3C3C3C"/>
+            <Setter Property="BorderThickness" Value="3"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#3A3A3D"/>
+                                <Setter Property="BorderBrush" Value="#4CC2FF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#4CC2FF"/>
+                                <Setter Property="Foreground" Value="Black"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#2D2D30"/>
+            <Setter Property="Foreground" Value="#E5E5E5"/>
+            <Setter Property="BorderBrush" Value="#3C3C3C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+    </Window.Resources>
+
 
     <Border Margin="14"
             Background="{StaticResource Fond}"
@@ -53,7 +99,7 @@
                     </StackPanel>
 
                     <Button Content="✕"
-                            Style="{StaticResource BoutonFantome}"
+                           
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
                             Width="32" Height="28" Padding="0" FontSize="13"
@@ -93,11 +139,11 @@
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <Button Content="{loc:Tr 'Annuler'}"
-                                Style="{StaticResource BoutonSecondaire}"
+                                
                                 Width="110" Height="30" Padding="0"
                                 Click="SurAnnuler" />
                         <Button Content="{loc:Tr 'Valider'}"
-                                Style="{StaticResource BoutonAccent}"
+                                
                                 Width="130" Height="30"
                                 Margin="8,0,0,0" Padding="0"
                                 Click="SurValider" />
