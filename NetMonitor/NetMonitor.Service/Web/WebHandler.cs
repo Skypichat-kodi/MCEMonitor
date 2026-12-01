@@ -94,6 +94,12 @@ namespace NetMonitor.Service.Web
                                       $"title='Marquer comme Safe (liste Microsoft vérifiée)'>Safe ?</button>";
                         }
 
+                        // Effacer la ligne : sans blocage ni whitelist, elle reviendra si
+                        // l'intrusion se reproduit.
+                        safeBtn += $" <button type='button' class='ignore-btn' " +
+                                   $"onclick=\"event.stopPropagation(); markIgnore('{ipEnc}')\" " +
+                                   $"title='Retirer cette ligne du tableau (elle reviendra si l intrusion se reproduit)'>×</button>";
+
                         activeRows.Append($@"<tr class='selectable' onclick=""rowClick(this, 'active-sel')"">
                             {BuildTrafficCell(item.IsOutbound)}
                             <td style='width:30px;text-align:center'><input type='radio' name='active-sel' value='{ipEnc}'></td>

@@ -506,6 +506,13 @@ namespace NetMonitor.UI
         public static async Task<bool> ForceScanAsync()
             => IsOk(await SendCommand("force-scan"));
 
+        /// <summary>
+        /// Retire l IP des intrusions actives, sans la bloquer ni la whitelister :
+        /// si elle revient, elle réapparaîtra.
+        /// </summary>
+        public static async Task<bool> IgnoreIpAsync(string ip)
+            => IsOk(await SendCommand($"ignore-ip {ip}"));
+
         public static async Task<bool> UnblockIpAsync(string ip)
             => IsOk(await SendCommand($"unblock-ip {ip}"));
 

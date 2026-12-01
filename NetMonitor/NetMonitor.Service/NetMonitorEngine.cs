@@ -810,6 +810,26 @@ namespace NetMonitor.Service
             CoreLog.Info("Intrusions actives vidées");
         }
 
+        /// <summary>
+        /// Retire une IP du tableau des intrusions actives, sans la bloquer ni la
+        /// whitelister. C est un effacement, pas une règle : si la même adresse revient,
+        /// elle réapparaîtra dans le tableau.
+        /// </summary>
+        public void IgnoreIp(string ip)
+        {
+            if (string.IsNullOrWhiteSpace(ip)) return;
+
+            int retirees;
+
+            lock (_alertsLock)
+            {
+                retirees = _activeIntrusions.RemoveAll(a =>
+                    string.Equals(a.RemoteIp, ip, StringComparison.OrdinalIgnoreCase));
+            }
+
+            CoreLog.Info($"[IGNORE] {ip} retirée des intrusions actives ({retirees} ligne(s))");
+        }
+
         // ------------------------------------------------------------
         //  Tableau 2 : IP bloquées
         // ------------------------------------------------------------

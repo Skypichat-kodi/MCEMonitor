@@ -138,6 +138,23 @@
         transition: background 0.15s ease;
     }
     .safe-btn:hover { background: #4A9A40; }
+
+    /* Effacer la ligne : discret, sans couleur d'action forte. */
+    .ignore-btn {
+        display: inline-block;
+        margin-left: 4px;
+        padding: 1px 7px;
+        background: transparent;
+        color: #888;
+        border: 1px solid #555;
+        border-radius: 4px;
+        font-size: 12px;
+        line-height: 15px;
+        cursor: pointer;
+        vertical-align: middle;
+        transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .ignore-btn:hover { color: #ddd; border-color: #999; }
     
     /* Cadenas 🔒 pour les sévérités manuelles */
     .manual-lock {
@@ -1339,6 +1356,18 @@ function changeSeverity(ip, currentSeverity, hasManual) {
         sessionStorage.removeItem('sel-blocked-sel');
         location.reload();
     });
+}
+
+function markIgnore(ip) {
+    if (!confirm("Retirer " + ip + " du tableau ?\n\n" +
+                 "Aucun blocage n'est posé : si l'intrusion se reproduit, la ligne réapparaîtra."))
+        return;
+
+    fetch('/ignore-ip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'ip=' + encodeURIComponent(ip)
+    }).then(function () { location.reload(); });
 }
 
 function markSafe(ip) {

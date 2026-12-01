@@ -228,6 +228,7 @@ namespace NetMonitor.Service.Ipc
                 case "get-geoip-status":            HandleGetGeoIpStatus(server); break;
                 case "get-active":                  HandleGetActiveIntrusions(server); break;
                 case "clear-active":                HandleClearActiveIntrusions(server); break;
+                case string s when s.StartsWith("ignore-ip "): HandleIgnoreIp(s, server); break;
                 case "get-blocked":                 HandleGetBlockedIps(server); break;
                 case "get-audit":                   HandleGetAudit(server); break;
                 case "clear-audit":                 HandleClearAudit(server); break;
@@ -712,6 +713,18 @@ namespace NetMonitor.Service.Ipc
             try
             {
                 _engine.ClearActiveIntrusions();
+                IpcResponse.Ok(server);
+            }
+            catch (Exception ex) { IpcResponse.Error(server, ex.Message); }
+        }
+
+        private void HandleIgnoreIp(string command, NamedPipeServerStream server)
+        {
+            try
+            {
+                string ip = command.Substring("ignore-ip ".Length).Trim();
+
+                _engine.IgnoreIp(ip);
                 IpcResponse.Ok(server);
             }
             catch (Exception ex) { IpcResponse.Error(server, ex.Message); }

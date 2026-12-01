@@ -4015,6 +4015,48 @@ namespace NetMonitor.UI
 
             _urlAws = fenetre.Valeurs[0];
         }
+    
+        /// <summary>
+        /// Retire l'intrusion sélectionnée du tableau, sans blocage ni whitelist.
+        /// Un simple effacement : si la même adresse revient, elle réapparaîtra.
+        /// </summary>
+        private async void IgnoreSelected_Click(object sender, RoutedEventArgs e)
+        {
+            if (ActiveIntrusionsGrid.SelectedItem is not GroupedAlertRow row)
+            {
+                Boite.Show(this,
+                    LanguageManager.Get("Sélectionnez d'abord une intrusion dans le tableau du haut.") ?? "Sélectionnez d'abord une intrusion dans le tableau du haut.",
+                    LanguageManager.Get("NetMonitor") ?? "NetMonitor", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            string? ip = row.RemoteIp ?? ExtractIpFromMessage(row.Message);
+
+            if (string.IsNullOrWhiteSpace(ip))
+            {
+                Boite.Show(this,
+                    LanguageManager.Get("Impossible d'extraire une adresse IP depuis cette ligne.") ?? "Impossible d'extraire une adresse IP depuis cette ligne.",
+                    LanguageManager.Get("NetMonitor") ?? "NetMonitor", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            SetBusy($"Effacement de {ip}…");
+
+            bool ok = await NetMonitorIpcClient.IgnoreIpAsync(ip);
+
+            ClearBusy();
+
+            if (!ok)
+            {
+                Boite.Show(this,
+                    string.Format(LanguageManager.Get("Échec de l'effacement de {0}.") ?? "Échec de l'effacement de {0}.", ip),
+                    LanguageManager.Get("NetMonitor") ?? "NetMonitor", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            await RefreshSafe();
+        }
+
     }
 
     // ============================================================

@@ -607,6 +607,23 @@ namespace NetMonitor.Service.Web
 
                     Redirect(ctx);
                 }                                
+                else if (path == "/ignore-ip" && ctx.Request.HttpMethod == "POST")
+                {
+                    // Simple effacement : l'alerte quitte le tableau, sans blocage ni
+                    // whitelist. Si l'adresse revient, elle réapparaîtra.
+                    string ip = ReadFormValue(ctx, "ip");
+                    if (string.IsNullOrWhiteSpace(ip))
+                    {
+                        ctx.Response.StatusCode = 400;
+                        ctx.Response.Close();
+                        return;
+                    }
+
+                    _engine.IgnoreIp(ip);
+                    CoreLog.Write($"WebServer : {ip} retirée du tableau (ignorée)");
+
+                    Redirect(ctx);
+                }
                 else if (path == "/block-process" && ctx.Request.HttpMethod == "POST")
                 {
                     string processPath = ReadFormValue(ctx, "path");
