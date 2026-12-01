@@ -806,8 +806,21 @@ namespace NetMonitor.Service
 
         public void ClearActiveIntrusions()
         {
-            lock (_alertsLock) _activeIntrusions.Clear();
-            CoreLog.Info("Intrusions actives vidées");
+            int retirees;
+
+            lock (_alertsLock)
+            {
+                _activeIntrusions.Clear();
+
+                // « Actives » veut dire « moins de 24 h » : LoadHistory reconstruit
+                // cette liste depuis l'historique. Sans ce retrait, tout reviendrait au
+                // prochain démarrage du service.
+                retirees = _alerts.RemoveAll(a => (DateTime.UtcNow - a.Timestamp).TotalHours < 24);
+            }
+
+            SaveHistory();
+
+            CoreLog.Info($"Intrusions actives vidées ({retirees} alerte(s) retirée(s) de l'historique)");
         }
 
         /// <summary>
@@ -825,7 +838,14 @@ namespace NetMonitor.Service
             {
                 retirees = _activeIntrusions.RemoveAll(a =>
                     string.Equals(a.RemoteIp, ip, StringComparison.OrdinalIgnoreCase));
+
+                // L'historique porte les mêmes alertes : sans ce retrait, elles
+                // seraient restaurées au prochain démarrage du service, et la ligne
+                // ignorerait l'effacement.
+                _alerts.RemoveAll(a => string.Equals(a.RemoteIp, ip, StringComparison.OrdinalIgnoreCase));
             }
+
+            SaveHistory();
 
             CoreLog.Info($"[IGNORE] {ip} retirée des intrusions actives ({retirees} ligne(s))");
         }
