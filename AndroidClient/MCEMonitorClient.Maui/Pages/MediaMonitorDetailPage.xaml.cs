@@ -60,4 +60,33 @@ public partial class MediaMonitorDetailPage : ContentPage
     private void OnFilterVideoClicked(object sender, EventArgs e)  => _vm?.SetFilter("video");
     private void OnFilterImageClicked(object sender, EventArgs e)  => _vm?.SetFilter("image");
     private void OnFilterTvRecClicked(object sender, EventArgs e)  => _vm?.SetFilter("tvrec");
+
+    /// <summary>
+    /// Ouvre la page web du service dans le navigateur du téléphone. L'adresse est
+    /// celle que le client interroge déjà : si le serveur est configuré en HTTPS,
+    /// c'est la page sécurisée qui s'ouvre.
+    /// </summary>
+    private async void OnOpenWebClicked(object sender, EventArgs e)
+    {
+        string url = BindingContext switch
+        {
+            ViewModels.NetMonitorDetailViewModel vm    => vm.WebUrl,
+            ViewModels.RomMonitorDetailViewModel vm    => vm.WebUrl,
+            ViewModels.SystemMonitorDetailViewModel vm => vm.WebUrl,
+            ViewModels.MediaMonitorDetailViewModel vm  => vm.WebUrl,
+            _ => ""
+        };
+
+        if (string.IsNullOrWhiteSpace(url))
+            return;
+
+        try
+        {
+            await Launcher.OpenAsync(url);
+        }
+        catch
+        {
+            await DisplayAlert("Lien", "Impossible d'ouvrir " + url, "OK");
+        }
+    }
 }

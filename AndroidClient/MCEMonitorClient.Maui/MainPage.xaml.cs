@@ -70,6 +70,43 @@ public partial class MainPage : ContentPage
         var config = await ConfigService.LoadAsync();
         foreach (var s in config.Servers)
             _servers.Add(new ServerItemViewModel(s));
+
+        TrierServeurs();
+    }
+
+    /// <summary>
+    /// Ordonne la liste : les serveurs en défaut d'abord, ceux qui répondent ensuite,
+    /// enfin les injoignables. Un serveur désactivé termine la liste.
+    /// </summary>
+    private void TrierServeurs()
+    {
+        if (_servers.Count < 2) return;
+
+        var cible = _servers
+            .OrderBy(RangServeur)
+            .ThenBy(vm => vm.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        // On ne reconstruit que si l ordre change vraiment : sinon la liste sauterait
+        // à chaque rafraîchissement, toutes les deux secondes.
+        if (cible.SequenceEqual(_servers)) return;
+
+        _servers.Clear();
+        foreach (var vm in cible)
+            _servers.Add(vm);
+    }
+
+    /// <summary>Rang de tri : 0 en défaut, 1 en ligne, 2 injoignable, 3 désactivé.</summary>
+    private static int RangServeur(ServerItemViewModel vm)
+    {
+        if (!vm.Server.Enabled) return 3;
+
+        return PollingState.GetStatus(vm.Server.Id) switch
+        {
+            "warning" or "critical" => 0,
+            "ok"                    => 1,
+            _                       => 2
+        };
     }
 
     private void RefreshStatusColors()
@@ -93,6 +130,9 @@ public partial class MainPage : ContentPage
                 _          => Color.FromArgb("#4C4C4C")
             };
         }
+
+        // L ordre suit l état : un serveur tombe, il remonte dans la liste.
+        TrierServeurs();
     }
 
     private void UpdateServiceStatus()

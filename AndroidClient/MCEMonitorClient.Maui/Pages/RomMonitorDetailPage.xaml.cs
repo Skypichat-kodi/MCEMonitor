@@ -53,4 +53,33 @@ public partial class RomMonitorDetailPage : ContentPage
 
         refreshView.IsRefreshing = false;
     }
+
+    /// <summary>
+    /// Ouvre la page web du service dans le navigateur du téléphone. L'adresse est
+    /// celle que le client interroge déjà : si le serveur est configuré en HTTPS,
+    /// c'est la page sécurisée qui s'ouvre.
+    /// </summary>
+    private async void OnOpenWebClicked(object sender, EventArgs e)
+    {
+        string url = BindingContext switch
+        {
+            ViewModels.NetMonitorDetailViewModel vm    => vm.WebUrl,
+            ViewModels.RomMonitorDetailViewModel vm    => vm.WebUrl,
+            ViewModels.SystemMonitorDetailViewModel vm => vm.WebUrl,
+            ViewModels.MediaMonitorDetailViewModel vm  => vm.WebUrl,
+            _ => ""
+        };
+
+        if (string.IsNullOrWhiteSpace(url))
+            return;
+
+        try
+        {
+            await Launcher.OpenAsync(url);
+        }
+        catch
+        {
+            await DisplayAlert("Lien", "Impossible d'ouvrir " + url, "OK");
+        }
+    }
 }

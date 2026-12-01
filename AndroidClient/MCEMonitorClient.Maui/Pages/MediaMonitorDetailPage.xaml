@@ -23,6 +23,19 @@
                                TextColor="#E5E5E5" />
                         <Label Text="{Binding FullUrl}"
                                FontSize="12" TextColor="#B4B4B4" />
+
+                        <!-- Ouvre la page web du service dans le navigateur du téléphone. -->
+                        <Button Text="En savoir plus"
+                                Clicked="OnOpenWebClicked"
+                                BackgroundColor="#2D2D30"
+                                TextColor="#4CC2FF"
+                                BorderColor="#3C3C3C"
+                                BorderWidth="1"
+                                CornerRadius="6"
+                                FontSize="12"
+                                HeightRequest="34"
+                                Padding="12,0"
+                                HorizontalOptions="Start" />
                         <Grid ColumnDefinitions="*,Auto">
                             <Label Grid.Column="0"
                                    Text="{Binding SummaryText}"

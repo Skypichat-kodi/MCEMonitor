@@ -30,6 +30,9 @@ namespace MCEMonitorClient.Maui.ViewModels
         public string ServerName => _server.Name;
         public string FullUrl => _server.FullUrl;
 
+        /// <summary>Adresse à ouvrir dans le navigateur, sans le port par défaut.</summary>
+        public string WebUrl => _server.WebUrl;
+
         private string _lastCheckText = "—";
         public string LastCheckText
         {
