@@ -28,6 +28,7 @@ namespace NetMonitor.Service
 
         // Microsoft IP ranges + overrides manuels "Safe ?"
         private MicrosoftIpRangeService? _msRanges;
+        private AwsIpRangeService? _awsRanges;
         private readonly ConcurrentDictionary<string, DateTime> _manualSafeIps = new();
         
         // Google IP ranges (crawlers officiels)
@@ -250,6 +251,12 @@ namespace NetMonitor.Service
             _googleRanges = new GoogleIpRangeService(_settings.GoogleIpRangeEnabled,
                                                      _settings.GoogleIpRangeRefreshHours);
             _googleRanges.Start();
+
+            // Plages Amazon : elles servent à lever un faux positif des plages
+            // « Microsoft-like », où Amazon possède aussi des adresses.
+            _awsRanges = new AwsIpRangeService(_settings.MicrosoftIpRangeEnabled,
+                                               _settings.MicrosoftIpRangeRefreshHours);
+            _awsRanges.Start();
 
             // Migration des données au démarrage ═══
             MigrateDataIfNeeded();
@@ -649,6 +656,8 @@ namespace NetMonitor.Service
             _threatIntel = null;
 
             _msRanges?.Stop();
+            _awsRanges?.Stop();
+            _awsRanges = null;
             
             _googleRanges?.Stop();
             _googleRanges?.Dispose();
@@ -1950,6 +1959,14 @@ namespace NetMonitor.Service
                     _settings.MicrosoftIpRangeEnabled,
                     _settings.MicrosoftIpRangeRefreshHours);
                 _msRanges.Start();
+
+                // Les plages Amazon suivent les mêmes réglages : sans elles, une IP EC2
+                // retomberait dans le faux positif « Microsoft-like ».
+                _awsRanges?.Stop();
+                _awsRanges = new AwsIpRangeService(
+                    _settings.MicrosoftIpRangeEnabled,
+                    _settings.MicrosoftIpRangeRefreshHours);
+                _awsRanges.Start();
             }
 
             // ============================================================
@@ -2515,6 +2532,13 @@ namespace NetMonitor.Service
                     _geoIp?.ResolveInBackground(evt.RemoteIp!);
                     CoreLog.Debug($"[MS-VERIFIED] {evt.RemoteIp} → Safe (liste officielle)");
                     return;
+                }
+                else if (_awsRanges?.IsAwsIp(evt.RemoteIp!) == true)
+                {
+                    // La plage ressemble à Microsoft, mais elle appartient à Amazon.
+                    // Ce n est donc pas une anomalie : on ne marque rien ici, et les
+                    // détecteurs suivants (scanner, bot, réputation) jugent normalement.
+                    CoreLog.Debug($"[AWS] {evt.RemoteIp} : plage Microsoft-like appartenant à Amazon");
                 }
                 else
                 {
