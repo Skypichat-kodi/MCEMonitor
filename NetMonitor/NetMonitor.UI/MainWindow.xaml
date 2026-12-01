@@ -1186,8 +1186,7 @@
                                                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                                             <Setter Property="Background" Value="{StaticResource BoutonVertFond}"/>
                                                             <Setter Property="BorderBrush" Value="{StaticResource BoutonVertBordure}"/>
-                                        <Setter Property="Foreground" Value="{StaticResource BoutonVertTexte}"/>
-                                                            <Setter Property="Foreground" Value="White"/>
+                                                            <Setter Property="Foreground" Value="{StaticResource BoutonVertTexte}"/>
                                                             <Setter Property="Visibility" Value="Collapsed"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding Severity}" Value="ToCheck">

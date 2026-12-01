@@ -122,6 +122,23 @@ namespace NetMonitor.Service.Web
                 string path = (ctx.Request.Url?.AbsolutePath ?? "/").ToLowerInvariant();
                 string method = ctx.Request.HttpMethod;
                 string remoteIp = ctx.Request.RemoteEndPoint?.Address?.ToString() ?? "";
+
+                // Derrière la passerelle, la connexion arrive de 127.0.0.1 : sans cette
+                // correction, toute requête relayée passait pour locale, et l OTP était
+                // contourné alors que le visiteur venait d Internet.
+                //
+                // L en-tête n est lu que si la connexion vient bien du proxy local : un
+                // poste du réseau qui le forgerait ne gagnerait rien.
+                if (remoteIp is "127.0.0.1" or "::1")
+                {
+                    string? transmis = ctx.Request.Headers["X-Forwarded-For"];
+                    if (!string.IsNullOrWhiteSpace(transmis))
+                    {
+                        string premiere = transmis.Split(',')[0].Trim();
+                        if (premiere.Length > 0) remoteIp = premiere;
+                    }
+                }
+
                 bool isLocal = IsLocalRequest(remoteIp, _localIps);
 
                 // Diagnostic : trace toute requête mutante (les GET de pages ne sont pas tracés)
