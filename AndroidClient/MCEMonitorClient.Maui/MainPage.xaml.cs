@@ -96,16 +96,20 @@ public partial class MainPage : ContentPage
             _servers.Add(vm);
     }
 
-    /// <summary>Rang de tri : 0 en défaut, 1 en ligne, 2 injoignable, 3 désactivé.</summary>
+    /// <summary>
+    /// Rang de tri : 0 critical, 1 warning, 2 en ligne, 3 injoignable, 4 désactivé.
+    /// Critical passe avant warning : les deux demandent attention, mais pas au même point.
+    /// </summary>
     private static int RangServeur(ServerItemViewModel vm)
     {
-        if (!vm.Server.Enabled) return 3;
+        if (!vm.Server.Enabled) return 4;
 
         return PollingState.GetStatus(vm.Server.Id) switch
         {
-            "warning" or "critical" => 0,
-            "ok"                    => 1,
-            _                       => 2
+            "critical" => 0,
+            "warning"  => 1,
+            "ok"       => 2,
+            _          => 3
         };
     }
 
