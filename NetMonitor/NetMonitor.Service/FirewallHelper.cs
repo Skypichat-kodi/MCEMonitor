@@ -252,20 +252,22 @@ namespace NetMonitor.Service
         {
             try
             {
-                // 1. Listing via PowerShell (fiable même avec beaucoup de règles)
-                var psScript = @"
-                    Get-NetFirewallRule -DisplayName 'NetMonitor-Block-*' -ErrorAction SilentlyContinue |
-                    Select-Object -ExpandProperty DisplayName
-                ";
-
+                // Une seule invocation de PowerShell, qui supprime directement.
+                //
+                // L'ancienne version listait d'abord (Get-NetFirewallRule) puis
+                // supprimait règle par règle : le démarrage de powershell.exe coûtait
+                // plusieurs secondes à lui seul, et chaque suppression un appel netsh
+                // de plus. Huit secondes pour retirer une adresse, à chaque déblocage.
                 var psi = new ProcessStartInfo("powershell.exe",
-                    $"-NoProfile -ExecutionPolicy Bypass -Command \"{psScript}\"")
+                    "-NoProfile -ExecutionPolicy Bypass -Command \"Remove-NetFirewallRule " +
+                    "-DisplayName 'NetMonitor-Block-*' -ErrorAction SilentlyContinue\"")
                 {
-                    RedirectStandardOutput = true,
+                    // Sortie non redirigée : rien n est lu, et un tampon plein
+                    // figerait le processus. Seules les erreurs sont captées.
+                    RedirectStandardOutput = false,
                     RedirectStandardError  = true,
                     UseShellExecute        = false,
-                    CreateNoWindow         = true,
-                    StandardOutputEncoding = System.Text.Encoding.UTF8
+                    CreateNoWindow         = true
                 };
 
                 using var p = Process.Start(psi);
@@ -276,7 +278,6 @@ namespace NetMonitor.Service
                     return;
                 }
 
-                var outTask = p.StandardOutput.ReadToEndAsync();
                 var errTask = p.StandardError.ReadToEndAsync();
 
                 if (!p.WaitForExit(NETSH_TIMEOUT_MS))
@@ -286,35 +287,10 @@ namespace NetMonitor.Service
                     return;
                 }
 
-                string output = SafeResult(outTask);
-                string error  = SafeResult(errTask);
-
-                if (!string.IsNullOrWhiteSpace(error))
-                    CoreLog.Debug($"DeleteAllBlockRules PowerShell stderr : {error}");
-
-                // 2. Parse : un nom de règle par ligne
-                var ruleNames = output
-                    .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                    .Select(s => s.Trim())
-                    .Where(s => s.StartsWith("NetMonitor-Block-", StringComparison.OrdinalIgnoreCase))
-                    .Distinct()
-                    .ToList();
-
-                CoreLog.Info($"DeleteAllBlockRules : {ruleNames.Count} règle(s) trouvée(s) via PowerShell");
-
-                if (ruleNames.Count == 0) return;
-
-                // 3. Suppression via netsh (rapide pour chaque règle)
-                int deleted = 0;
-                foreach (var ruleName in ruleNames)
-                {
-                    if (ExecuteNetsh($"advfirewall firewall delete rule name=\"{ruleName}\""))
-                        deleted++;
-                    else
-                        CoreLog.Warn($"DeleteAllBlockRules : échec suppression '{ruleName}'");
-                }
-
-                CoreLog.Info($"Firewall : {deleted}/{ruleNames.Count} ancienne(s) règle(s) supprimée(s)");
+                if (p.ExitCode == 0)
+                    CoreLog.Info("Firewall : anciennes règles supprimées");
+                else
+                    CoreLog.Warn($"DeleteAllBlockRules : échec ({p.ExitCode}) {SafeResult(errTask)}");
             }
             catch (Exception ex)
             {

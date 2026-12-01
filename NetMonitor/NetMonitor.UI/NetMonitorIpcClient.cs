@@ -523,7 +523,7 @@ namespace NetMonitor.UI
             => IsOk(await SendCommand($"ignore-ip {ip}"));
 
         public static async Task<bool> UnblockIpAsync(string ip)
-            => IsOk(await SendCommand($"unblock-ip {ip}"));
+            => IsOk(await SendCommand($"unblock-ip {ip}", LONG_TIMEOUT_MS));
 
         /// <summary>Réanalyse les blocages existants et renvoie le rapport.</summary>
         public static async Task<ReevaluationReportDto?> ReevaluateBlockedAsync()
@@ -665,7 +665,7 @@ namespace NetMonitor.UI
             // des IP bloquées afficherait « — » alors que l'intrusion l'indiquait.
             string payload = EncodeB64Payload(new { ip, source, message, details, severity, origin });
             string cmd = $"block-ip-b64 {payload}";
-            string? json = await SendCommand(cmd);
+            string? json = await SendCommand(cmd, LONG_TIMEOUT_MS);
 
             if (string.IsNullOrWhiteSpace(json))
                 return (false, "Service injoignable.");
@@ -729,13 +729,13 @@ namespace NetMonitor.UI
 
         public static async Task<bool> WhitelistProcessAsync(string path)
         {
-            var resp = await SendCommand("whitelist-process " + path);
+            var resp = await SendCommand("whitelist-process " + path, LONG_TIMEOUT_MS);
             return resp != null && resp.Contains("\"status\":\"ok\"");
         }
 
         public static async Task<(bool ok, string error)> BlockProcessWithResultAsync(string path)
         {
-            string? json = await SendCommand("block-process " + path);
+            string? json = await SendCommand("block-process " + path, LONG_TIMEOUT_MS);
             if (string.IsNullOrWhiteSpace(json))
                 return (false, "Service injoignable.");
 
