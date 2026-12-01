@@ -50,6 +50,11 @@ namespace NetMonitor.Service.Web
                             Message         = mostRecent.Message,
                             Pid             = mostRecent.Pid,
                             ProcessPath     = mostRecent.ProcessPath,
+                            // Nom seul pour la colonne : le chemin complet tient dans
+                            // l'infobulle. Sans ça, la ligne serait illisible.
+                            ProcessName     = string.IsNullOrWhiteSpace(mostRecent.ProcessPath)
+                                                ? ""
+                                                : System.IO.Path.GetFileName(mostRecent.ProcessPath),
                             TrustReason     = mostRecent.TrustReason,
                             Country         = mostRecent.Country,
                             CountryCode     = mostRecent.CountryCode,
@@ -97,6 +102,7 @@ namespace NetMonitor.Service.Web
                             <td><span class='badge {sevClass}'>{WebUtility.HtmlEncode(badgeText)}</span>{safeBtn}</td>
                             <td><span class='badge {originClass}'>{WebUtility.HtmlEncode(originText)}</span></td>
                             <td>{WebUtility.HtmlEncode(item.Detectors)}</td>
+                            <td title='{WebUtility.HtmlEncode(item.ProcessPath ?? "")}'>{WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(item.ProcessName) ? "—" : item.ProcessName)}</td>
                             <td title='{WebUtility.HtmlEncode(item.ReverseDns ?? "")}'>{ipEnc}</td>
                             <td>{WebUtility.HtmlEncode(FormatCountry(item.Country, item.CountryCode))}</td>
                             <td>{WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(item.Isp) ? "-" : item.Isp)}</td>
@@ -120,6 +126,7 @@ namespace NetMonitor.Service.Web
                             <td><span class='badge {sevClass}'>{WebUtility.HtmlEncode(badgeText)}</span></td>
                             <td><span class='badge origin-unknown'>—</span></td>
                             <td>{WebUtility.HtmlEncode(a.Source)}</td>
+                            <td>—</td>
                             <td></td>
                             <td></td>
                             <td></td>
@@ -131,7 +138,7 @@ namespace NetMonitor.Service.Web
                 }
                 else
                 {
-                    activeRows.Append("<tr><td colspan='13' style='text-align:center;color:#888;padding:20px'>Aucune intrusion active</td></tr>");
+                    activeRows.Append("<tr><td colspan='14' style='text-align:center;color:#888;padding:20px'>Aucune intrusion active</td></tr>");
                 }
 
                 // --- Tableau 1bis : Processus en attente d'examen ---
