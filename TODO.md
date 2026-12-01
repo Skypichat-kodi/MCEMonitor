@@ -118,6 +118,20 @@ _(rien)_
     du diff. Les diffs sont volumineux (toutes les lignes accentuées changent), à faire à froid
   - **Priorité** : 🟡 moyenne
 
+- [ ] **Regrouper les synchronisations du pare-feu** *(relevé du 2026-12-01 au soir)*
+  - Un déblocage d IP déclenche une reconstruction complète des règles : suppression
+    puis recréation des cinq blocs. Sur une rafale — six IP débloquées coup sur coup —
+    cela fait six reconstructions, et une minute d attente
+  - **Déjà fait** : la suppression passait par un listing PowerShell suivi d une suppression
+    netsh par règle, huit secondes à elle seule. `Remove-NetFirewallRule` fait les deux
+    d un coup, et la sortie standard n est plus redirigée (un tampon plein figeait le
+    processus)
+  - **Reste à faire** : différer la synchronisation d un demi-seconde après la dernière
+    modification, pour qu une rafale n en déclenche qu une seule. À faire dans le moteur,
+    pas dans `FirewallHelper`, qui ne voit que l état final
+  - **Priorité** : 🟢 basse (le délai client couvre désormais l attente, l interface
+    n échoue plus)
+
 - [ ] **Fournisseur GeoIP de rechange** *(repli automatique)*
   - `ipwho.is` épuise son quota par IP publique et le fait payer très cher (72 717 s d attente observées).
     Changer d IP ne suffit pas : le FAI en a redonné une identique
