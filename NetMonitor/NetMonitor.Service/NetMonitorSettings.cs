@@ -40,6 +40,11 @@ namespace NetMonitor.Service
         // ============================================================
         public bool   GoogleIpRangeEnabled          { get; set; } = true;
         public int    GoogleIpRangeRefreshHours     { get; set; } = 24;
+
+        // Plages Amazon : servent à lever un faux positif des plages Microsoft-like,
+        // où Amazon possède aussi des adresses (52.0.0.0/8).
+        public bool   AwsIpRangeEnabled             { get; set; } = true;
+        public int    AwsIpRangeRefreshHours        { get; set; } = 24;
         public bool   BlockBots                     { get; set; } = false;   // Robots officiels
         public bool   BlockCrawlers                 { get; set; } = true;    // Robots génériques
 
@@ -188,6 +193,8 @@ namespace NetMonitor.Service
                             case "MicrosoftIpRangeRefreshHours" : if (int.TryParse(value, out int mirr)) settings.MicrosoftIpRangeRefreshHours = mirr; break;
                             case "GoogleIpRangeEnabled"         : if (bool.TryParse(value, out bool gire)) settings.GoogleIpRangeEnabled = gire; break;
                             case "GoogleIpRangeRefreshHours"    : if (int.TryParse(value, out int girr)) settings.GoogleIpRangeRefreshHours = girr; break;
+                            case "AwsIpRangeEnabled"            : if (bool.TryParse(value, out bool aire)) settings.AwsIpRangeEnabled = aire; break;
+                            case "AwsIpRangeRefreshHours"       : if (int.TryParse(value, out int airr)) settings.AwsIpRangeRefreshHours = airr; break;
                             case "BlockBots"                    : if (bool.TryParse(value, out bool bb)) settings.BlockBots = bb; break;
                             case "BlockCrawlers"                : if (bool.TryParse(value, out bool bc)) settings.BlockCrawlers = bc; break;
                             case "CrawlerPatterns"              : settings.CrawlerPatterns = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries); break;                            

@@ -254,8 +254,8 @@ namespace NetMonitor.Service
 
             // Plages Amazon : elles servent à lever un faux positif des plages
             // « Microsoft-like », où Amazon possède aussi des adresses.
-            _awsRanges = new AwsIpRangeService(_settings.MicrosoftIpRangeEnabled,
-                                               _settings.MicrosoftIpRangeRefreshHours);
+            _awsRanges = new AwsIpRangeService(_settings.AwsIpRangeEnabled,
+                                               _settings.AwsIpRangeRefreshHours);
             _awsRanges.Start();
 
             // Migration des données au démarrage ═══
@@ -1919,6 +1919,8 @@ namespace NetMonitor.Service
             int  oldMsRefreshHours   = _settings.MicrosoftIpRangeRefreshHours;
             bool oldGoogleEnabled    = _settings.GoogleIpRangeEnabled;
             int  oldGoogleRefreshHrs = _settings.GoogleIpRangeRefreshHours;
+            bool oldAwsEnabled       = _settings.AwsIpRangeEnabled;
+            int  oldAwsRefreshHours  = _settings.AwsIpRangeRefreshHours;
             bool oldGeoEnabled       = _settings.GeoIpEnabled;
             string oldGeoProvider    = _settings.GeoIpProvider;
             bool oldReverseDns       = _settings.ReverseDnsEnabled;
@@ -1960,12 +1962,21 @@ namespace NetMonitor.Service
                     _settings.MicrosoftIpRangeRefreshHours);
                 _msRanges.Start();
 
-                // Les plages Amazon suivent les mêmes réglages : sans elles, une IP EC2
-                // retomberait dans le faux positif « Microsoft-like ».
+            }
+
+            // ============================================================
+            //  2bis. Ranges Amazon — réglages propres
+            // ============================================================
+            if (oldAwsEnabled != _settings.AwsIpRangeEnabled
+                || oldAwsRefreshHours != _settings.AwsIpRangeRefreshHours)
+            {
+                CoreLog.Info($"[CONFIG] AwsIpRange : ({oldAwsEnabled}, {oldAwsRefreshHours}h) → " +
+                             $"({_settings.AwsIpRangeEnabled}, {_settings.AwsIpRangeRefreshHours}h)");
+
                 _awsRanges?.Stop();
                 _awsRanges = new AwsIpRangeService(
-                    _settings.MicrosoftIpRangeEnabled,
-                    _settings.MicrosoftIpRangeRefreshHours);
+                    _settings.AwsIpRangeEnabled,
+                    _settings.AwsIpRangeRefreshHours);
                 _awsRanges.Start();
             }
 

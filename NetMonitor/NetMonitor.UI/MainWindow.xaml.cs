@@ -1803,6 +1803,8 @@ namespace NetMonitor.UI
                     txtGoogleIpRangeRefreshHours.Text       = "24";
                     chkMicrosoftIpRange.IsChecked           = true;
                     txtMicrosoftIpRangeRefreshHours.Text    = "24";                                     
+                    chkAwsIpRange.IsChecked                 = true;
+                    txtAwsIpRangeRefreshHours.Text          = "24";
 
                     chkWinDivert.IsChecked                  = true;
                     txtDriverConflicts.Text                 = "cod.exe";
@@ -1830,6 +1832,8 @@ namespace NetMonitor.UI
                 txtGoogleIpRangeRefreshHours.Text       = cfg.googleIpRangeRefreshHours.ToString();
                 chkMicrosoftIpRange.IsChecked           = cfg.microsoftIpRangeEnabled;
                 txtMicrosoftIpRangeRefreshHours.Text    = cfg.microsoftIpRangeRefreshHours.ToString();                
+                chkAwsIpRange.IsChecked                 = cfg.awsIpRangeEnabled;
+                txtAwsIpRangeRefreshHours.Text          = cfg.awsIpRangeRefreshHours.ToString();
                 chkDisableFilters.IsChecked             = cfg.disableFilters;
                 txtBlacklistLevel.Text                  = cfg.blacklistLevel.ToString();
 
@@ -2031,6 +2035,8 @@ namespace NetMonitor.UI
                     // --- Robots d'exploration ---
                     ["GoogleIpRangeEnabled"]      = (chkGoogleIpRange.IsChecked == true).ToString().ToLower(),
                     ["GoogleIpRangeRefreshHours"] = txtGoogleIpRangeRefreshHours.Text.Trim(),
+                    ["AwsIpRangeEnabled"]         = (chkAwsIpRange.IsChecked == true).ToString().ToLower(),
+                    ["AwsIpRangeRefreshHours"]    = txtAwsIpRangeRefreshHours.Text.Trim(),
                     ["BlockBots"]                 = (chkBlockBots.IsChecked == true).ToString().ToLower(),
                     ["BlockCrawlers"]             = (chkBlockCrawlers.IsChecked == true).ToString().ToLower(),
 

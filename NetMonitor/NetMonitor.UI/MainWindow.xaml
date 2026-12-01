@@ -2844,10 +2844,23 @@
                                                       Content="{loc:Tr 'Utiliser la liste officielle Google (crawlers vérifiés)'}"
                                                       Foreground="{StaticResource Texte}" Margin="0,0,0,5"/>
 
-                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                                 <TextBlock Text="{loc:Tr 'Rafraîchir la liste Google toutes les (h) :'}"
                                                            Width="280" VerticalAlignment="Center"/>
                                                 <TextBox x:Name="txtGoogleIpRangeRefreshHours" Width="80"
+                                                         Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
+                                            </StackPanel>
+
+                                            <!-- Amazon -->
+                                            <CheckBox x:Name="chkAwsIpRange"
+                                                      Content="{loc:Tr 'Utiliser la liste officielle Amazon (AWS)'}"
+                                                      ToolTip="{loc:Tr 'Lève un faux positif : les plages qui ressemblent à Microsoft incluent 52.0.0.0/8, où Amazon possède aussi des adresses.'}"
+                                                      Foreground="{StaticResource Texte}" Margin="0,0,0,5"/>
+
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
+                                                <TextBlock Text="{loc:Tr 'Rafraîchir la liste Amazon toutes les (h) :'}"
+                                                           Width="280" VerticalAlignment="Center"/>
+                                                <TextBox x:Name="txtAwsIpRangeRefreshHours" Width="80"
                                                          Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
                                             </StackPanel>
                                         </StackPanel>

@@ -96,6 +96,8 @@ namespace NetMonitor.UI
         public int  googleIpRangeRefreshHours       { get; set; }
         public bool microsoftIpRangeEnabled         { get; set; }
         public int  microsoftIpRangeRefreshHours    { get; set; }        
+        public bool awsIpRangeEnabled               { get; set; }
+        public int  awsIpRangeRefreshHours          { get; set; }
 
         // ═══════════════════════════════════════════════════════════
         //  Patterns de classification (une seule définition chacun)
