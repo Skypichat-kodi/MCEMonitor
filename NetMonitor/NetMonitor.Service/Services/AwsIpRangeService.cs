@@ -26,7 +26,7 @@ namespace NetMonitor.Service.Services
 
         private static readonly string CacheFile = Path.Combine(CacheDir, "aws-ip-ranges.json");
 
-        private const string DownloadUrl = "https://ip-ranges.amazonaws.com/ip-ranges.json";
+        private const string DefaultUrl = "https://ip-ranges.amazonaws.com/ip-ranges.json";
 
         private readonly object _lock = new();
         private List<IpCidr> _ranges = new();
@@ -35,6 +35,7 @@ namespace NetMonitor.Service.Services
 
         private readonly bool _enabled;
         private readonly int _refreshHours;
+        private readonly string _url;
         private Timer? _timer;
         private readonly SemaphoreSlim _downloadLock = new(1, 1);
 
@@ -43,11 +44,15 @@ namespace NetMonitor.Service.Services
         public DateTime LastUpdate { get { lock (_lock) return _lastUpdate; } }
         public int RangeCount { get { lock (_lock) return _ranges.Count; } }
 
-        public AwsIpRangeService(bool enabled, int refreshHours)
+        public AwsIpRangeService(bool enabled, int refreshHours, string? url = null)
         {
             _enabled = enabled;
             _refreshHours = Math.Max(1, refreshHours);
+            _url = string.IsNullOrWhiteSpace(url) ? DefaultUrl : url.Trim();
         }
+
+        /// <summary>Adresse réellement interrogée.</summary>
+        public string Url => _url;
 
         public void Start()
         {
@@ -122,7 +127,7 @@ namespace NetMonitor.Service.Services
                 CoreLog.Info("[AWS-IP] Téléchargement de la liste officielle Amazon...");
 
                 using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
-                string json = await http.GetStringAsync(DownloadUrl);
+                string json = await http.GetStringAsync(_url);
 
                 var ranges = ParseJson(json);
                 if (ranges.Count < 1000)

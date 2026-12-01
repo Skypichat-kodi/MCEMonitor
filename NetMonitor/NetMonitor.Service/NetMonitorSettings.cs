@@ -45,6 +45,19 @@ namespace NetMonitor.Service
         // où Amazon possède aussi des adresses (52.0.0.0/8).
         public bool   AwsIpRangeEnabled             { get; set; } = true;
         public int    AwsIpRangeRefreshHours        { get; set; } = 24;
+
+        // Adresses des listes officielles. Modifiables depuis l interface, pour
+        // suivre un changement d URL chez l éditeur sans recompiler.
+        //
+        // Microsoft publie un fichier dont le nom porte la date : laissée vide, la
+        // page de téléchargement est lue pour trouver la dernière version.
+        public string MicrosoftIpRangeUrl           { get; set; } = "";
+
+        public string GoogleIpRangeUrlCommon        { get; set; } = "https://developers.google.com/crawling/ipranges/common-crawlers.json";
+        public string GoogleIpRangeUrlSpecial       { get; set; } = "https://developers.google.com/crawling/ipranges/special-crawlers.json";
+        public string GoogleIpRangeUrlUser          { get; set; } = "https://developers.google.com/crawling/ipranges/user-triggered-fetchers.json";
+
+        public string AwsIpRangeUrl                 { get; set; } = "https://ip-ranges.amazonaws.com/ip-ranges.json";
         public bool   BlockBots                     { get; set; } = false;   // Robots officiels
         public bool   BlockCrawlers                 { get; set; } = true;    // Robots génériques
 
@@ -195,6 +208,11 @@ namespace NetMonitor.Service
                             case "GoogleIpRangeRefreshHours"    : if (int.TryParse(value, out int girr)) settings.GoogleIpRangeRefreshHours = girr; break;
                             case "AwsIpRangeEnabled"            : if (bool.TryParse(value, out bool aire)) settings.AwsIpRangeEnabled = aire; break;
                             case "AwsIpRangeRefreshHours"       : if (int.TryParse(value, out int airr)) settings.AwsIpRangeRefreshHours = airr; break;
+                            case "MicrosoftIpRangeUrl"          : settings.MicrosoftIpRangeUrl = value; break;
+                            case "GoogleIpRangeUrlCommon"       : if (value.Length > 0) settings.GoogleIpRangeUrlCommon = value; break;
+                            case "GoogleIpRangeUrlSpecial"      : if (value.Length > 0) settings.GoogleIpRangeUrlSpecial = value; break;
+                            case "GoogleIpRangeUrlUser"         : if (value.Length > 0) settings.GoogleIpRangeUrlUser = value; break;
+                            case "AwsIpRangeUrl"                : if (value.Length > 0) settings.AwsIpRangeUrl = value; break;
                             case "BlockBots"                    : if (bool.TryParse(value, out bool bb)) settings.BlockBots = bb; break;
                             case "BlockCrawlers"                : if (bool.TryParse(value, out bool bc)) settings.BlockCrawlers = bc; break;
                             case "CrawlerPatterns"              : settings.CrawlerPatterns = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries); break;                            
@@ -330,6 +348,12 @@ namespace NetMonitor.Service
                     "",
                     "# --- Fichier Microsoft IP Ranges ---",
                     $"MicrosoftIpRangeEnabled={MicrosoftIpRangeEnabled.ToString().ToLower()}",
+                    "# --- Adresses des listes officielles (vide = automatique pour Microsoft) ---",
+                    $"MicrosoftIpRangeUrl={MicrosoftIpRangeUrl}",
+                    $"GoogleIpRangeUrlCommon={GoogleIpRangeUrlCommon}",
+                    $"GoogleIpRangeUrlSpecial={GoogleIpRangeUrlSpecial}",
+                    $"GoogleIpRangeUrlUser={GoogleIpRangeUrlUser}",
+                    $"AwsIpRangeUrl={AwsIpRangeUrl}",
                     $"MicrosoftIpRangeRefreshHours={MicrosoftIpRangeRefreshHours}",
                 };
                 File.WriteAllLines(ConfigPath, lines);
@@ -400,6 +424,11 @@ namespace NetMonitor.Service
                             case "MicrosoftIpRangeRefreshHours" : if (int.TryParse(value, out int mirr2)) MicrosoftIpRangeRefreshHours = mirr2; break;
                             case "GoogleIpRangeEnabled"         : if (bool.TryParse(value, out bool gire3)) GoogleIpRangeEnabled = gire3; break;
                             case "GoogleIpRangeRefreshHours"    : if (int.TryParse(value, out int girr3)) GoogleIpRangeRefreshHours = girr3; break;
+                            case "MicrosoftIpRangeUrl"          : MicrosoftIpRangeUrl = value; break;
+                            case "GoogleIpRangeUrlCommon"       : if (value.Length > 0) GoogleIpRangeUrlCommon = value; break;
+                            case "GoogleIpRangeUrlSpecial"      : if (value.Length > 0) GoogleIpRangeUrlSpecial = value; break;
+                            case "GoogleIpRangeUrlUser"         : if (value.Length > 0) GoogleIpRangeUrlUser = value; break;
+                            case "AwsIpRangeUrl"                : if (value.Length > 0) AwsIpRangeUrl = value; break;
                             case "BlockBots"                    : if (bool.TryParse(value, out bool bb3)) BlockBots = bb3; break;
                             case "BlockCrawlers"                : if (bool.TryParse(value, out bool bc3)) BlockCrawlers = bc3; break;
                             case "CrawlerPatterns"              : CrawlerPatterns = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries); break;                            

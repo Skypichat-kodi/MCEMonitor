@@ -246,16 +246,21 @@ namespace NetMonitor.Service
             _threatIntel?.Start();
 
             _msRanges = new MicrosoftIpRangeService(_settings.MicrosoftIpRangeEnabled,
-                                                     _settings.MicrosoftIpRangeRefreshHours);
+                                                     _settings.MicrosoftIpRangeRefreshHours,
+                                                     _settings.MicrosoftIpRangeUrl);
                                                      
             _googleRanges = new GoogleIpRangeService(_settings.GoogleIpRangeEnabled,
-                                                     _settings.GoogleIpRangeRefreshHours);
+                                                     _settings.GoogleIpRangeRefreshHours,
+                                                     _settings.GoogleIpRangeUrlCommon,
+                                                     _settings.GoogleIpRangeUrlSpecial,
+                                                     _settings.GoogleIpRangeUrlUser);
             _googleRanges.Start();
 
             // Plages Amazon : elles servent à lever un faux positif des plages
             // « Microsoft-like », où Amazon possède aussi des adresses.
             _awsRanges = new AwsIpRangeService(_settings.AwsIpRangeEnabled,
-                                               _settings.AwsIpRangeRefreshHours);
+                                               _settings.AwsIpRangeRefreshHours,
+                                               _settings.AwsIpRangeUrl);
             _awsRanges.Start();
 
             // Migration des données au démarrage ═══
@@ -1959,7 +1964,8 @@ namespace NetMonitor.Service
                 _msRanges?.Stop();
                 _msRanges = new MicrosoftIpRangeService(
                     _settings.MicrosoftIpRangeEnabled,
-                    _settings.MicrosoftIpRangeRefreshHours);
+                    _settings.MicrosoftIpRangeRefreshHours,
+                    _settings.MicrosoftIpRangeUrl);
                 _msRanges.Start();
 
             }
@@ -1976,7 +1982,8 @@ namespace NetMonitor.Service
                 _awsRanges?.Stop();
                 _awsRanges = new AwsIpRangeService(
                     _settings.AwsIpRangeEnabled,
-                    _settings.AwsIpRangeRefreshHours);
+                    _settings.AwsIpRangeRefreshHours,
+                    _settings.AwsIpRangeUrl);
                 _awsRanges.Start();
             }
 

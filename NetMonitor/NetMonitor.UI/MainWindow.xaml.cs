@@ -24,6 +24,14 @@ namespace NetMonitor.UI
 {
     public partial class MainWindow : Window
     {
+        // Adresses des listes officielles. Elles ne sont pas saisies dans l'onglet :
+        // une fenêtre les édite, et elles sont reportées dans le fichier de
+        // configuration au moment de l'enregistrement.
+        private string _urlMicrosoft   = "";
+        private string _urlGoogleCommon  = "https://developers.google.com/crawling/ipranges/common-crawlers.json";
+        private string _urlGoogleSpecial = "https://developers.google.com/crawling/ipranges/special-crawlers.json";
+        private string _urlGoogleUser    = "https://developers.google.com/crawling/ipranges/user-triggered-fetchers.json";
+        private string _urlAws         = "https://ip-ranges.amazonaws.com/ip-ranges.json";
         /// <summary>
         /// Plage autorisée du serveur web de NetMonitor. Chaque module de la suite
         /// occupe la sienne : la passerelle HTTPS les retrouve en balayant ces plages.
@@ -1832,6 +1840,12 @@ namespace NetMonitor.UI
                 txtGoogleIpRangeRefreshHours.Text       = cfg.googleIpRangeRefreshHours.ToString();
                 chkMicrosoftIpRange.IsChecked           = cfg.microsoftIpRangeEnabled;
                 txtMicrosoftIpRangeRefreshHours.Text    = cfg.microsoftIpRangeRefreshHours.ToString();                
+                _urlMicrosoft   = cfg.microsoftIpRangeUrl;
+                _urlGoogleCommon  = string.IsNullOrWhiteSpace(cfg.googleIpRangeUrlCommon)  ? _urlGoogleCommon  : cfg.googleIpRangeUrlCommon;
+                _urlGoogleSpecial = string.IsNullOrWhiteSpace(cfg.googleIpRangeUrlSpecial) ? _urlGoogleSpecial : cfg.googleIpRangeUrlSpecial;
+                _urlGoogleUser    = string.IsNullOrWhiteSpace(cfg.googleIpRangeUrlUser)    ? _urlGoogleUser    : cfg.googleIpRangeUrlUser;
+                _urlAws         = string.IsNullOrWhiteSpace(cfg.awsIpRangeUrl) ? _urlAws : cfg.awsIpRangeUrl;
+
                 chkAwsIpRange.IsChecked                 = cfg.awsIpRangeEnabled;
                 txtAwsIpRangeRefreshHours.Text          = cfg.awsIpRangeRefreshHours.ToString();
                 chkDisableFilters.IsChecked             = cfg.disableFilters;
@@ -2037,6 +2051,11 @@ namespace NetMonitor.UI
                     ["GoogleIpRangeRefreshHours"] = txtGoogleIpRangeRefreshHours.Text.Trim(),
                     ["AwsIpRangeEnabled"]         = (chkAwsIpRange.IsChecked == true).ToString().ToLower(),
                     ["AwsIpRangeRefreshHours"]    = txtAwsIpRangeRefreshHours.Text.Trim(),
+                    ["MicrosoftIpRangeUrl"]       = _urlMicrosoft,
+                    ["GoogleIpRangeUrlCommon"]    = _urlGoogleCommon,
+                    ["GoogleIpRangeUrlSpecial"]   = _urlGoogleSpecial,
+                    ["GoogleIpRangeUrlUser"]      = _urlGoogleUser,
+                    ["AwsIpRangeUrl"]             = _urlAws,
                     ["BlockBots"]                 = (chkBlockBots.IsChecked == true).ToString().ToLower(),
                     ["BlockCrawlers"]             = (chkBlockCrawlers.IsChecked == true).ToString().ToLower(),
 
@@ -3941,6 +3960,61 @@ namespace NetMonitor.UI
                 .Where(v => !string.IsNullOrWhiteSpace(v))
                 .ToList()!;
         }                        
+    
+        // ============================================================
+        //  Adresses des listes officielles
+        // ============================================================
+        private void SurEditerUrlMicrosoft(object sender, RoutedEventArgs e)
+        {
+            var champs = new List<(string, string)>
+            {
+                ("Microsoft", _urlMicrosoft)
+            };
+
+            var fenetre = new FenetreUrlListe(
+                LanguageManager.Get("Liste officielle Microsoft") ?? "Liste officielle Microsoft", champs)
+            { Owner = this };
+
+            if (fenetre.ShowDialog() != true) return;
+
+            _urlMicrosoft = fenetre.Valeurs[0];
+        }
+
+        private void SurEditerUrlGoogle(object sender, RoutedEventArgs e)
+        {
+            var champs = new List<(string, string)>
+            {
+                (LanguageManager.Get("Robots communs") ?? "Robots communs", _urlGoogleCommon),
+                (LanguageManager.Get("Robots spéciaux") ?? "Robots spéciaux", _urlGoogleSpecial),
+                (LanguageManager.Get("Robots déclenchés par l’utilisateur") ?? "Robots déclenchés par l'utilisateur", _urlGoogleUser)
+            };
+
+            var fenetre = new FenetreUrlListe(
+                LanguageManager.Get("Liste officielle Google") ?? "Liste officielle Google", champs)
+            { Owner = this };
+
+            if (fenetre.ShowDialog() != true) return;
+
+            _urlGoogleCommon  = fenetre.Valeurs[0];
+            _urlGoogleSpecial = fenetre.Valeurs[1];
+            _urlGoogleUser    = fenetre.Valeurs[2];
+        }
+
+        private void SurEditerUrlAws(object sender, RoutedEventArgs e)
+        {
+            var champs = new List<(string, string)>
+            {
+                ("Amazon Web Services", _urlAws)
+            };
+
+            var fenetre = new FenetreUrlListe(
+                LanguageManager.Get("Liste officielle Amazon") ?? "Liste officielle Amazon", champs)
+            { Owner = this };
+
+            if (fenetre.ShowDialog() != true) return;
+
+            _urlAws = fenetre.Valeurs[0];
+        }
     }
 
     // ============================================================
@@ -4392,6 +4466,7 @@ namespace NetMonitor.UI
     public class PatternRow
     {
         public string Value             { get; set; } = "";
+
     }
     
     public class TrustedDeviceRow

@@ -34,6 +34,9 @@ namespace NetMonitor.Service.Services
 
         private readonly bool _enabled;
         private readonly int _refreshHours;
+        private readonly string _urlCommon;
+        private readonly string _urlSpecial;
+        private readonly string _urlUser;
         private Timer? _timer;
         private readonly SemaphoreSlim _downloadLock = new(1, 1);
 
@@ -42,11 +45,18 @@ namespace NetMonitor.Service.Services
         public DateTime LastUpdate { get { lock (_lock) return _lastUpdate; } }
         public int RangeCount { get { lock (_lock) return _common.Count + _special.Count + _user.Count; } }
 
-        public GoogleIpRangeService(bool enabled, int refreshHours)
+        public GoogleIpRangeService(bool enabled, int refreshHours,
+                                    string? urlCommon = null, string? urlSpecial = null, string? urlUser = null)
         {
             _enabled = enabled;
             _refreshHours = Math.Max(1, refreshHours);
+            _urlCommon  = string.IsNullOrWhiteSpace(urlCommon)  ? CommonUrl  : urlCommon.Trim();
+            _urlSpecial = string.IsNullOrWhiteSpace(urlSpecial) ? SpecialUrl : urlSpecial.Trim();
+            _urlUser    = string.IsNullOrWhiteSpace(urlUser)    ? UserUrl    : urlUser.Trim();
         }
+
+        /// <summary>Adresses réellement interrogées.</summary>
+        public (string Common, string Special, string User) Urls => (_urlCommon, _urlSpecial, _urlUser);
 
         public void Start()
         {
@@ -129,9 +139,9 @@ namespace NetMonitor.Service.Services
             {
                 CoreLog.Info("[GOOGLE-IP] Téléchargement des listes officielles Google...");
 
-                var common  = await DownloadAsync(CommonUrl);
-                var special = await DownloadAsync(SpecialUrl);
-                var user    = await DownloadAsync(UserUrl);
+                var common  = await DownloadAsync(_urlCommon);
+                var special = await DownloadAsync(_urlSpecial);
+                var user    = await DownloadAsync(_urlUser);
 
                 int total = common.Count + special.Count + user.Count;
                 if (total < 10)

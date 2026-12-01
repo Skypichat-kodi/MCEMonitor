@@ -33,6 +33,13 @@ namespace NetMonitor.Service.Services
 
         private readonly bool _enabled;
         private readonly int _refreshHours;
+
+        /// <summary>
+        /// Adresse directe du fichier ServiceTags. Vide, la page de téléchargement est
+        /// lue pour trouver la dernière version — le nom du fichier porte la date.
+        /// </summary>
+        private readonly string _url;
+
         private Timer? _timer;
         private readonly SemaphoreSlim _downloadLock = new(1, 1);
 
@@ -41,11 +48,15 @@ namespace NetMonitor.Service.Services
         public DateTime LastUpdate { get { lock (_lock) return _lastUpdate; } }
         public int RangeCount { get { lock (_lock) return _ranges.Count; } }
 
-        public MicrosoftIpRangeService(bool enabled, int refreshHours)
+        public MicrosoftIpRangeService(bool enabled, int refreshHours, string? url = null)
         {
             _enabled = enabled;
             _refreshHours = Math.Max(1, refreshHours);
+            _url = (url ?? "").Trim();
         }
+
+        /// <summary>Adresse directe, ou chaîne vide si elle est découverte automatiquement.</summary>
+        public string Url => _url;
 
         public void Start()
         {
@@ -113,7 +124,8 @@ namespace NetMonitor.Service.Services
             {
                 CoreLog.Info("[MS-IP] Téléchargement de la liste officielle Microsoft...");
 
-                string? url = await FindDownloadUrlAsync();
+                // Une adresse imposée évite de relire la page à chaque rafraîchissement.
+                string? url = string.IsNullOrWhiteSpace(_url) ? await FindDownloadUrlAsync() : _url;
                 if (string.IsNullOrEmpty(url))
                 {
                     CoreLog.Warn("[MS-IP] URL de téléchargement introuvable");
