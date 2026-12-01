@@ -284,6 +284,72 @@ répond `302` vers `/login` : certificat, relais et module fonctionnent.
 (certificat), `cfcfd84` (contrôle du jeton), `1ba792a` (portée nommée), `1a943ca` (renouvellement),
 `8f70436` (socle passerelle), `15d743e` (interface passerelle), `b9ba4c1` (démarrage sans attente).
 
+### Session 2026-12-01 — NetMonitor : Ignorer, plages Amazon, OTP derrière Caddy
+
+Une journée de retours d usage sur le module réseau, chacun trouvé à l écran plutôt qu en théorie.
+
+**L OTP était contourné en HTTPS.** La faille la plus sérieuse de la journée. Caddy se connecte
+au module depuis 127.0.0.1, et `IsLocalRequest` y voyait une requête locale : une session était
+créée sans code. N importe qui connaissant l URL entrait avec le seul mot de passe, alors que
+l interface annonçait un OTP. Le module lit désormais `X-Forwarded-For` — mais uniquement si la
+connexion vient du proxy local, sinon un poste du réseau pourrait le forger pour se faire passer
+pour lui.
+
+**Le bouton « Safe ? » était invisible en thème clair.** Il posait deux fois son `Foreground` :
+la ressource du thème, puis `White` en dur, qui l écrasait. Or `BoutonVertFond` vaut blanc en
+thème clair — blanc sur blanc. Le setter en dur a disparu ; le thème décide, comme partout
+ailleurs.
+
+**Les plages Amazon.** Les plages « Microsoft-like » incluent `52.0.0.0/8`, où Amazon possède
+aussi des adresses : toute connexion vers EC2 était marquée « à vérifier ». `AwsIpRangeService`
+télécharge la liste officielle (près de 18 000 préfixes), la met en cache et la rafraîchit. Une
+IP Microsoft-like qui appartient à Amazon ne marque plus rien : les détecteurs suivants jugent
+normalement. La classer Safe aurait créé un angle mort.
+
+Les trois listes ont désormais leur entrée dans « Listes officielles » — coche et délai propres,
+y compris pour Amazon qui suivait celles de Microsoft. Et un bouton « Éditer l URL » par liste,
+avec une fenêtre adaptée : un champ pour Microsoft et Amazon, trois pour Google. Celle de
+Microsoft reste **vide** par défaut, le fichier publié portant la date du jour ; l interface
+l explique plutôt que de laisser croire à un oubli.
+
+**La colonne Processus.** Une alerte sortante ne disait pas qui parlait, alors que le service
+capturait le PID et le chemin. Ajoutée sur la page web, puis dans l interface — avec le chemin
+complet en infobulle.
+
+**Le bouton Ignorer.** Une alerte sans suite encombrait le tableau : bloquer était
+disproportionné, marquer Safe était faux. « Ignorer » retire la ligne, sans règle de pare-feu ni
+whitelist ; si l intrusion se reproduit, elle revient. Sur la page web, un « × » discret à côté
+du bouton Safe ?.
+
+**Deux effacements qui ne tenaient pas au redémarrage.** « Actives » n est pas un état mais une
+durée : `LoadHistory` reconstruit la liste depuis l historique, pour tout ce qui a moins de 24 h.
+Vider la mémoire ne changeait donc rien au fichier, et les lignes revenaient. Ignore et Vider
+retirent maintenant de l historique, et appellent `SaveHistory`. L audit, fichier distinct,
+n est pas touché.
+
+**« Le service n a pas répondu ».** Le client abandonnait au bout de trois secondes
+(`GLOBAL_TIMEOUT_MS`), alors que la réévaluation des blocages en prend quatre : il fermait le
+tuyau, et le service recevait « Pipe is broken » en écrivant sa réponse. Un délai de deux minutes
+s applique désormais aux commandes qui travaillent vraiment — réévaluation, analyse forcée,
+blocage, déblocage, whitelist de processus.
+
+**Le pare-feu reconstruit à chaque geste.** `DeleteAllBlockRules` listait les règles via
+`Get-NetFirewallRule`, puis les supprimait une par une avec netsh : huit secondes pour retirer
+une adresse, cinquante pour six. `Remove-NetFirewallRule` fait les deux d un coup. La sortie
+standard n est plus redirigée au passage : elle n était pas lue, et un tampon plein aurait figé
+le processus.
+
+**Deux erreurs de ma part, notées pour ne pas les refaire.** La fenêtre d édition d URL avait été
+créée dans `MCEMonitor.UI` : les modules sont indépendants, elle ne compilait pas. Et elle
+utilisait `BoutonSecondaire`, style de MCEMonitor.UI absent du module — un `StaticResource`
+manquant n est pas vu par le compilateur, il fait planter la fenêtre au chargement. Vérifier
+`x:Key=` dans les thèmes du module avant d écrire un `StaticResource`.
+
+**Commits** : `4a12487` (Safe ? et OTP), `50099df` (colonne web), `d0f0799` (plages Amazon),
+`321b022` (réglages AWS), `30520ce` (URL éditables), `2b56256` (champ Microsoft vide),
+`332c9e2` (Ignorer), `2b6d12b` (délais IPC), `080e9fb` (pare-feu), `893e80d` (colonne UI),
+`276c7df` (persistance).
+
 ### Session 2026-11-28 — publier les autres machines, brider les ports
 
 Objectif : une seule machine expose le 443, mais tout le réseau doit être joignable en HTTPS sous le
