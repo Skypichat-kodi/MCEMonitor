@@ -1,10 +1,10 @@
-using System;
+ï»¿using System;
 using System.Text.RegularExpressions;
 
 namespace MediaMonitor.Core.Services.Engine
 {
     /// <summary>
-    /// Résultat du parsing d'un titre TV DVBViewer.
+    /// RÃ©sultat du parsing d'un titre TV DVBViewer.
     /// </summary>
     public class TvTitleInfo
     {
@@ -21,18 +21,18 @@ namespace MediaMonitor.Core.Services.Engine
     public static class TvTitleParser
     {
         /// <summary>
-        /// Parse un titre DVBViewer. Les guides récents en emploient deux formes,
-        /// et les deux doivent être reconnues :
-        ///   « Série - Saison 6 / Episode 1 (2/2) : Titre »
-        ///   « Série (Titre) S7 (13/24) »
+        /// Parse un titre DVBViewer. Les guides rÃ©cents en emploient deux formes,
+        /// et les deux doivent Ãªtre reconnues :
+        ///   Â«Â SÃ©rie - Saison 6 / Episode 1 (2/2) : TitreÂ Â»
+        ///   Â«Â SÃ©rie (Titre) S7 (13/24)Â Â»
         ///
-        /// Règles :
+        /// RÃ¨gles :
         ///  Une description ajoutee par DVBViewer apres un tiret est retiree d'abord.
         ///  1. Saison X / Episode Y ? Saison + Episode + SeriesName + EpisodeName
-        ///  2. Série (Titre) S7 (13/24) ? idem, le total est ignoré
-        ///  3. Série - Épisode ? SeriesName + EpisodeName, sur le dernier tiret
-        ///  4. Série : Épisode, ou Série || Épisode ? SeriesName + EpisodeName
-        ///  5. Film / Doc / Mag ? titre conservé tel quel
+        ///  2. SÃ©rie (Titre) S7 (13/24) ? idem, le total est ignorÃ©
+        ///  3. SÃ©rie - Ã‰pisode ? SeriesName + EpisodeName, sur le dernier tiret
+        ///  4. SÃ©rie : Ã‰pisode, ou SÃ©rie || Ã‰pisode ? SeriesName + EpisodeName
+        ///  5. Film / Doc / Mag ? titre conservÃ© tel quel
         /// </summary>
         public static TvTitleInfo Parse(string nom)
         {
@@ -44,7 +44,7 @@ namespace MediaMonitor.Core.Services.Engine
             string work = nom.Trim();
 
             // DVBViewer ajoute une description apres le titre, separee par un tiret :
-            //   « Série || Épisode - Jeu, Série Saison 0, France, 0+ »
+            //   Â«Â SÃ©rie || Ã‰pisode - Jeu, SÃ©rie Saison 0, France, 0+Â Â»
             // Ses elements sont separes par des virgules. Sans ce retrait, la regle du
             // tiret prenait la description pour un nom d episode, et la regle de la
             // double barre ne voyait plus rien.
@@ -59,16 +59,16 @@ namespace MediaMonitor.Core.Services.Engine
                     work = work.Substring(0, idxDescription).Trim();
             }
 
-            // --- RÈGLE 1 : « Série - Saison X / Episode Y [ : Titre ] » ---
+            // --- RÃˆGLE 1 : Â«Â SÃ©rie - Saison X / Episode Y [ : Titre ]Â Â» ---
             var mClassic = Regex.Match(work, @"Saison\s+(\d+)\s*/\s*Episode\s+(\d+)", RegexOptions.IgnoreCase);
             if (mClassic.Success)
             {
                 info.Saison = int.Parse(mClassic.Groups[1].Value);
                 info.Episode = int.Parse(mClassic.Groups[2].Value);
 
-                // Le nom de serie s'arrete au mot « Saison » ; le tiret qui le
+                // Le nom de serie s'arrete au mot Â«Â SaisonÂ Â» ; le tiret qui le
                 // precede est retire. Sans ce repli, un titre commencant par
-                // « Saison 0 » gardait tout le texte comme nom de serie.
+                // Â«Â Saison 0Â Â» gardait tout le texte comme nom de serie.
                 int idxSeason = work.IndexOf("Saison", StringComparison.OrdinalIgnoreCase);
                 info.SeriesName = idxSeason > 0
                     ? work.Substring(0, idxSeason).Trim().TrimEnd('-', ' ').TrimEnd()
@@ -88,9 +88,9 @@ namespace MediaMonitor.Core.Services.Engine
                 return info;
             }
 
-            // --- RÈGLE 2 : « Série (Titre de l'épisode) S7 (13/24) » ---
-            // Format des guides récents : la saison et le numéro d'épisode sont
-            // rejetés en fin de titre. Le total (24) est ignoré.
+            // --- RÃˆGLE 2 : Â«Â SÃ©rie (Titre de l'Ã©pisode) S7 (13/24)Â Â» ---
+            // Format des guides rÃ©cents : la saison et le numÃ©ro d'Ã©pisode sont
+            // rejetÃ©s en fin de titre. Le total (24) est ignorÃ©.
             var mModerne = Regex.Match(work,
                 @"^(?<serie>.+?)(?:\s*\((?<episode>[^()]+)\))?\s*S(?<saison>\d+)\s*\(\s*(?<numero>\d+)\s*/\s*\d+\s*\)\s*$",
                 RegexOptions.IgnoreCase);
@@ -107,9 +107,9 @@ namespace MediaMonitor.Core.Services.Engine
                 return info;
             }
 
-            // --- RÈGLE 3 : « Série - Épisode », sans saison ni numéro ---
-            // Découpe sur le DERNIER «  -  » : « NCIS : Los Angeles - Guerre
-            // personnelle » garde ainsi son nom entier, deux-points compris.
+            // --- RÃˆGLE 3 : Â«Â SÃ©rie - Ã‰pisodeÂ Â», sans saison ni numÃ©ro ---
+            // DÃ©coupe sur le DERNIER Â«Â  - Â Â» : Â«Â NCIS : Los Angeles - Guerre
+            // personnelleÂ Â» garde ainsi son nom entier, deux-points compris.
             int idxDash = work.LastIndexOf(" - ");
             if (idxDash > 0)
             {
@@ -119,11 +119,11 @@ namespace MediaMonitor.Core.Services.Engine
                 return info;
             }
 
-            // --- RÈGLE 4 : « Série : Épisode », « Série || Épisode » ---
-            // Les guides récents séparent parfois par une double barre verticale :
-            // « Un dîner presque parfait || Emission du 01 déc. 2026 ». Elle joue le même
-            // rôle que les deux-points. Le caractère s'écrit en échappement : le fichier
-            // source est en Windows-1252, où il n'existe pas.
+            // --- RÃˆGLE 4 : Â«Â SÃ©rie : Ã‰pisodeÂ Â», Â«Â SÃ©rie || Ã‰pisodeÂ Â» ---
+            // Les guides rÃ©cents sÃ©parent parfois par une double barre verticale :
+            // Â«Â Un dÃ®ner presque parfait || Emission du 01 dÃ©c. 2026Â Â». Elle joue le mÃªme
+            // rÃ´le que les deux-points. Le caractÃ¨re s'Ã©crit en Ã©chappement : le fichier
+            // source est en Windows-1252, oÃ¹ il n'existe pas.
             int idxColonSimple = work.IndexOf(" : ");
             int longueurSeparateur = 3;
 
@@ -150,13 +150,13 @@ namespace MediaMonitor.Core.Services.Engine
                 return info;
             }
 
-            // --- RÈGLE 5 : Film / Doc / Mag / autres ---
-            // Le titre est conservé tel quel. L'ancienne version remplaçait tout
-            // caractère absent d'une liste blanche par « ,  » : « 100% Mabrouk »
-            // devenait « 100, Mabrouk » et « 6/7 LE MORNING RMC »
-            // « 6, 7 LE MORNING RMC ». Cette conversion n'avait de sens que
-            // du temps où les tirets servaient de séparateur, ce que la règle 3
-            // traite désormais.
+            // --- RÃˆGLE 5 : Film / Doc / Mag / autres ---
+            // Le titre est conservÃ© tel quel. L'ancienne version remplaÃ§ait tout
+            // caractÃ¨re absent d'une liste blanche par Â«Â , Â Â» : Â«Â 100% MabroukÂ Â»
+            // devenait Â«Â 100, MabroukÂ Â» et Â«Â 6/7 LE MORNING RMCÂ Â»
+            // Â«Â 6, 7 LE MORNING RMCÂ Â». Cette conversion n'avait de sens que
+            // du temps oÃ¹ les tirets servaient de sÃ©parateur, ce que la rÃ¨gle 3
+            // traite dÃ©sormais.
             string cleaned = Regex.Replace(work, @"\s{2,}", " ").Trim();
 
             info.CleanTitle = cleaned;

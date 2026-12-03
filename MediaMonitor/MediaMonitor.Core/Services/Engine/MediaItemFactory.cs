@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -8,7 +8,7 @@ using MediaMonitor.Core.Models;
 namespace MediaMonitor.Core.Services.Engine
 {
     /// <summary>
-    /// Construit des MediaUsageItem à partir de sources SMB ou DVBViewer.
+    /// Construit des MediaUsageItem Ã  partir de sources SMB ou DVBViewer.
     /// </summary>
     public static class MediaItemFactory
     {
@@ -19,7 +19,7 @@ namespace MediaMonitor.Core.Services.Engine
         private static readonly object _traceLock = new();
 
         // ---------------------------------------------------------------
-        //  Depuis une entrée SMB
+        //  Depuis une entrÃ©e SMB
         // ---------------------------------------------------------------
         public static MediaUsageItem BuildItem(SmbOpenFile f, SmbSession? match)
         {
@@ -114,7 +114,7 @@ namespace MediaMonitor.Core.Services.Engine
             // Trace du parsing, une seule fois par titre distinct.
             TracerParsing(titreBrut, titrePropre, saison, episode, seriesName, episodeName);
 
-            // Résolution client (avec cache DNS)
+            // RÃ©solution client (avec cache DNS)
             string clientRaw = s.Client;
             string resolvedIp = clientRaw;
             string display = clientRaw;
