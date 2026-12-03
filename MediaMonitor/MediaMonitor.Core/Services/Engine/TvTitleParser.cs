@@ -1,5 +1,4 @@
 using System;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace MediaMonitor.Core.Services.Engine
@@ -22,11 +21,17 @@ namespace MediaMonitor.Core.Services.Engine
     public static class TvTitleParser
     {
         /// <summary>
-        /// Parse un titre DVBViewer.
+        /// Parse un titre DVBViewer. Les guides récents en emploient deux formes,
+        /// et les deux doivent être reconnues :
+        ///   « Série - Saison 6 / Episode 1 (2/2) : Titre »
+        ///   « Série (Titre) S7 (13/24) »
+        ///
         /// Règles :
-        ///  1. "Saison X / Episode Y" ? Saison + Episode + SeriesName
-        ///  2. "Série : Épisode" (sans S/E) ? SeriesName + EpisodeName
-        ///  3. Film / Doc / Mag ? nettoyage caractères spéciaux
+        ///  1. Saison X / Episode Y ? Saison + Episode + SeriesName + EpisodeName
+        ///  2. Série (Titre) S7 (13/24) ? idem, le total est ignoré
+        ///  3. Série - Épisode ? SeriesName + EpisodeName, sur le dernier tiret
+        ///  4. Série : Épisode ? SeriesName + EpisodeName
+        ///  5. Film / Doc / Mag ? titre conservé tel quel
         /// </summary>
         public static TvTitleInfo Parse(string nom)
         {
@@ -37,17 +42,20 @@ namespace MediaMonitor.Core.Services.Engine
 
             string work = nom.Trim();
 
-            // --- RÈGLE 1 : Saison / Episode ---
+            // --- RÈGLE 1 : « Série - Saison X / Episode Y [ : Titre ] » ---
             var mClassic = Regex.Match(work, @"Saison\s+(\d+)\s*/\s*Episode\s+(\d+)", RegexOptions.IgnoreCase);
             if (mClassic.Success)
             {
                 info.Saison = int.Parse(mClassic.Groups[1].Value);
                 info.Episode = int.Parse(mClassic.Groups[2].Value);
 
-                int idxSeason = work.IndexOf(" - Saison", StringComparison.OrdinalIgnoreCase);
+                // Le nom de serie s'arrete au mot « Saison » ; le tiret qui le
+                // precede est retire. Sans ce repli, un titre commencant par
+                // « Saison 0 » gardait tout le texte comme nom de serie.
+                int idxSeason = work.IndexOf("Saison", StringComparison.OrdinalIgnoreCase);
                 info.SeriesName = idxSeason > 0
-                    ? work.Substring(0, idxSeason).Trim()
-                    : work;
+                    ? work.Substring(0, idxSeason).Trim().TrimEnd('-', ' ').TrimEnd()
+                    : "";
 
                 int idxColon = work.LastIndexOf(" : ");
                 if (idxColon > 0)
@@ -63,11 +71,42 @@ namespace MediaMonitor.Core.Services.Engine
                 return info;
             }
 
-            // --- RÈGLE 2 : Série sans Saison/Episode mais avec " : " ---
+            // --- RÈGLE 2 : « Série (Titre de l'épisode) S7 (13/24) » ---
+            // Format des guides récents : la saison et le numéro d'épisode sont
+            // rejetés en fin de titre. Le total (24) est ignoré.
+            var mModerne = Regex.Match(work,
+                @"^(?<serie>.+?)(?:\s*\((?<episode>[^()]+)\))?\s*S(?<saison>\d+)\s*\(\s*(?<numero>\d+)\s*/\s*\d+\s*\)\s*$",
+                RegexOptions.IgnoreCase);
+
+            if (mModerne.Success)
+            {
+                info.SeriesName  = mModerne.Groups["serie"].Value.Trim().TrimEnd('-', ' ').TrimEnd();
+                info.EpisodeName = mModerne.Groups["episode"].Success
+                    ? mModerne.Groups["episode"].Value.Trim()
+                    : "";
+                info.Saison  = int.Parse(mModerne.Groups["saison"].Value);
+                info.Episode = int.Parse(mModerne.Groups["numero"].Value);
+                info.CleanTitle = info.SeriesName;
+                return info;
+            }
+
+            // --- RÈGLE 3 : « Série - Épisode », sans saison ni numéro ---
+            // Découpe sur le DERNIER «  -  » : « NCIS : Los Angeles - Guerre
+            // personnelle » garde ainsi son nom entier, deux-points compris.
+            int idxDash = work.LastIndexOf(" - ");
+            if (idxDash > 0)
+            {
+                info.SeriesName  = work.Substring(0, idxDash).Trim();
+                info.EpisodeName = work.Substring(idxDash + 3).Trim();
+                info.CleanTitle  = info.SeriesName;
+                return info;
+            }
+
+            // --- RÈGLE 4 : « Série : Épisode », sans tiret ---
             int idxColonSimple = work.IndexOf(" : ");
             if (idxColonSimple > 0)
             {
-                info.SeriesName = work.Substring(0, idxColonSimple).Trim();
+                info.SeriesName  = work.Substring(0, idxColonSimple).Trim();
                 info.EpisodeName = work.Substring(idxColonSimple + 3).Trim();
 
                 int idxDashEp = info.EpisodeName.IndexOf(" - ");
@@ -78,23 +117,14 @@ namespace MediaMonitor.Core.Services.Engine
                 return info;
             }
 
-            // --- RÈGLE 3 : Film / Doc / Mag / autres ---
-            int idxDash = work.IndexOf(" - ");
-            string titre = idxDash > 0 ? work.Substring(0, idxDash) : work;
-
-            var sb = new StringBuilder();
-            foreach (char c in titre)
-            {
-                if (char.IsLetterOrDigit(c) || c == ' ' || c == '&' || c == '\'' || c == ':')
-                    sb.Append(c);
-                else
-                    sb.Append(", ");
-            }
-
-            string cleaned = sb.ToString();
-            cleaned = Regex.Replace(cleaned, @"\s*,\s*,\s*", ", ");
-            cleaned = Regex.Replace(cleaned, @"\s{2,}", " ").Trim();
-            cleaned = cleaned.Trim(' ', ',');
+            // --- RÈGLE 5 : Film / Doc / Mag / autres ---
+            // Le titre est conservé tel quel. L'ancienne version remplaçait tout
+            // caractère absent d'une liste blanche par « ,  » : « 100% Mabrouk »
+            // devenait « 100, Mabrouk » et « 6/7 LE MORNING RMC »
+            // « 6, 7 LE MORNING RMC ». Cette conversion n'avait de sens que
+            // du temps où les tirets servaient de séparateur, ce que la règle 3
+            // traite désormais.
+            string cleaned = Regex.Replace(work, @"\s{2,}", " ").Trim();
 
             info.CleanTitle = cleaned;
             info.SeriesName = "";
