@@ -132,6 +132,31 @@ _(rien)_
   - **Priorité** : 🟢 basse (le délai client couvre désormais l attente, l interface
     n échoue plus)
 
+- [ ] **Statistiques d agressivité par organisation, dans NetMonitor** *(idée du 2026-12-03)*
+  - Objectif : voir **qui gère mal ses serveurs**, plutôt que de subir une liste plate de 1 090 IP
+    bloquées. Un graphique en barres horizontales, classé par organisation, avec des filtres
+  - **Trois axes mesurables** avec les données déjà en place : le **volume** (nombre d IP distinctes
+    par organisation), l **insistance** (somme des tentatives après blocage, table `retries`) et la
+    **diversité** (nombre de pays). Score de 0 à 100 ; départ proposé 40 % volume, 40 % insistance,
+    20 % diversité
+  - **Filtres retenus** : scanners connus (masqués par défaut), origine, organisation ou FAI, pays,
+    période (24 h, 7 jours, 30 jours, tout)
+  - **Le filtre « scanners connus » se fait sur `org` et `isp`**, pas sur le reverse DNS : Censys,
+    Palo Alto, Shadowserver et ONYPHE sont enregistrés avec `isKnownScanner=false` et
+    `origin=Blacklist`, donc invisibles pour un filtre par origine. La liste des motifs existe déjà
+    (`ScannerPatterns`) ; y ajouter « Palo Alto Networks » et comparer sur l organisation retire
+    269 IP du classement
+  - **Le découpage par niveau de liste noire est écarté** : `BlacklistLevel` choisit la liste IPsum
+    téléchargée (1 = signalements nombreux, 5 = isolés), et le service ne conserve que l ensemble du
+    niveau courant. Il ne sait pas, pour une IP, à partir de quel niveau elle apparaît — il faudrait
+    télécharger les cinq listes pour le déduire
+  - **Normalisation des organisations indispensable** : `DigitalOcean, LLC` et `DigitalOcean` doivent
+    compter ensemble, et « Private Customer » (étiquette générique d un hébergeur) ne veut rien dire.
+    Minuscules, ponctuation retirée, suffixes juridiques (LLC, Ltd, B.V., Inc., GmbH) enlevés
+  - **Affichage** : le top 20 en barres tient sur une page, les 127 organisations restantes en tableau
+    trié dessous
+  - **Priorité** : 🟡 moyenne
+
 - [ ] **Fournisseur GeoIP de rechange** *(repli automatique)*
   - `ipwho.is` épuise son quota par IP publique et le fait payer très cher (72 717 s d attente observées).
     Changer d IP ne suffit pas : le FAI en a redonné une identique
