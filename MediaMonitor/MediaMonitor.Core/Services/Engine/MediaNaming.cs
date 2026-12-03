@@ -1,11 +1,11 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 
 namespace MediaMonitor.Core.Services.Engine
 {
     /// <summary>
-    /// Nettoyage des noms de fichiers multim�dia (SMB).
+    /// Nettoyage des noms de fichiers multimédia (SMB).
     /// </summary>
     public static class MediaNaming
     {

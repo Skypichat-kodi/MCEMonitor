@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace MediaMonitor.Service.Web
 {
     /// <summary>
-    /// Petits helpers pour écrire des réponses HTTP (HTML, JSON, image).
+    /// Petits helpers pour Ã©crire des rÃ©ponses HTTP (HTML, JSON, image).
     /// </summary>
     public static class HttpWriter
     {

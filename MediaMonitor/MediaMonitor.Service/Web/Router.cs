@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Net;
 using MediaMonitor.Service.Web.Handlers;
@@ -7,7 +7,7 @@ namespace MediaMonitor.Service.Web
 {
     /// <summary>
     /// Routeur HTTP minimaliste : chemin ? handler.
-    /// Supporte les routes exactes et les routes "préfixes" (ex: /resources/).
+    /// Supporte les routes exactes et les routes "prÃ©fixes" (ex: /resources/).
     /// </summary>
     public class Router
     {
@@ -36,7 +36,7 @@ namespace MediaMonitor.Service.Web
                 return true;
             }
 
-            // 2) Route par préfixe (ordre d'ajout respecté)
+            // 2) Route par prÃ©fixe (ordre d'ajout respectÃ©)
             foreach (var (prefix, h) in _prefixRoutes)
             {
                 if (path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))

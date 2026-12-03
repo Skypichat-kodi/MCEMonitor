@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -14,7 +14,7 @@ namespace MediaMonitor.Service.Web
         private static readonly string TemplatesRoot =
             Path.Combine(AppContext.BaseDirectory, "Templates");
 
-        // Cache mémoire : évite de relire le disque à chaque requête.
+        // Cache mÃ©moire : Ã©vite de relire le disque Ã  chaque requÃªte.
         private static readonly Dictionary<string, string> _cache = new();
         private static readonly object _lock = new();
 
@@ -77,7 +77,7 @@ namespace MediaMonitor.Service.Web
         }
 
         /// <summary>
-        /// À appeler si tu modifies un template à chaud (dev uniquement).
+        /// Ã€ appeler si tu modifies un template Ã  chaud (dev uniquement).
         /// </summary>
         public static void ClearCache()
         {

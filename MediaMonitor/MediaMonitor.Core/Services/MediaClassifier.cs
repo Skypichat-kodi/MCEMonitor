@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -59,7 +59,7 @@ public static class MediaClassifier
             return;
         }
 
-        // 06x03 / 6x3 (avec garde pour éviter Station 19, 1920x1080, etc.)
+        // 06x03 / 6x3 (avec garde pour Ã©viter Station 19, 1920x1080, etc.)
         match = Regex.Match(file,
             @"(?<!\d)(\d{1,2})x(\d{1,2})(?!\d)",
             RegexOptions.IgnoreCase);
@@ -79,7 +79,7 @@ public static class MediaClassifier
             return;
         }
 
-        // Format compact 603 (saison 6 épisode 3)
+        // Format compact 603 (saison 6 Ã©pisode 3)
         match = Regex.Match(file, @"(?<!\d)(\d)(\d{2})(?!\d)");
         if (match.Success)
         {

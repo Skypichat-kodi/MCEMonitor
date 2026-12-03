@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MediaMonitor.Core.DvbViewer;
@@ -14,11 +14,11 @@ namespace MediaMonitor.Core.Services
         /// </summary>
         public async Task<(string BaseUrl, List<DvbViewerClientStream> Streams)> GetDvbViewerStreamsAsync()
         {
-            CoreLog.Write("DVB: GetDvbViewerStreamsAsync() appelé");
+            CoreLog.Write("DVB: GetDvbViewerStreamsAsync() appelÃ©");
 
             if (!DvbViewerEnabled)
             {
-                CoreLog.Write("DVB: Fonction DVBViewer RS désactivée ? aucun appel effectué.");
+                CoreLog.Write("DVB: Fonction DVBViewer RS dÃ©sactivÃ©e ? aucun appel effectuÃ©.");
                 return ("", new List<DvbViewerClientStream>());
             }
 
@@ -26,7 +26,7 @@ namespace MediaMonitor.Core.Services
             {
                 if (string.IsNullOrWhiteSpace(DvbViewerUrl))
                 {
-                    CoreLog.Write("DVB: URL non configurée.");
+                    CoreLog.Write("DVB: URL non configurÃ©e.");
                     return ("", new List<DvbViewerClientStream>());
                 }
 
@@ -54,12 +54,12 @@ namespace MediaMonitor.Core.Services
                 CoreLog.Write("DVB: Appel client.GetClientStreamsAsync()...");
                 var streams = await client.GetClientStreamsAsync();
 
-                CoreLog.Write($"DVB: {streams.Count} flux trouvés");
+                CoreLog.Write($"DVB: {streams.Count} flux trouvÃ©s");
 
                 foreach (var s in streams)
                     CoreLog.Write($"DVB: Flux => {s.Client} | {s.Type} | {s.Nom}");
 
-                // ? IMPORTANT : on renvoie l’URL que NOUS avons construite
+                // ? IMPORTANT : on renvoie lâ€™URL que NOUS avons construite
                 return (baseUrl, streams);
             }
             catch (Exception ex)
@@ -70,7 +70,7 @@ namespace MediaMonitor.Core.Services
         }
                 
         /// <summary>
-        /// Rafraîchit le cache DVBViewer (appelé depuis Tick()).
+        /// RafraÃ®chit le cache DVBViewer (appelÃ© depuis Tick()).
         /// </summary>
         private async Task RefreshDvbViewerAsync()
         {
@@ -84,7 +84,7 @@ namespace MediaMonitor.Core.Services
                     _dvbBaseUrl = result.BaseUrl;
                 }
 
-                CoreLog.Write($"DVBViewer: cache mis à jour ({result.Streams.Count} lignes).");
+                CoreLog.Write($"DVBViewer: cache mis Ã  jour ({result.Streams.Count} lignes).");
             }
             catch (Exception ex)
             {

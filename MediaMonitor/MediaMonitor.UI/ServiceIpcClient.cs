@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Pipes;
@@ -27,7 +27,7 @@ public class DvbConfig
     {
         private const string PIPE_NAME = "MediaMonitorPipe";
 
-        // Empêche plusieurs appels IPC simultanés
+        // EmpÃªche plusieurs appels IPC simultanÃ©s
         private static readonly SemaphoreSlim _ipcLock = new(1, 1);
 
         // Timeout global pour chaque commande IPC
@@ -80,13 +80,13 @@ public class DvbConfig
 
             if (!client.IsConnected)
             {
-                MainWindow.StaticUiLog("IPC ? pipe non connecté");
+                MainWindow.StaticUiLog("IPC ? pipe non connectÃ©");
                 return null;
             }
 
             client.ReadMode = PipeTransmissionMode.Byte;
 
-            MainWindow.StaticUiLog("IPC ? connecté, envoi commande : " + command);
+            MainWindow.StaticUiLog("IPC ? connectÃ©, envoi commande : " + command);
 
             byte[] cmdBytes = Encoding.UTF8.GetBytes(command + "\n");
             await client.WriteAsync(cmdBytes, 0, cmdBytes.Length, token);
@@ -106,7 +106,7 @@ public class DvbConfig
 
             string json = Encoding.UTF8.GetString(mem.ToArray());
 
-            MainWindow.StaticUiLog("IPC ? réponse brute : " + json);
+            MainWindow.StaticUiLog("IPC ? rÃ©ponse brute : " + json);
 
             return json;
         }
@@ -358,7 +358,7 @@ public class DvbConfig
 
         public static DvbConfig GetDvbConfig()
         {
-            // ?? Cette commande est synchrone car utilisée au chargement UI
+            // ?? Cette commande est synchrone car utilisÃ©e au chargement UI
             string? json = SendCommand("get-dvb-config").Result;
             if (json == null)
                 return new DvbConfig();

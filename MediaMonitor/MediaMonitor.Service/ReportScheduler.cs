@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Threading;
 using MCEMonitor.Languages;
 using MediaMonitor.Core.Services;
@@ -9,7 +9,7 @@ namespace MediaMonitor.Service
     internal class ReportScheduler
     {
         private readonly MediaMonitorEngine _engine;
-        private Timer? _timer;   // ? corrigé
+        private Timer? _timer;   // ? corrigÃ©
         private DateTime _lastReportSent = DateTime.MinValue;
         private bool _isSending = false;
 
@@ -23,7 +23,7 @@ namespace MediaMonitor.Service
         }
 
         // ------------------------------------------------------------
-        // DÉMARRAGE INITIAL
+        // DÃ‰MARRAGE INITIAL
         // ------------------------------------------------------------
         public void Start()
         {
@@ -31,20 +31,20 @@ namespace MediaMonitor.Service
         }
 
         // ------------------------------------------------------------
-        // RÉACTION : changement de Shutdown.config
+        // RÃ‰ACTION : changement de Shutdown.config
         // ------------------------------------------------------------
         public void OnShutdownConfigChanged()
         {
-            Write("Reprogrammation suite à modification de Shutdown.config");
+            Write("Reprogrammation suite Ã  modification de Shutdown.config");
             ScheduleNext();
         }
 
         // ------------------------------------------------------------
-        // RÉACTION : sortie de veille
+        // RÃ‰ACTION : sortie de veille
         // ------------------------------------------------------------
         public void OnWakeUp()
         {
-            Write("Sortie de veille détectée ? reprogrammation du timer"); 
+            Write("Sortie de veille dÃ©tectÃ©e ? reprogrammation du timer"); 
             ScheduleNext();
         }
 
@@ -108,11 +108,11 @@ namespace MediaMonitor.Service
                         // Anti-double envoi
                         if ((DateTime.Now - _lastReportSent) < TimeSpan.FromSeconds(30))
                         {
-                            Write($"Double envoi évité (last={_lastReportSent:HH:mm:ss}, now={DateTime.Now:HH:mm:ss})");
+                            Write($"Double envoi Ã©vitÃ© (last={_lastReportSent:HH:mm:ss}, now={DateTime.Now:HH:mm:ss})");
                             return;
                         }
 
-                        Write("Envoi du rapport…");
+                        Write("Envoi du rapportâ€¦");
 
                         await EmailReportSender.SendAsync(_engine.GetHistory());
 
@@ -128,10 +128,10 @@ namespace MediaMonitor.Service
                         Program.SaveBackup(_engine);
                         _engine.ClearHistory();
 
-                        // Empêcher un deuxième rapport le même jour
+                        // EmpÃªcher un deuxiÃ¨me rapport le mÃªme jour
                         if (_lastReportSent.Date == DateTime.Now.Date)
                         {
-                            Write("Rapport déjà envoyé aujourd'hui ? pas de reprogrammation.");   // ? corrigé
+                            Write("Rapport dÃ©jÃ  envoyÃ© aujourd'hui ? pas de reprogrammation.");   // ? corrigÃ©
                             return;
                         }
 

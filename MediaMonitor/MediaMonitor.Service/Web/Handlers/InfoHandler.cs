@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -31,7 +31,7 @@ namespace MediaMonitor.Service.Web.Handlers
         }
 
         // ---------------------------------------------------------------
-        //  Construction du modèle : 4 cas unifiés
+        //  Construction du modÃ¨le : 4 cas unifiÃ©s
         // ---------------------------------------------------------------
         private Dictionary<string, object?> BuildModel(MediaMonitorEngine engine, string filePath)
         {
@@ -44,7 +44,7 @@ namespace MediaMonitor.Service.Web.Handlers
                 return ModelFromRec(rec);
             }
 
-            // Cas 2 : Fichier réel existant
+            // Cas 2 : Fichier rÃ©el existant
             if (File.Exists(filePath))
             {
                 var info = FileAnalyzer.Analyze(filePath);
@@ -56,19 +56,19 @@ namespace MediaMonitor.Service.Web.Handlers
             if (item != null)
                 return ModelFromEngineItem(item);
 
-            // Cas 4 : Fallback (analyse "à vide")
+            // Cas 4 : Fallback (analyse "Ã  vide")
             var fallback = FileAnalyzer.Analyze(filePath);
             return ModelFromFile(fallback);
         }
 
         // ---------------------------------------------------------------
-        //  Constructeurs de modèles (un par cas)
+        //  Constructeurs de modÃ¨les (un par cas)
         // ---------------------------------------------------------------
         private Dictionary<string, object?> ModelFromRec(dynamic rec)
         {
             string recDurationText = rec.Duration > 0
                 ? TimeSpan.FromSeconds(rec.Duration).ToString(@"hh\:mm\:ss")
-                : "—";
+                : "â€”";
 
             var m = new Dictionary<string, object?>
             {
@@ -98,7 +98,7 @@ namespace MediaMonitor.Service.Web.Handlers
                 ["IfDuration"]          = rec.Duration > 0
             };
 
-            // Champs à ne pas afficher dans ce cas : vides
+            // Champs Ã  ne pas afficher dans ce cas : vides
             FillMissing(m, new[]
             {
                 "IfSeries","IfMovie","IfSeasonEpisode","IfEpisodeName",
@@ -112,7 +112,7 @@ namespace MediaMonitor.Service.Web.Handlers
         {
             string durationText = info.Duration > 0
                 ? TimeSpan.FromSeconds(info.Duration).ToString(@"hh\:mm\:ss")
-                : "—";
+                : "â€”";
 
             string coverBase64;
             if (info.AlbumArt != null && info.AlbumArt.Length > 0)
@@ -128,7 +128,7 @@ namespace MediaMonitor.Service.Web.Handlers
                 _       => "icon_file.png"
             };
 
-            // --- Aperçu réel pour les images ------------------------------
+            // --- AperÃ§u rÃ©el pour les images ------------------------------
             bool isImage = info.MediaType == "Image";
             string imageBase64 = "";
 
@@ -183,8 +183,8 @@ namespace MediaMonitor.Service.Web.Handlers
                 ["TitleTag"]        = WebUtility.HtmlEncode(info.Title ?? ""),
                 ["Artist"]          = WebUtility.HtmlEncode(info.Artist ?? ""),
                 ["Album"]           = WebUtility.HtmlEncode(info.Album ?? ""),
-                ["Year"]            = info.Year > 0 ? info.Year.ToString() : "—",
-                ["Track"]           = info.Track > 0 ? info.Track.ToString() : "—",
+                ["Year"]            = info.Year > 0 ? info.Year.ToString() : "â€”",
+                ["Track"]           = info.Track > 0 ? info.Track.ToString() : "â€”",
                 ["Genre"]           = WebUtility.HtmlEncode(info.Genre ?? ""),
 
                 // Flags
@@ -224,7 +224,7 @@ namespace MediaMonitor.Service.Web.Handlers
                 _       => "icon_file.png"
             };
 
-            // --- Aperçu réel pour les images (si le fichier existe encore) -
+            // --- AperÃ§u rÃ©el pour les images (si le fichier existe encore) -
             bool isImage = item.MediaType != null &&
                            item.MediaType.Equals("image", StringComparison.OrdinalIgnoreCase);
 

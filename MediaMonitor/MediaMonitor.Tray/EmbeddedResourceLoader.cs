@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
@@ -6,7 +6,7 @@ using System.Reflection;
 namespace MediaMonitor.Tray
 {
     /// <summary>
-    /// Charge les ressources embarqu�es dans l'assembly.
+    /// Charge les ressources embarquées dans l'assembly.
     /// Avantage : plus jamais de chemin, plus jamais de fichier manquant.
     /// </summary>
     internal static class EmbeddedResourceLoader

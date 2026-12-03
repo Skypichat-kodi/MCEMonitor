@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -8,12 +8,12 @@ namespace MediaMonitor.Service.Web
 {
     /// <summary>
     /// Moteur de template maison.
-    /// Syntaxe supportée :
+    /// Syntaxe supportÃ©e :
     ///   {{var}}                      ? remplacement simple
-    ///   {{tr:clé}}                   ? traduction via LanguageManager
+    ///   {{tr:clÃ©}}                   ? traduction via LanguageManager
     ///   {{#IfTag}}...{{/IfTag}}      ? bloc conditionnel (bool)
     ///   {{#for:Items}}...{{/for:Items}} ? boucle sur une liste de dictionnaires
-    ///   {{Item.Prop}}                ? propriété d'un item (dans une boucle)
+    ///   {{Item.Prop}}                ? propriÃ©tÃ© d'un item (dans une boucle)
     /// </summary>
     public static class TemplateEngine
     {
@@ -24,7 +24,7 @@ namespace MediaMonitor.Service.Web
             new(@"\{\{([A-Za-z0-9_\.]+)\}\}", RegexOptions.Compiled);
 
         // ---------------------------------------------------------------
-        //  Point d'entrée principal
+        //  Point d'entrÃ©e principal
         // ---------------------------------------------------------------
         public static string Render(string template, IDictionary<string, object?> model)
         {
@@ -55,7 +55,7 @@ namespace MediaMonitor.Service.Web
                 return "";
             });
 
-            // 5) Traductions (passe 2) — pour les {{tr:...}} injectés par les variables
+            // 5) Traductions (passe 2) â€” pour les {{tr:...}} injectÃ©s par les variables
             html = TranslatePass(html);
 
             return html;
@@ -66,7 +66,7 @@ namespace MediaMonitor.Service.Web
             return TrRegex.Replace(html, m =>
             {
                 string key = m.Groups[1].Value.Trim();
-                string? translated = LanguageManager.Get(key);   // ? corrigé
+                string? translated = LanguageManager.Get(key);   // ? corrigÃ©
                 return string.IsNullOrEmpty(translated) ? key : translated;
             });
         }
@@ -76,8 +76,8 @@ namespace MediaMonitor.Service.Web
         // ---------------------------------------------------------------
         private static string ProcessConditionals(string html, IDictionary<string, object?> model)
         {
-            // On boucle tant qu'il reste des {{#If...}} à traiter
-            // (utile si des blocs sont imbriqués)
+            // On boucle tant qu'il reste des {{#If...}} Ã  traiter
+            // (utile si des blocs sont imbriquÃ©s)
             while (true)
             {
                 var match = Regex.Match(html, @"\{\{#(If[A-Za-z0-9_]+)\}\}");
@@ -92,7 +92,7 @@ namespace MediaMonitor.Service.Web
                 if (i1 < 0) break;
 
                 int i2 = html.IndexOf(end, i1, StringComparison.Ordinal);
-                if (i2 < 0) break; // tag non fermé ? on arrête pour éviter une boucle infinie
+                if (i2 < 0) break; // tag non fermÃ© ? on arrÃªte pour Ã©viter une boucle infinie
 
                 int blockEnd = i2 + end.Length;
                 string inner = html.Substring(i1 + start.Length, i2 - (i1 + start.Length));

@@ -1,12 +1,12 @@
-using System;
+ï»¿using System;
 using System.Net;
 using MediaMonitor.Core.Services;
 
 namespace MediaMonitor.Service.Web.Handlers
 {
     /// <summary>
-    /// Contexte passé à chaque handler : accès à la requête HTTP,
-    /// au moteur et aux paramètres du serveur.
+    /// Contexte passÃ© Ã  chaque handler : accÃ¨s Ã  la requÃªte HTTP,
+    /// au moteur et aux paramÃ¨tres du serveur.
     /// </summary>
     public class HandlerContext
     {

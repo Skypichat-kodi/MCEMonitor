@@ -1,11 +1,11 @@
-using System.IO;
+﻿using System.IO;
 using System.IO.Pipes;
 using System.Text.Json;
 
 namespace MediaMonitor.Service.Ipc
 {
     /// <summary>
-    /// Helpers pour r�pondre aux commandes IPC.
+    /// Helpers pour répondre aux commandes IPC.
     /// </summary>
     public static class IpcResponse
     {

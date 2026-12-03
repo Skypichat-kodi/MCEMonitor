@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Text;
@@ -8,8 +8,8 @@ using MediaMonitor.Service.Web;
 namespace MediaMonitor.Service.Web.Reports
 {
     /// <summary>
-    /// Construit le HTML du rapport à partir d'une liste de MediaUsageItem.
-    /// Utilisé à la fois par la route /report et par l'envoi d'email.
+    /// Construit le HTML du rapport Ã  partir d'une liste de MediaUsageItem.
+    /// UtilisÃ© Ã  la fois par la route /report et par l'envoi d'email.
     /// </summary>
     public static class ReportHtmlBuilder
     {
@@ -20,7 +20,7 @@ namespace MediaMonitor.Service.Web.Reports
             int totalMedias = list.Count;
 
             if (totalMedias == 0)
-                return "<html><body><h2>Aucun fichier ouvert depuis le démarrage du service.</h2></body></html>";
+                return "<html><body><h2>Aucun fichier ouvert depuis le dÃ©marrage du service.</h2></body></html>";
 
             int mediasParPage = 200;
             int totalPages = (int)Math.Ceiling(totalMedias / (double)mediasParPage);

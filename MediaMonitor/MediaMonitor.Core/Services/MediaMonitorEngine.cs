@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Timers;
@@ -78,12 +78,12 @@ namespace MediaMonitor.Core.Services
         private void Tick(object? sender, ElapsedEventArgs e)
         {
             // ------------------------------------------------------------
-            // 1) Stabilisation SMB au démarrage (évite les faux positifs)
+            // 1) Stabilisation SMB au dÃ©marrage (Ã©vite les faux positifs)
             // ------------------------------------------------------------
             _startupCycles++;
             if (_startupCycles <= 2)
             {
-                CoreLog.Write("DEBUG SMB: Ignoré (stabilisation SMB)");
+                CoreLog.Write("DEBUG SMB: IgnorÃ© (stabilisation SMB)");
                 return;
             }
 
@@ -92,19 +92,19 @@ namespace MediaMonitor.Core.Services
                 var server = Environment.MachineName;
 
                 // ------------------------------------------------------------
-                // 2) Mise à jour DVBViewer (asynchrone, non bloquant)
+                // 2) Mise Ã  jour DVBViewer (asynchrone, non bloquant)
                 // ------------------------------------------------------------
                 _ = RefreshDvbViewerAsync();
 
                 // ------------------------------------------------------------
-                // 3) Récupération SMB : sessions + fichiers ouverts
+                // 3) RÃ©cupÃ©ration SMB : sessions + fichiers ouverts
                 // ------------------------------------------------------------
                 var sessions = SmbSessions.GetSessions(server);
                 var files = SmbOpenFiles.GetOpenFiles(server);
-                CoreLog.Write($"DEBUG SMB: {files.Count} fichiers ouverts détectés.");
+                CoreLog.Write($"DEBUG SMB: {files.Count} fichiers ouverts dÃ©tectÃ©s.");
 
                 // ------------------------------------------------------------
-                // 4) Filtrage des fichiers multimédia valides + jointure SMB
+                // 4) Filtrage des fichiers multimÃ©dia valides + jointure SMB
                 // ------------------------------------------------------------
                 var joined =
                     from f in files
@@ -126,7 +126,7 @@ namespace MediaMonitor.Core.Services
                 var rawList = joined.ToList();
 
                 // ------------------------------------------------------------
-                // 4 bis) Résolution DNS sur ClientName (avec cache)
+                // 4 bis) RÃ©solution DNS sur ClientName (avec cache)
                 // ------------------------------------------------------------
                 foreach (var item in rawList)
                 {
@@ -211,10 +211,10 @@ namespace MediaMonitor.Core.Services
                         filtered.Add(item);
                 }
 
-                CoreLog.Write($"DEBUG FILTER: {rawList.Count} bruts, {filtered.Count} après filtrage.");
+                CoreLog.Write($"DEBUG FILTER: {rawList.Count} bruts, {filtered.Count} aprÃ¨s filtrage.");
 
                 // ------------------------------------------------------------
-                // 6) Nettoyage des fichiers fermés
+                // 6) Nettoyage des fichiers fermÃ©s
                 // ------------------------------------------------------------
                 var pathsStillOpen = rawList.Select(x => x.Path).ToHashSet();
                 var keys = _openSince.Keys.ToList();
@@ -225,13 +225,13 @@ namespace MediaMonitor.Core.Services
                 }
 
                 // ------------------------------------------------------------
-                // 7) Section critique : mise à jour des listes internes
+                // 7) Section critique : mise Ã  jour des listes internes
                 // ------------------------------------------------------------
                 lock (_sync)
                 {
                     if (IsBackupRunning)
                     {
-                        CoreLog.Write("DEBUG BACKUP: Tick ignoré (backup en cours)");
+                        CoreLog.Write("DEBUG BACKUP: Tick ignorÃ© (backup en cours)");
                         return;
                     }
 
@@ -256,7 +256,7 @@ namespace MediaMonitor.Core.Services
                     }
 
                     // ------------------------------------------------------------
-                    // 8) Dernière image
+                    // 8) DerniÃ¨re image
                     // ------------------------------------------------------------
                     foreach (var item in _currentOpen)
                     {
@@ -295,7 +295,7 @@ namespace MediaMonitor.Core.Services
                 }
 
                 // ------------------------------------------------------------
-                // 10) Envoi à l'interface Web
+                // 10) Envoi Ã  l'interface Web
                 // ------------------------------------------------------------
                 OnUpdate?.Invoke(_currentOpen, _lastImage);
             }
@@ -342,7 +342,7 @@ namespace MediaMonitor.Core.Services
                 x.Nom.Equals(key, StringComparison.OrdinalIgnoreCase));
             if (live != null) return live;
 
-            // REC terminés (RAM)
+            // REC terminÃ©s (RAM)
             var hist = _history.FirstOrDefault(x =>
                 x.MediaType.Equals("rec", StringComparison.OrdinalIgnoreCase) &&
                 x.Nom.Equals(key, StringComparison.OrdinalIgnoreCase));

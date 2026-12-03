@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
@@ -7,9 +7,9 @@ using System.Threading.Tasks;
 namespace MediaMonitor.Core.Services
 {
     /// <summary>
-    /// Enveloppe autour de Dns.GetHostEntry avec un cache mémoire.
-    /// Le comportement est identique à l'appel direct, mais les résultats
-    /// sont mémorisés pendant 10 minutes.
+    /// Enveloppe autour de Dns.GetHostEntry avec un cache mÃ©moire.
+    /// Le comportement est identique Ã  l'appel direct, mais les rÃ©sultats
+    /// sont mÃ©morisÃ©s pendant 10 minutes.
     /// </summary>
     public static class DnsResolver
     {
@@ -27,11 +27,11 @@ namespace MediaMonitor.Core.Services
         private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(10);
 
         /// <summary>
-        /// Équivalent à Dns.GetHostEntry(input), mais avec cache.
+        /// Ã‰quivalent Ã  Dns.GetHostEntry(input), mais avec cache.
         /// Renvoie :
-        ///  - HostName    : le hostname résolu (ou l'input si échec)
-        ///  - ResolvedIp  : l'IP résolue (ou l'input si échec)
-        ///  - Success     : true si la résolution a réussi
+        ///  - HostName    : le hostname rÃ©solu (ou l'input si Ã©chec)
+        ///  - ResolvedIp  : l'IP rÃ©solue (ou l'input si Ã©chec)
+        ///  - Success     : true si la rÃ©solution a rÃ©ussi
         /// </summary>
         public static (string HostName, string ResolvedIp, bool Success) Resolve(string input)
         {
@@ -75,7 +75,7 @@ namespace MediaMonitor.Core.Services
         }
 
         /// <summary>
-        /// Vide le cache (utile en cas de changement réseau).
+        /// Vide le cache (utile en cas de changement rÃ©seau).
         /// </summary>
         public static void Clear()
         {

@@ -1,4 +1,4 @@
-public class MediaUsageItem
+ï»¿public class MediaUsageItem
 {
     public uint SessionId { get; set; }
 
@@ -12,11 +12,11 @@ public class MediaUsageItem
     public string MediaType { get; set; } = "";
     public string Nom { get; set; } = "";
 
-    // Séries
+    // SÃ©ries
     public int Saison { get; set; }
     public int Episode { get; set; }
 
-    // Ajout pour les séries
+    // Ajout pour les sÃ©ries
     public string SeriesName { get; set; } = "";
     public string EpisodeName { get; set; } = "";
 
@@ -29,7 +29,7 @@ public class MediaUsageItem
     
     public DateTime Timestamp { get; set; }
 
-    // Durée en secondes
+    // DurÃ©e en secondes
     public double Duration { get; set; }
 
     // Tags ID3 (musique)
@@ -40,10 +40,10 @@ public class MediaUsageItem
     public int Track { get; set; }
     public string Genre { get; set; } = "";
 
-    // Miniature (cover ou thumbnail vidéo)
+    // Miniature (cover ou thumbnail vidÃ©o)
     public byte[]? AlbumArt { get; set; }
 
-    // Codecs vidéo/audio
+    // Codecs vidÃ©o/audio
     public string VideoCodec { get; set; } = "";
     public string AudioCodec { get; set; } = "";
 

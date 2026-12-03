@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Management;
 using MediaMonitor.Core.Services;
@@ -26,7 +26,7 @@ public static class SmbSessions
             var scope = new ManagementScope(scopePath);
             scope.Connect();
 
-            // ClientIPAddress n'existe PAS dans MSFT_SmbSession ? retirée de la requête
+            // ClientIPAddress n'existe PAS dans MSFT_SmbSession ? retirÃ©e de la requÃªte
             var query = new ObjectQuery(
                 "SELECT SessionId, ClientComputerName, ClientUserName " +
                 "FROM MSFT_SmbSession");
@@ -41,7 +41,7 @@ public static class SmbSessions
                     {
                         SessionId          = Convert.ToUInt64(obj["SessionId"] ?? 0UL),
                         ClientComputerName = obj["ClientComputerName"]?.ToString() ?? "",
-                        ClientIPAddress    = "",   // propriété inexistante en WMI — laissée vide
+                        ClientIPAddress    = "",   // propriÃ©tÃ© inexistante en WMI â€” laissÃ©e vide
                         Username           = obj["ClientUserName"]?.ToString() ?? ""
                     });
                 }

@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+ï»¿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -38,9 +38,9 @@
     </Content>
   </ItemGroup>
 
-  <!-- ffmpeg : attaché au Service (seul consommateur via FileAnalyzer)
-       Source : MediaMonitor.Core\ffmpeg\ (référence unique, pas de duplication)
-       Destination : ProgramData\MCEMonitor\ffmpeg\ à l'installation -->
+  <!-- ffmpeg : attachÃ© au Service (seul consommateur via FileAnalyzer)
+       Source : MediaMonitor.Core\ffmpeg\ (rÃ©fÃ©rence unique, pas de duplication)
+       Destination : ProgramData\MCEMonitor\ffmpeg\ Ã  l'installation -->
   <ItemGroup>
     <Content Include="..\MediaMonitor.Core\ffmpeg\**\*">
       <Link>ffmpeg\%(RecursiveDir)%(Filename)%(Extension)</Link>

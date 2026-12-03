@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.IO;
 
 namespace MediaMonitor.Service.Service
 {
     /// <summary>
-    /// �crit dans MediaMonitor.Schedule.log (fichier de planification).
+    /// Écrit dans MediaMonitor.Schedule.log (fichier de planification).
     /// </summary>
     public static class ScheduleLogger
     {

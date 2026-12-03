@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 
 namespace MediaMonitor.Service.Web.Models
 {
@@ -6,7 +6,7 @@ namespace MediaMonitor.Service.Web.Models
     {
         /// <summary>
         /// Convertit un objet MediaUsageItem / BackupItem en dictionnaire
-        /// prêt pour le TemplateEngine (utilisé dans les boucles {{#for:...}}).
+        /// prÃªt pour le TemplateEngine (utilisÃ© dans les boucles {{#for:...}}).
         /// </summary>
         public static Dictionary<string, object?> ToViewDict(
             string client, string mediaType, string channel,

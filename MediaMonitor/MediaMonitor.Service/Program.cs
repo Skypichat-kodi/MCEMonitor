@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -11,7 +11,7 @@ namespace MediaMonitor.Service
     internal static class Program
     {
         // ---------------------------------------------------------------
-        //  État partagé avec les autres classes
+        //  Ã‰tat partagÃ© avec les autres classes
         // ---------------------------------------------------------------
         internal static MediaMonitorEngine Engine { get; private set; } = null!;  
 
@@ -29,7 +29,7 @@ namespace MediaMonitor.Service
         private static ConfigWatcher    _configWatcher      = null!;  
 
         // ---------------------------------------------------------------
-        //  Entrée du programme
+        //  EntrÃ©e du programme
         // ---------------------------------------------------------------
         static void Main()
         {
@@ -63,7 +63,7 @@ namespace MediaMonitor.Service
             CoreLog.IsLoggingEnabled = () => ServiceIpcServer.ServiceLoggingEnabled;
             CoreLog.Clear();
             ScheduleLogger.Clear();
-            CoreLog.Write("=== MediaMonitor.Service démarré (SYSTEM) ===");
+            CoreLog.Write("=== MediaMonitor.Service dÃ©marrÃ© (SYSTEM) ===");
 
             MediaMonitor.Service.Web.PeerStatusService.StartBackgroundRefresh("MediaMonitor");
 
@@ -83,7 +83,7 @@ namespace MediaMonitor.Service
             try
             {
                 Engine.Start();
-                CoreLog.Write("Engine.Start() exécuté.");
+                CoreLog.Write("Engine.Start() exÃ©cutÃ©.");
             }
             catch (Exception ex)
             {
@@ -100,7 +100,7 @@ namespace MediaMonitor.Service
             {
                 var ipc = new ServiceIpcServer(Engine);
                 ipc.Start();
-                CoreLog.Write("IPC Server démarré.");
+                CoreLog.Write("IPC Server dÃ©marrÃ©.");
 
                 StartWebServerIfEnabled();
             }
@@ -161,14 +161,14 @@ namespace MediaMonitor.Service
 
                 if (!settings.Enabled)
                 {
-                    CoreLog.Write("Serveur Web désactivé (Enabled=false).");
+                    CoreLog.Write("Serveur Web dÃ©sactivÃ© (Enabled=false).");
                     return;
                 }
 
                 _webServer = new WebServer(settings.Port, Engine);
                 _webServer.Start();
 
-                CoreLog.Write($"Serveur Web démarré sur le port {settings.Port}.");
+                CoreLog.Write($"Serveur Web dÃ©marrÃ© sur le port {settings.Port}.");
             }
             catch (Exception ex)
             {
@@ -190,7 +190,7 @@ namespace MediaMonitor.Service
         }
 
         // ---------------------------------------------------------------
-        //  Wrappers pour compatibilité (appelés depuis IpcCommandHandler)
+        //  Wrappers pour compatibilitÃ© (appelÃ©s depuis IpcCommandHandler)
         // ---------------------------------------------------------------
         internal static void WriteScheduleLog(string message) => ScheduleLogger.Write(message);
         internal static void ClearScheduleLog() => ScheduleLogger.Clear();

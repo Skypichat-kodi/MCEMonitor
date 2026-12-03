@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
@@ -39,7 +39,7 @@ namespace MediaMonitor.Core.DvbViewer
 
                 string url = BaseUrl;
 
-                // Si l’UI n’a pas mis ?aktion=status, on le rajoute
+                // Si lâ€™UI nâ€™a pas mis ?aktion=status, on le rajoute
                 if (!url.Contains("status.html"))
                     url = url.TrimEnd('/') + "/status.html?aktion=status";
 

@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.IO;
 using System.IO.Pipes;
 using System.Threading;
@@ -26,7 +26,7 @@ namespace MediaMonitor.Service
 
         public void Start()
         {
-            Log("IPC Server démarrage du thread serveur.");
+            Log("IPC Server dÃ©marrage du thread serveur.");
 
             new Thread(ServerLoop)
             {
@@ -51,13 +51,13 @@ namespace MediaMonitor.Service
                     );
 
                     server.WaitForConnection();
-                    Log("IPC : client connecté.");
+                    Log("IPC : client connectÃ©.");
 
                     var reader = new StreamReader(server);
                     var writer = new StreamWriter(server) { AutoFlush = true };
 
                     string command = reader.ReadLine()?.Trim() ?? "";
-                    Log("IPC : commande reçue = " + command);
+                    Log("IPC : commande reÃ§ue = " + command);
 
                     _handler.Handle(command, writer, server);
                 }
@@ -67,7 +67,7 @@ namespace MediaMonitor.Service
                 }
             }
 
-            Log("IPC ServerLoop terminé (running = false).");
+            Log("IPC ServerLoop terminÃ© (running = false).");
         }
 
         private void Log(string message)

@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -9,35 +9,35 @@ using MediaMonitor.Service.Web.Reports;
 namespace MediaMonitor.Service.Reports
 {
     /// <summary>
-    /// Orchestre l'envoi du rapport par email : génération HTML + pagination + appel SMTP.
+    /// Orchestre l'envoi du rapport par email : gÃ©nÃ©ration HTML + pagination + appel SMTP.
     /// </summary>
     public static class EmailReportSender
     {
         public static async Task SendAsync(IReadOnlyList<MediaUsageItem> history)
         {
-            CoreLog.Write("=== Début envoi rapport automatique ===");
+            CoreLog.Write("=== DÃ©but envoi rapport automatique ===");
 
             try
             {
-                // 1) Génération du HTML complet
+                // 1) GÃ©nÃ©ration du HTML complet
                 string html = ReportHtmlBuilder.Build(history);
 
-                CoreLog.Write($"Taille HTML totale : {html.Length} caractères");
+                CoreLog.Write($"Taille HTML totale : {html.Length} caractÃ¨res");
 
-                // 2) Découpage en lignes puis en blocs
+                // 2) DÃ©coupage en lignes puis en blocs
                 var lignes = html.Split('\n').ToList();
-                CoreLog.Write($"Nombre de lignes HTML détectées : {lignes.Count}");
+                CoreLog.Write($"Nombre de lignes HTML dÃ©tectÃ©es : {lignes.Count}");
 
                 int blocTaille = 200;
                 int totalBlocs = (int)Math.Ceiling(lignes.Count / (double)blocTaille);
 
-                CoreLog.Write($"Nombre total de blocs prévus : {totalBlocs}");
+                CoreLog.Write($"Nombre total de blocs prÃ©vus : {totalBlocs}");
 
                 var cfg = EmailConfig.Load();
 
                 for (int i = 0; i < totalBlocs; i++)
                 {
-                    CoreLog.Write($"--- Préparation du bloc {i + 1}/{totalBlocs} ---");
+                    CoreLog.Write($"--- PrÃ©paration du bloc {i + 1}/{totalBlocs} ---");
 
                     var bloc = lignes
                         .Skip(i * blocTaille)
@@ -50,7 +50,7 @@ namespace MediaMonitor.Service.Reports
 
                     string htmlBloc = string.Join("\n", bloc);
 
-                    CoreLog.Write($"Taille HTML du bloc {i + 1} : {htmlBloc.Length} caractères");
+                    CoreLog.Write($"Taille HTML du bloc {i + 1} : {htmlBloc.Length} caractÃ¨res");
 
                     string sujet = totalBlocs == 1
                         ? "Rapport MediaMonitor"
@@ -61,7 +61,7 @@ namespace MediaMonitor.Service.Reports
 
                     await EmailSender.SendAsync(cfg, sujet, htmlBloc, isHtml: true);
 
-                    CoreLog.Write($"Bloc {i + 1}/{totalBlocs} envoyé avec succès.");
+                    CoreLog.Write($"Bloc {i + 1}/{totalBlocs} envoyÃ© avec succÃ¨s.");
                 }
             }
             catch (Exception ex)
