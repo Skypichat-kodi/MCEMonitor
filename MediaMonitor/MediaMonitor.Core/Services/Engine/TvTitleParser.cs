@@ -27,6 +27,7 @@ namespace MediaMonitor.Core.Services.Engine
         ///   « Série (Titre) S7 (13/24) »
         ///
         /// Règles :
+        ///  Une description ajoutee par DVBViewer apres un tiret est retiree d'abord.
         ///  1. Saison X / Episode Y ? Saison + Episode + SeriesName + EpisodeName
         ///  2. Série (Titre) S7 (13/24) ? idem, le total est ignoré
         ///  3. Série - Épisode ? SeriesName + EpisodeName, sur le dernier tiret
@@ -41,6 +42,22 @@ namespace MediaMonitor.Core.Services.Engine
                 return info;
 
             string work = nom.Trim();
+
+            // DVBViewer ajoute une description apres le titre, separee par un tiret :
+            //   « Série || Épisode - Jeu, Série Saison 0, France, 0+ »
+            // Ses elements sont separes par des virgules. Sans ce retrait, la regle du
+            // tiret prenait la description pour un nom d episode, et la regle de la
+            // double barre ne voyait plus rien.
+            //
+            // Le test sur la virgule evite de couper un vrai titre : un nom d episode
+            // contient rarement une virgule, une description en contient toujours.
+            int idxDescription = work.LastIndexOf(" - ");
+            if (idxDescription > 0)
+            {
+                string queue = work.Substring(idxDescription + 3);
+                if (queue.IndexOf(',') >= 0)
+                    work = work.Substring(0, idxDescription).Trim();
+            }
 
             // --- RÈGLE 1 : « Série - Saison X / Episode Y [ : Titre ] » ---
             var mClassic = Regex.Match(work, @"Saison\s+(\d+)\s*/\s*Episode\s+(\d+)", RegexOptions.IgnoreCase);
