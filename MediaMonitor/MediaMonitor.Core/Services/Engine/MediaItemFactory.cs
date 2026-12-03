@@ -12,6 +12,12 @@ namespace MediaMonitor.Core.Services.Engine
     /// </summary>
     public static class MediaItemFactory
     {
+        // Dernier titre trace par enregistrement. BuildDvbItem est appele a chaque
+        // cycle, toutes les cinq secondes : sans ce garde, la trace s ecrirait en
+        // continu et noierait le journal. Une ligne par changement suffit.
+        private static readonly Dictionary<string, string> _derniereTrace = new();
+        private static readonly object _traceLock = new();
+
         // ---------------------------------------------------------------
         //  Depuis une entrée SMB
         // ---------------------------------------------------------------
@@ -105,11 +111,8 @@ namespace MediaMonitor.Core.Services.Engine
 
             string nomFinal = titrePropre;
 
-            // Trace du parsing : le titre brut de DVBViewer et ce qu'on en tire.
-            // Sans elle, il fallait interroger l API ou la page pour savoir ce que le
-            // parseur avait compris. Napparaît que lorsque le journal est activé.
-            CoreLog.Write($"[PARSE] brut=[{titreBrut}] -> nom=[{titrePropre}] "
-                        + $"S={saison} E={episode} serie=[{seriesName}] ep=[{episodeName}]");
+            // Trace du parsing, une seule fois par titre distinct.
+            TracerParsing(titreBrut, titrePropre, saison, episode, seriesName, episodeName);
 
             // Résolution client (avec cache DNS)
             string clientRaw = s.Client;
@@ -169,6 +172,29 @@ namespace MediaMonitor.Core.Services.Engine
                 IfChannelLogo = ifChannelLogo,
                 ChannelLogo = channelLogo
             };
+        }
+
+        /// <summary>
+        /// Ecrit la trace du parsing une seule fois par titre distinct. Le titre brut
+        /// sert de cle : il change quand l enregistrement change.
+        /// </summary>
+        private static void TracerParsing(string brut, string nom, int saison, int episode,
+                                          string serie, string episodeName)
+        {
+            lock (_traceLock)
+            {
+                if (_derniereTrace.TryGetValue(brut, out string? deja) && deja == nom)
+                    return;
+
+                _derniereTrace[brut] = nom;
+
+                // Le cache ne doit pas grossir indefiniment.
+                if (_derniereTrace.Count > 200)
+                    _derniereTrace.Clear();
+            }
+
+            CoreLog.Write($"[PARSE] brut=[{brut}] -> nom=[{nom}] "
+                        + $"S={saison} E={episode} serie=[{serie}] ep=[{episodeName}]");
         }
 
         // ---------------------------------------------------------------
