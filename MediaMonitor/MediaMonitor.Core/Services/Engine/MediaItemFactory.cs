@@ -105,6 +105,12 @@ namespace MediaMonitor.Core.Services.Engine
 
             string nomFinal = titrePropre;
 
+            // Trace du parsing : le titre brut de DVBViewer et ce qu'on en tire.
+            // Sans elle, il fallait interroger l API ou la page pour savoir ce que le
+            // parseur avait compris. Napparaît que lorsque le journal est activé.
+            CoreLog.Write($"[PARSE] brut=[{titreBrut}] -> nom=[{titrePropre}] "
+                        + $"S={saison} E={episode} serie=[{seriesName}] ep=[{episodeName}]");
+
             // Résolution client (avec cache DNS)
             string clientRaw = s.Client;
             string resolvedIp = clientRaw;
