@@ -30,7 +30,7 @@ namespace MediaMonitor.Core.Services.Engine
         ///  1. Saison X / Episode Y ? Saison + Episode + SeriesName + EpisodeName
         ///  2. Série (Titre) S7 (13/24) ? idem, le total est ignoré
         ///  3. Série - Épisode ? SeriesName + EpisodeName, sur le dernier tiret
-        ///  4. Série : Épisode ? SeriesName + EpisodeName
+        ///  4. Série : Épisode, ou Série || Épisode ? SeriesName + EpisodeName
         ///  5. Film / Doc / Mag ? titre conservé tel quel
         /// </summary>
         public static TvTitleInfo Parse(string nom)
@@ -102,12 +102,28 @@ namespace MediaMonitor.Core.Services.Engine
                 return info;
             }
 
-            // --- RÈGLE 4 : « Série : Épisode », sans tiret ---
+            // --- RÈGLE 4 : « Série : Épisode », « Série || Épisode » ---
+            // Les guides récents séparent parfois par une double barre verticale :
+            // « Un dîner presque parfait || Emission du 01 déc. 2026 ». Elle joue le même
+            // rôle que les deux-points. Le caractère s'écrit en échappement : le fichier
+            // source est en Windows-1252, où il n'existe pas.
             int idxColonSimple = work.IndexOf(" : ");
+            int longueurSeparateur = 3;
+
+            if (idxColonSimple <= 0)
+            {
+                int barre = work.IndexOf('\u2551');
+                if (barre > 0)
+                {
+                    idxColonSimple = barre;
+                    longueurSeparateur = 1;
+                }
+            }
+
             if (idxColonSimple > 0)
             {
                 info.SeriesName  = work.Substring(0, idxColonSimple).Trim();
-                info.EpisodeName = work.Substring(idxColonSimple + 3).Trim();
+                info.EpisodeName = work.Substring(idxColonSimple + longueurSeparateur).Trim();
 
                 int idxDashEp = info.EpisodeName.IndexOf(" - ");
                 if (idxDashEp > 0)
