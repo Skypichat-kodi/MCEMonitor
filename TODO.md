@@ -284,6 +284,86 @@ répond `302` vers `/login` : certificat, relais et module fonctionnent.
 (certificat), `cfcfd84` (contrôle du jeton), `1ba792a` (portée nommée), `1a943ca` (renouvellement),
 `8f70436` (socle passerelle), `15d743e` (interface passerelle), `b9ba4c1` (démarrage sans attente).
 
+### Session 2026-12-03 — TvTitleParser : deux formats de guides, et passage en UTF-8
+
+Le guide DVBViewer a change de forme, et l ancienne n a pas disparu : les deux cohabitent selon la
+chaine. Le parseur n en connaissait qu une.
+
+**Ancien format**, toujours en service sur TF1 et consorts :
+
+    Esprits criminels - Saison 6 / Episode 1 (2/2) : Plus sombre qu...
+
+**Nouveau format**, sur TMC, France 5, Gulli, L Équipe :
+
+    Esprits criminels (Le rouge et le noir) S7 (13/24)
+    Un dîner presque parfait ║ Emission du 01 déc. 2026
+
+Aucune règle ne reconnaissait le second : il tombait dans le nettoyage, qui transformait chaque
+parenthèse en virgule. Résultat, « Esprits criminels , Le rouge et le noir, S7 , 13, 24 », avec
+saison et épisode à zéro.
+
+**Cinq règles, désormais.** `Saison X / Episode Y` ; `Série (Titre) S7 (13/24)` avec le total
+ignoré ; `Série - Épisode` découpé sur le **dernier** tiret, pour que « NCIS : Los Angeles - Guerre
+personnelle » garde son nom entier — la règle précédente y voyait un séparateur et rendait « NCIS » ;
+`Série : Épisode` ou `Série ║ Épisode` ; et le titre conservé tel quel pour le reste.
+
+**Le nettoyage ne remplace plus rien.** Tout caractère absent d une liste blanche devenait « , » :
+« 100% Mabrouk » donnait « 100, Mabrouk », « 6/7 LE MORNING RMC » donnait « 6, 7 LE MORNING RMC ».
+Cette conversion datait du temps où les tirets servaient de séparateur, ce que la règle du tiret
+traite maintenant.
+
+**La description de DVBViewer trompait tout.** Le titre reçu n est pas celui du guide : DVBViewer y
+colle une description après un tiret, dont les éléments sont séparés par des virgules.
+
+    N oubliez pas les paroles ║ Jeu - Jeu, N oubliez pas les paroles Saison 0, France, Australie, 0+
+
+La règle du tiret prenait cette description pour un nom d épisode, et la double barre n avait plus
+rien à découper. Elle est retirée avant analyse, sur un critère simple : ce qui suit le dernier tiret
+contient une virgule. Un nom d épisode en contient rarement une.
+
+**Deux pièges d encodage, notés pour ne pas les refaire.** Ce fichier était en Windows-1252, où la
+double barre (U+2551) n existe pas : écrite telle quelle, elle devenait un « Q » dans un commentaire.
+Et une apostrophe typographique, écrite en latin1, devenait un caractère de contrôle invisible. Dans
+ces fichiers, tout caractère hors Windows-1252 doit s écrire en échappement C#.
+
+**Une trace dans le journal.** Savoir ce que le parseur avait compris demandait d interroger l API :
+une ligne `[PARSE] brut=[...] -> nom=[...] S=.. E=.. serie=[..] ep=[..]` accompagne désormais chaque
+enregistrement. Elle s écrivait d abord à chaque cycle — douze lignes par minute — et ne s écrit plus
+qu au changement de titre.
+
+**MédiaMonitor passe en UTF-8 avec BOM** : 27 fichiers texte (Core, Service, Tray, UI), les deux
+fichiers du parseur, et `InfoPopupWindow.xaml`, seul XAML qui n en avait pas. Les trois icônes,
+apparues dans l inventaire parce qu un binaire n est jamais de l UTF-8 valide, ont été écartées —
+vérifié : en-tête ICO intact.
+
+**Une faute de jugement, notée aussi.** J ai d abord lancé la conversion des 122 fichiers non UTF-8
+de tout le dépôt, en pleine mise au point du parseur. Christophe m a arrêté. C était réversible et
+vérifié, mais cela mélangeait deux chantiers : une régression n aurait plus été attribuable. La
+conversion globale reste dans « À faire », à faire à froid, projet par projet.
+
+**Commits** : `1a15282` (nouveau format), `cd117a1` (double barre), `4952c70` (description),
+`ff1a852` et `1666ec1` (trace, puis trace unique), `e3be353`, `3099cdc`, `e0293b5` (UTF-8).
+
+### Session 2026-12-01 (soir) — client Android : tri par état, bouton « En savoir plus »
+
+Deux demandes d usage, sur le client mobile.
+
+**La liste des serveurs suit maintenant leur état** : en défaut d abord, Critical avant Warning, puis
+ceux qui répondent, puis les injoignables, les désactivés fermant la marche. À nom égal, l ordre
+alphabétique tranche. La liste n est reconstruite que si l ordre change vraiment : sans cette
+précaution, elle aurait été remaniée toutes les deux secondes par le rafraîchissement des couleurs.
+
+**Un bouton « En savoir plus »** ouvre la page web du service dans le navigateur du téléphone. Il ne
+demande aucune adresse supplémentaire : il reprend celle que le client interroge déjà, par une
+propriété calculée `WebUrl` qui omet le port quand c est celui du schéma — 443 en HTTPS, 80 en HTTP.
+Corriger l adresse du serveur corrige donc les deux.
+
+À noter : le manifeste Android autorise le trafic en clair (`usesCleartextTraffic="true"`), donc HTTP
+fonctionne encore en local. Depuis l extérieur, seuls les noms en HTTPS répondent, les ports HTTP de la
+box étant fermés.
+
+**Commits** : `f722895` (tri et bouton), `7ad5cf9` (Critical avant Warning).
+
 ### Session 2026-12-01 — NetMonitor : Ignorer, plages Amazon, OTP derrière Caddy
 
 Une journée de retours d usage sur le module réseau, chacun trouvé à l écran plutôt qu en théorie.
