@@ -242,6 +242,18 @@ namespace NetMonitor.UI
         public List<IspStatDto> TopIsps                     { get; set; } = new();
     }
 
+    /// <summary>Une organisation vue par l'agressivité de ses adresses.</summary>
+    public class OrgAggressiviteDto
+    {
+        public string Organisation  { get; set; } = "";
+        public int IpCount          { get; set; }
+        public int RetryCount       { get; set; }
+        public int CountryCount     { get; set; }
+        public int Score            { get; set; }
+        public bool EstScannerConnu { get; set; }
+        public List<string> Pays    { get; set; } = new();
+    }
+
     public class GlobalStatsDto
     {
         public int TotalAlerts                              { get; set; }
@@ -261,6 +273,9 @@ namespace NetMonitor.UI
         public List<PortStatDto> TopRemotePorts             { get; set; } = new();
         public List<DailyStatDto> ActivityByDay             { get; set; } = new();
         public List<DetectorStatDto> TopDetectors           { get; set; } = new();
+
+        /// <summary>Organisations classées par agressivité.</summary>
+        public List<OrgAggressiviteDto> TopAggressifs       { get; set; } = new();
 
         /// <summary>Pays sur l'ensemble des alertes, toutes périodes.</summary>
         public List<CountryStatDto> TopCountries            { get; set; } = new();

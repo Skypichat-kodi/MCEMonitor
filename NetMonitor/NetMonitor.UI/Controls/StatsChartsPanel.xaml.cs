@@ -107,6 +107,7 @@ namespace NetMonitor.UI.Controls
             // à chaque refresh.
 
             UpdateDaysChart(ChartDays, stats.ActivityByDay);          // répartition hebdo conservée
+            UpdateAggressifsChart(ChartAggressifs, stats.TopAggressifs);
         }
 
         /// <summary>
@@ -179,6 +180,70 @@ namespace NetMonitor.UI.Controls
         // ────────────────────────────────────────────────────────────
         //  Top ports (bar horizontal)
         // ────────────────────────────────────────────────────────────
+        /// <summary>
+        /// Organisations les plus agressives, en barres horizontales. Les scanners
+        /// connus sont ecartes : ils domineraient le classement par leur metier.
+        /// </summary>
+        private void UpdateAggressifsChart(CartesianChart chart, List<OrgAggressiviteDto> data)
+        {
+            if (chart == null) return;
+
+            var liste = (data ?? new List<OrgAggressiviteDto>())
+                .Where(o => !o.EstScannerConnu)
+                .Take(12)
+                .ToList();
+
+            if (liste.Count == 0)
+            {
+                chart.Series = Array.Empty<ISeries>();
+                return;
+            }
+
+            // Croissant : LiveCharts place la premiere valeur en bas.
+            var ordonnees = liste.OrderBy(o => o.Score).ToList();
+
+            var labels = ordonnees.Select(o => o.Organisation).ToArray();
+            var values = ordonnees.Select(o => (double)o.Score).ToArray();
+
+            chart.Series = new ISeries[]
+            {
+                new RowSeries<double>
+                {
+                    Values = values,
+                    Fill = new SolidColorPaint(Orange),
+                    Name = "Indice",
+                    DataLabelsPaint = new SolidColorPaint(SKColors.White),
+                    DataLabelsSize = 11,
+                    DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.End,
+                    Rx = 4,
+                    Ry = 4
+                }
+            };
+
+            chart.XAxes = new[]
+            {
+                new Axis
+                {
+                    MinLimit = 0,
+                    MaxLimit = 100,
+                    LabelsPaint = new SolidColorPaint(TextColor),
+                    SeparatorsPaint = new SolidColorPaint(AxisColor),
+                    TextSize = 11
+                }
+            };
+
+            chart.YAxes = new[]
+            {
+                new Axis
+                {
+                    Labels = labels,
+                    LabelsPaint = new SolidColorPaint(TextColor),
+                    SeparatorsPaint = new SolidColorPaint(AxisColor),
+                    TextSize = 11
+                }
+            };
+        }
+
         private void UpdatePortsChart(CartesianChart chart, List<PortStatDto> data, string tooltipLabel, SKColor color)
         {
             if (chart == null) return;

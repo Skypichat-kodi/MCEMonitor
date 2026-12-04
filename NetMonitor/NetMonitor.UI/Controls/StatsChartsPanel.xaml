@@ -20,6 +20,7 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
@@ -78,6 +79,17 @@
             <StackPanel>
                 <TextBlock Text="⚔️ Types d'attaque" FontSize="13" FontWeight="SemiBold" Foreground="#4CC2FF" Margin="0,0,0,8"/>
                 <lvc:PieChart x:Name="ChartDetectors" Height="240"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Ligne 4 : agressivité par organisation, sur toute la largeur -->
+        <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                Style="{StaticResource CardBorder}" Margin="0,8,0,0">
+            <StackPanel>
+                <TextBlock Text="🔥 Agressivité par organisation" FontSize="13" FontWeight="SemiBold" Foreground="#4CC2FF" Margin="0,0,0,4"/>
+                <TextBlock Text="Volume d'adresses, insistance après blocage, diversité des pays."
+                           FontSize="11" Foreground="#888888" Margin="0,0,0,6"/>
+                <lvc:CartesianChart x:Name="ChartAggressifs" Height="300"/>
             </StackPanel>
         </Border>
 
