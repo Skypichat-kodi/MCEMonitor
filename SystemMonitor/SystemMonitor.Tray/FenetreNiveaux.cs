@@ -23,8 +23,8 @@ namespace SystemMonitor.Tray
         /// <summary>Même rythme que le service : interroger plus vite ne dirait rien de plus.</summary>
         private const int IntervalleMs = 2000;
 
-        /// <summary>Maximum du cadran réseau : 12,5 Mo/s, soit 100 Mbit/s.</summary>
-        private const double DebitMaxMo = 12.5;
+        /// <summary>Maximum du cadran réseau : 125 Mo/s, soit 1 Gbit/s.</summary>
+        private const double DebitMaxMo = 125;
 
         /// <summary>Rayon des coins arrondis de la fenêtre.</summary>
         private const int RayonCoins = 10;
