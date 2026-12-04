@@ -409,7 +409,7 @@
             <input type="checkbox" id="chkScanners">
             <span class="granularity-summary" id="agressifsResume"></span>
         </div>
-        <div class="chart-container"><canvas id="chartAgressifs"></canvas></div>
+        <div class="chart-container" style="height: 320px;"><canvas id="chartAgressifs"></canvas></div>
     </div>
 
     <!-- Top 10 ports ciblés -->
@@ -691,7 +691,7 @@
         var liste = source.filter(function (o) { return inclureScanners || !o.estScannerConnu; });
         var ecartes = source.length - liste.length;
 
-        liste = liste.slice(0, 20);
+        liste = liste.slice(0, 12);   // meme nombre que l interface WPF
 
         var canvas = document.getElementById('chartAgressifs');
         if (!canvas) return;
@@ -741,7 +741,10 @@
                     }
                 },
                 scales: {
-                    x: { min: 0, max: 100, title: { display: true, text: '{{tr:Indice}}' } }
+                    x: { min: 0, max: 100, title: { display: true, text: '{{tr:Indice}}' } },
+                    // autoSkip a false : sans cela Chart.js masque des noms quand
+                    // les barres sont serrees, et l on ne sait plus a qui est la barre.
+                    y: { ticks: { autoSkip: false, maxRotation: 0 } }
                 }
             }
         });
