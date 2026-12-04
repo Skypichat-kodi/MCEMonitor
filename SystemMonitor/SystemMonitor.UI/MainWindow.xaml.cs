@@ -483,10 +483,31 @@ namespace SystemMonitor.UI
                 _networks.Add(new NetworkCard
                 {
                     Name = n.name,
-                    DownloadText = $"{n.downloadKBps:F1} KB/s",
-                    UploadText = $"{n.uploadKBps:F1} KB/s"
+                    DownloadText = FormaterDebit(n.downloadKBps),
+                    UploadText = FormaterDebit(n.uploadKBps)
                 });
             }
+        }
+
+        /// <summary>
+        /// Debit reseau en unites lisibles. Le capteur Throughput de
+        /// LibreHardwareMonitor rend des octets par seconde, malgre le nom
+        /// DownloadKBps du champ : mesurer avant de conclure, un facteur 1024
+        /// se cache vite.
+        /// </summary>
+        private static string FormaterDebit(double octetsParSeconde)
+        {
+            const double OctetsParMo = 1024.0 * 1024.0;
+
+            string unite = octetsParSeconde >= OctetsParMo
+                ? (LanguageManager.Get("Mo/s") ?? "Mo/s")
+                : (LanguageManager.Get("Ko/s") ?? "Ko/s");
+
+            double valeur = octetsParSeconde >= OctetsParMo
+                ? octetsParSeconde / OctetsParMo
+                : octetsParSeconde / 1024.0;
+
+            return valeur.ToString("F1") + " " + unite;
         }
 
         private async Task RefreshAlerts()

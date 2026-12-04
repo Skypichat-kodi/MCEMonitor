@@ -56,8 +56,8 @@ namespace SystemMonitor.Service.Web
 
                 foreach (var n in snap.Networks)
                 {
-                    string downStr = n.DownloadKBps.ToString("F1", CultureInfo.InvariantCulture) + " KB/s";
-                    string upStr = n.UploadKBps.ToString("F1", CultureInfo.InvariantCulture) + " KB/s";
+                    string downStr = FormaterDebit(n.DownloadKBps);
+                    string upStr = FormaterDebit(n.UploadKBps);
 
                     netRows.Append($@"
                         <tr>
@@ -376,6 +376,27 @@ namespace SystemMonitor.Service.Web
             sb.Append("</svg>");
 
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// Debit reseau en unites lisibles. Le capteur Throughput de
+        /// LibreHardwareMonitor rend des octets par seconde, malgre le nom
+        /// DownloadKBps du champ : mesurer avant de conclure, un facteur 1024
+        /// se cache vite.
+        /// </summary>
+        private static string FormaterDebit(double octetsParSeconde)
+        {
+            const double OctetsParMo = 1024.0 * 1024.0;
+
+            string unite = octetsParSeconde >= OctetsParMo
+                ? (LanguageManager.Get("Mo/s") ?? "Mo/s")
+                : (LanguageManager.Get("Ko/s") ?? "Ko/s");
+
+            double valeur = octetsParSeconde >= OctetsParMo
+                ? octetsParSeconde / OctetsParMo
+                : octetsParSeconde / 1024.0;
+
+            return valeur.ToString("F1", CultureInfo.InvariantCulture) + " " + unite;
         }
     }
 }

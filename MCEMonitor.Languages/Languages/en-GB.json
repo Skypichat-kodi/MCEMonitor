@@ -29,6 +29,8 @@
   "{0}/{1} serveur(s) en ligne  —  Dernière mise à jour : {2}": "{0}/{1} online server(s) — Last update: {2}",
   "↑ Montant": "↑ Amount",
   "↓ Descendant": "↓ Descending",
+  "Mo/s": "MB/s",
+  "Ko/s": "KB/s",
   "+": "+",
   "+ Nouveau": "+ New",
   "<": "<",

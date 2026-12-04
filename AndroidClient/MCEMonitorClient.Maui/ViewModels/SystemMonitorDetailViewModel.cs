@@ -319,8 +319,8 @@ namespace MCEMonitorClient.Maui.ViewModels
                 Networks.Add(new NetworkItem
                 {
                     Name = string.IsNullOrWhiteSpace(n.Name) ? "Interface" : n.Name,
-                    DownloadText = $"{n.DownloadKBps:F1} Ko/s",
-                    UploadText = $"{n.UploadKBps:F1} Ko/s"
+                    DownloadText = FormaterDebit(n.DownloadKBps),
+                    UploadText = FormaterDebit(n.UploadKBps)
                 });
             }
             OnPropertyChanged(nameof(HasNetworks));
@@ -387,6 +387,21 @@ namespace MCEMonitorClient.Maui.ViewModels
 
         protected void OnPropertyChanged([CallerMemberName] string? name = null)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+        /// <summary>
+        /// Débit réseau en unités lisibles. Le champ DownloadKBps porte en réalité des
+        /// octets par seconde : le capteur Throughput de LibreHardwareMonitor ne
+        /// convertit pas, et le nom du champ induit en erreur depuis le début.
+        /// </summary>
+        private static string FormaterDebit(double octetsParSeconde)
+        {
+            const double OctetsParMo = 1024.0 * 1024.0;
+
+            return octetsParSeconde >= OctetsParMo
+                ? (octetsParSeconde / OctetsParMo).ToString("F1") + " Mo/s"
+                : (octetsParSeconde / 1024.0).ToString("F1") + " Ko/s";
+        }
+
     }
 
     public class CpuCoreItem
