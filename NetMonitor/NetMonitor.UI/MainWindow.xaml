@@ -1042,10 +1042,11 @@
                         <TextBlock Text="{loc:Tr 'Intrusions'}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </TabItem.Header>
-                <!-- Barre verticale masquee (Hidden) : le defilement a la molette reste actif
-                     via DataGrid_PreviewMouseWheel, mais la barre ne rogne plus ~22 px
-                     de largeur sur les trois tableaux. -->
-                <ScrollViewer VerticalScrollBarVisibility="Hidden"
+                <!-- Barre verticale en Auto : elle n'apparaît que si le contenu dépasse, et
+                     la molette reste active sur les tableaux via DataGrid_PreviewMouseWheel.
+                     Elle était masquée pour gagner ~22 px de largeur sur les trois tableaux,
+                     au prix de ne plus voir qu'il y a du contenu plus bas. -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               Padding="0">
                     <StackPanel Margin="0,10,0,0">
