@@ -401,6 +401,17 @@
 
 <div class="charts-grid">
 
+    <!-- Agressivité par organisation -->
+    <div class="chart-card">
+        <h3>🔥 {{tr:Agressivité par organisation}}</h3>
+        <div class="granularity-bar">
+            <label for="chkScanners">{{tr:Inclure les scanners connus}}</label>
+            <input type="checkbox" id="chkScanners">
+            <span class="granularity-summary" id="agressifsResume"></span>
+        </div>
+        <div class="chart-container"><canvas id="chartAgressifs"></canvas></div>
+    </div>
+
     <!-- Top 10 ports ciblés -->
     <div class="chart-card">
         <h3>🎯 {{tr:Top 10 ports locaux ciblés}}</h3>
@@ -568,6 +579,7 @@
     var activityByDay        = {{ActivityByDayJson}};
     var topProcesses         = {{TopProcessesJson}};
     var severityDistribution = {{SeverityDistributionJson}};
+    var aggressifs           = {{TopAggressifsJson}};
 
     // ============================================================
     //  Configuration globale Chart.js (thème sombre)
@@ -668,6 +680,79 @@
             }
         });
     }
+
+    // ============================================================
+    //  Agressivité par organisation
+    // ============================================================
+    var agressifsChart = null;
+
+    function dessinerAgressifs(inclureScanners) {
+        var source = aggressifs || [];
+        var liste = source.filter(function (o) { return inclureScanners || !o.estScannerConnu; });
+        var ecartes = source.length - liste.length;
+
+        liste = liste.slice(0, 20);
+
+        var canvas = document.getElementById('chartAgressifs');
+        if (!canvas) return;
+
+        if (agressifsChart) agressifsChart.destroy();
+
+        var resume = document.getElementById('agressifsResume');
+        if (resume) {
+            resume.textContent = liste.length + ' organisation(s)'
+                + (ecartes > 0 ? ' · ' + ecartes + ' scanner(s) masqué(s)' : '');
+        }
+
+        if (liste.length === 0) return;
+
+        // Rouge au-dela de 66, ambre au-dela de 33, vert sinon : la couleur dit
+        // l agressivite sans avoir a lire le chiffre.
+        var couleurs = liste.map(function (o) {
+            return o.score >= 66 ? '#FF6347' : (o.score >= 33 ? '#FFB900' : '#6CCB5F');
+        });
+
+        agressifsChart = new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: liste.map(function (o) { return o.organisation; }),
+                datasets: [{
+                    label: '{{tr:Indice d agressivité}}',
+                    data: liste.map(function (o) { return o.score; }),
+                    backgroundColor: couleurs,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function (ctx) {
+                                var o = liste[ctx.dataIndex];
+                                return o.ipCount + ' IP · ' + o.retryCount + ' tentative(s) · '
+                                     + o.countryCount + ' pays'
+                                     + (o.estScannerConnu ? ' · scanner connu' : '');
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { min: 0, max: 100, title: { display: true, text: '{{tr:Indice}}' } }
+                }
+            }
+        });
+    }
+
+    var chkScanners = document.getElementById('chkScanners');
+    if (chkScanners) {
+        chkScanners.addEventListener('change', function () { dessinerAgressifs(chkScanners.checked); });
+    }
+
+    dessinerAgressifs(false);
 
     // ============================================================
     //  3. Activité par période (multi-granularités)

@@ -83,6 +83,12 @@ public sealed class GlobalStats
     public bool AutoBlockMode                       { get; set; }
     public StatsBlock Active                        { get; set; } = new();
     public StatsBlock Blocked                       { get; set; } = new();        
+
+    /// <summary>
+    /// Organisations classees par agressivite. Un acteur qui revient sans cesse avec
+    /// beaucoup d adresses dit plus sur la qualite de son hebergement qu une IP isolee.
+    /// </summary>
+    public List<OrgAggressivite> TopAggressifs      { get; set; } = new();
 }
 public sealed class PortStats
 {
@@ -128,4 +134,25 @@ public sealed class TimeBucket
     public string   Label         { get; set; } = "";
     public int      Count         { get; set; }
     public int      CriticalCount { get; set; }
+}
+
+/// <summary>
+/// Une organisation, vue par l agressivite de ses adresses.
+/// </summary>
+public sealed class OrgAggressivite
+{
+    /// <summary>Nom tel qu il est enregistre, apres nettoyage.</summary>
+    public string Organisation      { get; set; } = "";
+
+    public int IpCount              { get; set; }
+    public int RetryCount           { get; set; }
+    public int CountryCount         { get; set; }
+
+    /// <summary>Indice de 0 a 100 : volume, insistance, diversite.</summary>
+    public int Score                { get; set; }
+
+    /// <summary>Vrai si l organisation est un service de scan d Internet connu.</summary>
+    public bool EstScannerConnu     { get; set; }
+
+    public List<string> Pays        { get; set; } = new();
 }

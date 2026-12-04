@@ -524,6 +524,11 @@ namespace NetMonitor.Service.Web
                     ["TopProcessesJson"]         = System.Text.Json.JsonSerializer.Serialize(stats.TopProcesses),
                     ["TopDetectorsJson"]         = System.Text.Json.JsonSerializer.Serialize(stats.TopDetectors),
                     ["SeverityDistributionJson"] = System.Text.Json.JsonSerializer.Serialize(stats.SeverityDistribution),
+
+                    // --- Agressivité par organisation ---
+                    ["TopAggressifsJson"] = System.Text.Json.JsonSerializer.Serialize(
+                        stats.TopAggressifs,
+                        new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }),
                     
                     // --- Granularités temporelles ---
                     ["ActivityByGranularityJson"] = System.Text.Json.JsonSerializer.Serialize(

@@ -2907,7 +2907,10 @@ namespace NetMonitor.Service
         /// Ex: "ONYPHE SAS" -> "onyphesas" contient "onyphe" -> MATCH
         /// Ex: "Palo Alto Networks, Inc" -> "paloaltonetworksinc" contient "paloaltonetworks" -> MATCH
         /// </summary>
-        private static bool MatchesScannerPatterns(string? value, string[] patterns)
+        /// <summary>Motifs de scanners configures, pour les statistiques.</summary>
+        internal string[] GetScannerPatterns() => _settings.ScannerPatterns ?? Array.Empty<string>();
+
+        internal static bool MatchesScannerPatterns(string? value, string[] patterns)
         {
             if (string.IsNullOrWhiteSpace(value) || patterns == null || patterns.Length == 0) 
                 return false;

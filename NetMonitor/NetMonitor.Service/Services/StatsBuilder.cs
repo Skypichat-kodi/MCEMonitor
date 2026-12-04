@@ -281,6 +281,9 @@ public static class StatsBuilder
             .Take(15)
             .ToList();
 
+        // --- Agressivité par organisation ---
+        stats.TopAggressifs = ConstruireAgressivite(engine, validAlerts);
+
         return stats;
     }
 
@@ -291,6 +294,163 @@ public static class StatsBuilder
     /// </summary>
     private static Severity AnalyserSeverite(string? texte)
         => Enum.TryParse<Severity>(texte, ignoreCase: true, out var s) ? s : Severity.Info;
+
+    // -------------------------------------------------------------
+    //  Agressivité par organisation
+    // -------------------------------------------------------------
+
+    /// <summary>Nombre d organisations remontees : de quoi filtrer sans tout perdre.</summary>
+    private const int AggressifsMax = 40;
+
+    /// <summary>
+    /// Classe les organisations par agressivite.
+    ///
+    /// Trois axes, chacun ramene a une echelle 0-1 par le maximum observe :
+    /// le volume (nombre d IP distinctes), l insistance (tentatives apres blocage)
+    /// et la diversite (nombre de pays). Le score est leur moyenne ponderee.
+    ///
+    /// Les services de scan d Internet sont signales, pas ecartes : c est a
+    /// l affichage de decider s ils sont masques.
+    /// </summary>
+    private static List<OrgAggressivite> ConstruireAgressivite(
+        NetMonitorEngine engine, List<IntrusionEvent> alertes)
+    {
+        // Agregation par organisation nettoyee
+        var parOrg = new Dictionary<string, OrgAggressivite>(StringComparer.OrdinalIgnoreCase);
+        var paysParOrg = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        var ipsParOrg = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var b in engine.GetBlockedIps())
+        {
+            if (b.IsProcess || string.IsNullOrWhiteSpace(b.Ip)) continue;
+
+            // Deux formes : une cle normalisee pour regrouper, un nom lisible pour
+            // l affichage. Sans cela, le graphique montrerait « digitalocean ».
+            string org = NormaliserOrganisation(b.Org) ?? NormaliserOrganisation(b.Isp) ?? "";
+            if (org.Length == 0) continue;
+
+            if (!parOrg.TryGetValue(org, out var agg))
+            {
+                string affichage = !string.IsNullOrWhiteSpace(b.Org) ? b.Org.Trim() : (b.Isp ?? "").Trim();
+
+                agg = new OrgAggressivite { Organisation = affichage };
+                parOrg[org] = agg;
+                ipsParOrg[org] = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                paysParOrg[org] = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                agg.EstScannerConnu = EstScanner(agg.Organisation, b.Org, b.Isp, engine);
+            }
+
+            ipsParOrg[org].Add(b.Ip);
+
+            string? cc = b.CountryCode;
+            if (string.IsNullOrWhiteSpace(cc) && !string.IsNullOrWhiteSpace(b.Country))
+                cc = b.Country;
+            if (!string.IsNullOrWhiteSpace(cc)) paysParOrg[org].Add(cc);
+        }
+
+        // Insistance : les tentatives sont indexees par IP
+        var retries = engine.GetBlockedIpRetries();
+        var parIp = retries.ToDictionary(r => r.Ip, r => r.RetryCount, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (org, agg) in parOrg)
+        {
+            agg.IpCount = ipsParOrg[org].Count;
+
+            int total = 0;
+            foreach (string ip in ipsParOrg[org])
+                if (parIp.TryGetValue(ip, out int n)) total += n;
+            agg.RetryCount = total;
+
+            agg.CountryCount = paysParOrg[org].Count;
+            agg.Pays = paysParOrg[org].OrderBy(x => x).ToList();
+        }
+
+        var liste = parOrg.Values.ToList();
+        if (liste.Count == 0) return liste;
+
+        // Normalisation par le maximum observe : chaque axe vaut de 0 a 1
+        int maxIps = Math.Max(1, liste.Max(o => o.IpCount));
+        int maxTentatives = Math.Max(1, liste.Max(o => o.RetryCount));
+        int maxPays = Math.Max(1, liste.Max(o => o.CountryCount));
+
+        foreach (var o in liste)
+        {
+            double volume     = (double)o.IpCount      / maxIps;
+            double insistance = (double)o.RetryCount   / maxTentatives;
+            double diversite  = (double)o.CountryCount / maxPays;
+
+            o.Score = (int)Math.Round(100 * (0.4 * volume + 0.4 * insistance + 0.2 * diversite));
+        }
+
+        return liste
+            .OrderByDescending(o => o.Score)
+            .ThenByDescending(o => o.IpCount)
+            .Take(AggressifsMax)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Ramene un nom d organisation a une forme comparable : « DigitalOcean, LLC » et
+    /// « DigitalOcean » doivent se rejoindre. Minuscules, ponctuation retiree, et
+    /// suffixes juridiques enleves (LLC, Ltd, B.V., Inc., GmbH, SAS...).
+    /// </summary>
+    private static string? NormaliserOrganisation(string? valeur)
+    {
+        if (string.IsNullOrWhiteSpace(valeur)) return null;
+
+        string s = valeur.Trim().ToLowerInvariant();
+
+        // Retire la ponctuation et compresse les espaces
+        var sb = new System.Text.StringBuilder();
+        foreach (char c in s)
+            sb.Append(char.IsLetterOrDigit(c) || c == ' ' ? c : ' ');
+
+        s = System.Text.RegularExpressions.Regex.Replace(sb.ToString(), @"\s{2,}", " ").Trim();
+
+        // Suffixes juridiques, en fin de nom
+        foreach (string suffixe in new[]
+                 {
+                     " llc", " ltd", " limited", " inc", " incorporated", " corp",
+                     " corporation", " gmbh", " bv", " b v", " sa", " sas", " sarl",
+                     " ag", " plc", " pty", " oy", " ab", " srl", " spa", " co",
+                     " company", " group", " holdings", " networks", " network"
+                 })
+        {
+            if (s.EndsWith(suffixe, StringComparison.Ordinal))
+            {
+                s = s.Substring(0, s.Length - suffixe.Length).Trim();
+                break;
+            }
+        }
+
+        return s.Length == 0 ? null : s;
+    }
+
+    /// <summary>
+    /// L organisation est-elle un service de scan d Internet connu ? On interroge les
+    /// motifs des reglages, completes de ceux qui manquent au catalogue d origine —
+    /// Palo Alto Networks scanne Internet sans figurer dans la liste.
+    /// </summary>
+    private static bool EstScanner(string normalise, string? org, string? isp, NetMonitorEngine engine)
+    {
+        string[] motifsSupplementaires =
+        {
+            "shadowserver", "censys", "shodan", "onyphe", "binaryedge",
+            "internetmeasurement", "rapid7", "stretchoid", "paloalto"
+        };
+
+        // Les espaces doivent disparaitre avant la comparaison : « palo alto networks »
+        // ne contient pas « paloalto » tel quel, et le scanner passait au travers.
+        string compact = normalise.Replace(" ", "");
+
+        foreach (string motif in motifsSupplementaires)
+            if (compact.Contains(motif, StringComparison.Ordinal)) return true;
+
+        string[] configures = engine.GetScannerPatterns();
+        return NetMonitorEngine.MatchesScannerPatterns(org, configures)
+            || NetMonitorEngine.MatchesScannerPatterns(isp, configures);
+    }
 
     // -------------------------------------------------------------
     //  Bloc à partir d'une liste d'IntrusionEvent (actives)
