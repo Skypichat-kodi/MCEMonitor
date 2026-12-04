@@ -23,8 +23,11 @@ namespace SystemMonitor.Tray
         /// <summary>Même rythme que le service : interroger plus vite ne dirait rien de plus.</summary>
         private const int IntervalleMs = 2000;
 
-        /// <summary>Maximum du cadran réseau : 125 Mo/s, soit 1 Gbit/s.</summary>
-        private const double DebitMaxMo = 125;
+        /// <summary>Maximum du cadran réseau : 250 Mo/s, soit 2 Gbit/s.</summary>
+        private const double DebitMaxMo = 250;
+
+        /// <summary>Bleu des deux cadrans réseau : ni vert, ni ambre, ni rouge.</summary>
+        private static readonly Color BleuReseau = Color.FromArgb(0x58, 0xA6, 0xFF);
 
         /// <summary>Rayon des coins arrondis de la fenêtre.</summary>
         private const int RayonCoins = 10;
@@ -41,8 +44,8 @@ namespace SystemMonitor.Tray
         private readonly JaugeControl _gpuTemp = new() { Libelle = "GPU °C" };
         private readonly JaugeControl _vram    = new() { Libelle = "VRAM" };
         private readonly JaugeControl _ram     = new() { Libelle = "RAM" };
-        private readonly JaugeControl _netDown = new() { Libelle = "↓ Mo/s", Maximum = DebitMaxMo, Unite = " Mo/s", Decimales = 1 };
-        private readonly JaugeControl _netUp   = new() { Libelle = "↑ Mo/s", Maximum = DebitMaxMo, Unite = " Mo/s", Decimales = 1 };
+        private readonly JaugeControl _netDown = new() { Libelle = "↓ Mo/s", Maximum = DebitMaxMo, Unite = " Mo/s", Decimales = 1, CouleurFixe = BleuReseau };
+        private readonly JaugeControl _netUp   = new() { Libelle = "↑ Mo/s", Maximum = DebitMaxMo, Unite = " Mo/s", Decimales = 1, CouleurFixe = BleuReseau };
 
         /// <summary>Coin inférieur droit mémorisé, mis à jour quand on déplace la fenêtre.</summary>
         public int? PositionX { get; private set; }

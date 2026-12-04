@@ -98,7 +98,9 @@ namespace SystemMonitor.Tray
             g.DrawArc(fond, zoneArc, AngleDepart, AngleBalayage);
 
             double rapport = Indisponible ? 0 : Ratio();
-            var couleur = Indisponible ? Color.FromArgb(90, 90, 90) : CouleurDe(rapport);
+            var couleur = Indisponible
+                ? Color.FromArgb(90, 90, 90)
+                : (CouleurFixe ?? CouleurDe(rapport));
 
             if (rapport > 0)
             {
@@ -152,6 +154,12 @@ namespace SystemMonitor.Tray
             double r = _valeur / _maximum;
             return r < 0 ? 0 : (r > 1 ? 1 : r);
         }
+
+        /// <summary>
+        /// Couleur imposée, qui court-circuite les seuils. Un cadran réseau n'a pas
+        /// d'alerte : un débit élevé n'est pas un problème, c'est la ligne qui travaille.
+        /// </summary>
+        public Color? CouleurFixe { get; set; }
 
         /// <summary>Vert jusqu'à 50 %, ambre jusqu'à 80, rouge au-delà.</summary>
         private static Color CouleurDe(double rapport)
