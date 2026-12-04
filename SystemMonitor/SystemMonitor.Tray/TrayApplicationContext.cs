@@ -29,6 +29,14 @@ namespace SystemMonitor.Tray
 
         private string _currentSeverity = "";
 
+        // Fenêtre des niveaux, créée à la demande et gardée ensuite : la masquer
+        // plutôt que la détruire évite de reconstruire ses huit cadrans.
+        private FenetreNiveaux? _niveaux;
+        private readonly PreferencesTray _preferences = PreferencesTray.Charger();
+
+        private ToolStripMenuItem? _miAfficherNiveaux;
+        private ToolStripMenuItem? _miToujoursVisible;
+
         private int _startupCheckCount = 0;
 
         private const string PIPE_NAME = "MCEMonitor_SystemMonitorPipe";
@@ -84,6 +92,26 @@ namespace SystemMonitor.Tray
             menu.Items.Add(LanguageManager.Get("Ouvrir SystemMonitor") ?? "Ouvrir SystemMonitor", null, (s, e) => OpenSystemMonitorUI());
             menu.Items.Add(LanguageManager.Get("Ouvrir MCEMonitor") ?? "Ouvrir MCEMonitor", null, (s, e) => OpenMCEMonitor());
             menu.Items.Add(new ToolStripSeparator());
+
+            _miAfficherNiveaux = new ToolStripMenuItem(
+                LanguageManager.Get("Afficher les niveaux") ?? "Afficher les niveaux")
+            {
+                Checked = _preferences.AfficherNiveaux,
+                CheckOnClick = false
+            };
+            _miAfficherNiveaux.Click += (s, e) => BasculerNiveaux();
+            menu.Items.Add(_miAfficherNiveaux);
+
+            _miToujoursVisible = new ToolStripMenuItem(
+                LanguageManager.Get("Toujours visible") ?? "Toujours visible")
+            {
+                Checked = _preferences.ToujoursVisible,
+                CheckOnClick = false
+            };
+            _miToujoursVisible.Click += (s, e) => BasculerToujoursVisible();
+            menu.Items.Add(_miToujoursVisible);
+
+            menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(LanguageManager.Get("Quitter") ?? "Quitter", null, (s, e) => Exit());
             trayIcon.ContextMenuStrip = menu;
 
@@ -117,6 +145,70 @@ namespace SystemMonitor.Tray
                 }
             };
             startupTimer.Start();
+
+            // Ouverture différée : au moment du constructeur, la boucle de messages
+            // n est pas encore lancée et une fenêtre affichée ici ne serait pas peinte.
+            if (_preferences.AfficherNiveaux)
+            {
+                var ouverture = new Timer { Interval = 600 };
+                ouverture.Tick += (s, e) =>
+                {
+                    ouverture.Stop();
+                    ouverture.Dispose();
+                    BasculerNiveaux();
+                };
+                ouverture.Start();
+            }
+        }
+
+        // ------------------------------------------------------------
+        //  Fenêtre des niveaux
+        // ------------------------------------------------------------
+        private void BasculerNiveaux()
+        {
+            _preferences.AfficherNiveaux = !_preferences.AfficherNiveaux;
+
+            if (_miAfficherNiveaux != null)
+                _miAfficherNiveaux.Checked = _preferences.AfficherNiveaux;
+
+            if (_preferences.AfficherNiveaux)
+            {
+                if (_niveaux == null || _niveaux.IsDisposed)
+                    _niveaux = new FenetreNiveaux();
+
+                _niveaux.TopMost = _preferences.ToujoursVisible;
+                _niveaux.Show();
+                _niveaux.BringToFront();
+            }
+            else
+            {
+                MemoriserPositionNiveaux();
+                _niveaux?.Hide();
+            }
+
+            _preferences.Enregistrer();
+        }
+
+        private void BasculerToujoursVisible()
+        {
+            _preferences.ToujoursVisible = !_preferences.ToujoursVisible;
+
+            if (_miToujoursVisible != null)
+                _miToujoursVisible.Checked = _preferences.ToujoursVisible;
+
+            if (_niveaux != null && !_niveaux.IsDisposed)
+                _niveaux.TopMost = _preferences.ToujoursVisible;
+
+            _preferences.Enregistrer();
+        }
+
+        /// <summary>Reprend le coin mémorisé par la fenêtre avant de la cacher ou de quitter.</summary>
+        private void MemoriserPositionNiveaux()
+        {
+            if (_niveaux == null || _niveaux.IsDisposed) return;
+
+            _preferences.PositionX = _niveaux.PositionX;
+            _preferences.PositionY = _niveaux.PositionY;
         }
 
         // ------------------------------------------------------------
@@ -391,6 +483,17 @@ namespace SystemMonitor.Tray
         // ------------------------------------------------------------
         private void Exit()
         {
+            // La fenetre des niveaux se ferme avec le Tray, et sa position est retenue.
+            MemoriserPositionNiveaux();
+
+            if (_niveaux != null && !_niveaux.IsDisposed)
+            {
+                _niveaux.Close();
+                _niveaux = null;
+            }
+
+            _preferences.Enregistrer();
+
             // 1. Envoyer "shutdown" au service via IPC
             try
             {
