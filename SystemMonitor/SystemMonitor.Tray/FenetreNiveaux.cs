@@ -144,12 +144,21 @@ namespace SystemMonitor.Tray
         {
             base.OnPaint(e);
 
-            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            try
+            {
+                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
-            // Le contour est trace a l interieur de la region, sinon il est rogne.
-            using var chemin = CheminCoins();
-            using var stylo = new Pen(CouleurContour, 1f);
-            e.Graphics.DrawPath(stylo, chemin);
+                // Le contour est trace a l interieur de la region, sinon il est rogne.
+                using var chemin = CheminCoins();
+                using var stylo = new Pen(CouleurContour, 1f);
+                e.Graphics.DrawPath(stylo, chemin);
+            }
+            catch (Exception ex)
+            {
+                // Meme raison que dans les jauges : une surface invalide ne doit pas
+                // faire tomber la fenetre en pleine peinture.
+                Journal.Noter("FenetreNiveaux.OnPaint", ex);
+            }
         }
 
         protected override void OnResize(EventArgs e)

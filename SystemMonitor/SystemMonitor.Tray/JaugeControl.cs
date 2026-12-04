@@ -78,7 +78,21 @@ namespace SystemMonitor.Tray
         {
             base.OnPaint(e);
 
-            var g = e.Graphics;
+            try
+            {
+                Dessiner(e.Graphics);
+            }
+            catch (Exception ex)
+            {
+                // GDI+ renvoie « Out of memory » quand la surface n'est plus peignable :
+                // écran éteint, session verrouillée, changement de mode d'affichage.
+                // Une image ratée ne doit pas tuer le Tray : on note, et on attend la suivante.
+                Journal.Noter("JaugeControl.OnPaint", ex);
+            }
+        }
+
+        private void Dessiner(Graphics g)
+        {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
