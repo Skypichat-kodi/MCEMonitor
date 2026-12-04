@@ -89,10 +89,10 @@
                 <TextBlock Text="🔥 Agressivité par organisation" FontSize="13" FontWeight="SemiBold" Foreground="#4CC2FF" Margin="0,0,0,4"/>
                 <TextBlock Text="Volume d'adresses, insistance après blocage, diversité des pays."
                            FontSize="11" Foreground="#888888" Margin="0,0,0,6"/>
-                <!-- Meme proportion que la page web : deux hauteurs de graphique.
-                     Le panneau est dans un ScrollViewer, la hauteur supplementaire
-                     se traduit par un defilement, pas par un ecrasement. -->
-                <lvc:CartesianChart x:Name="ChartAggressifs" Height="440"/>
+                <!-- Meme epaisseur de barre que les Top 10 : ceux-ci placent 10 barres
+                     dans 240 px, soit 24 px chacune. Douze barres demandent donc
+                     288 px, et non 440 ou elles seraient une fois et demie plus epaisses. -->
+                <lvc:CartesianChart x:Name="ChartAggressifs" Height="290"/>
             </StackPanel>
         </Border>
 
