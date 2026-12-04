@@ -193,8 +193,11 @@
     .chart-card.large {
         grid-column: 1 / -1;
     }
-    .chart-container.double {
-        height: 440px;
+    /* Hauteur calee sur celle des graphiques Top 10 : ils placent 10 barres dans
+       220 px, soit environ 22 px par barre. Douze barres demandent donc ~265 px,
+       et non une carte deux fois plus haute ou les barres seraient plus epaisses. */
+    .chart-container.agressifs {
+        height: 265px;
     }
     
     /* --- Sélecteur de granularité --- */
@@ -419,7 +422,7 @@
             <input type="checkbox" id="chkScanners">
             <span class="granularity-summary" id="agressifsResume"></span>
         </div>
-        <div class="chart-container double"><canvas id="chartAgressifs"></canvas></div>
+        <div class="chart-container agressifs"><canvas id="chartAgressifs"></canvas></div>
     </div>
 
     <!-- Top 10 ports ciblés -->
@@ -730,7 +733,8 @@
                     label: '{{tr:Indice d agressivité}}',
                     data: liste.map(function (o) { return o.score; }),
                     backgroundColor: couleurs,
-                    borderWidth: 0
+                    borderWidth: 0,
+                    borderRadius: 4
                 }]
             },
             options: {
