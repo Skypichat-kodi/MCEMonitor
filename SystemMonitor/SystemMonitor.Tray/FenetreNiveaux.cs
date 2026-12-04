@@ -314,7 +314,7 @@ namespace SystemMonitor.Tray
                 if (racine.TryGetProperty("ram", out var ram))
                     _ram.Valeur = LireDouble(ram, "usagePercent");
 
-                // --- Réseau : somme des cartes, en Ko/s convertis en Mo/s ---
+                // --- Réseau : somme des cartes, octets par seconde convertis en Mo/s ---
                 double descendant = 0, montant = 0;
 
                 if (racine.TryGetProperty("networks", out var reseaux) &&
@@ -330,8 +330,12 @@ namespace SystemMonitor.Tray
                 _netDown.Indisponible = false;
                 _netUp.Indisponible   = false;
 
-                _netDown.Valeur = descendant / 1024.0;
-                _netUp.Valeur   = montant / 1024.0;
+                // Le capteur Throughput de LibreHardwareMonitor rend des octets par
+                // seconde, pas des Ko/s, malgre le nom DownloadKBps du champ.
+                const double OctetsParMo = 1024.0 * 1024.0;
+
+                _netDown.Valeur = descendant / OctetsParMo;
+                _netUp.Valeur   = montant / OctetsParMo;
             }
             catch
             {
