@@ -186,6 +186,16 @@
         position: relative;
         height: 220px;
     }
+
+    /* Carte large : toute la largeur, deux hauteurs de graphique. Les noms
+       d organisation sont longs, et douze barres serrees sur une demi-largeur
+       devenaient illisibles. */
+    .chart-card.large {
+        grid-column: 1 / -1;
+    }
+    .chart-container.double {
+        height: 440px;
+    }
     
     /* --- Sélecteur de granularité --- */
     .granularity-bar {
@@ -402,14 +412,14 @@
 <div class="charts-grid">
 
     <!-- Agressivité par organisation -->
-    <div class="chart-card">
+    <div class="chart-card large">
         <h3>🔥 {{tr:Agressivité par organisation}}</h3>
         <div class="granularity-bar">
             <label for="chkScanners">{{tr:Inclure les scanners connus}}</label>
             <input type="checkbox" id="chkScanners">
             <span class="granularity-summary" id="agressifsResume"></span>
         </div>
-        <div class="chart-container" style="height: 320px;"><canvas id="chartAgressifs"></canvas></div>
+        <div class="chart-container double"><canvas id="chartAgressifs"></canvas></div>
     </div>
 
     <!-- Top 10 ports ciblés -->
