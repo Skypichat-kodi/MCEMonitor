@@ -337,13 +337,33 @@ Android dépendaient de GitVersion : les quatre modules, leurs Tray et leurs int
 StopMonitor, MCEMonitor.Languages et MCEMonitorClient.Shared s annonçaient tous `1.0.0`, quel que soit
 le commit. Les dix-huit projets livrés sont désormais estampillés.
 
+**Une fenêtre de niveaux sur le bureau.** Le Tray de SystemMonitor gagne deux entrées de menu :
+« Afficher les niveaux » et « Toujours visible ». La première ouvre une petite fenêtre sans bordure au
+coin inférieur droit, au-dessus de la barre des tâches, avec huit cadrans — CPU, CPU °C, GPU, GPU °C,
+VRAM, RAM, débit descendant et montant.
+
+- chaque cadran est un arc de 240° avec aiguille, la valeur sous le cadran plutôt que dedans :
+  l aiguille traversait le chiffre dès qu elle pointait vers le bas
+- arc et chiffre prennent la couleur de la charge : vert jusqu à 50 %, ambre jusqu à 80, rouge au-delà
+- une mesure absente — température sans PawnIO, GPU sans carte dédiée — donne un cadran gris et « — » :
+  on voit que la mesure manque, pas qu il n y a pas de capteur
+- le réseau est ramené à 12,5 Mo/s, soit 100 Mbit/s ; au-delà l aiguille bute, le chiffre continue
+- le bord bas reste fixe, donc la fenêtre grandit vers le haut si l on ajoute une ligne
+- coins arrondis par une région à quatre arcs, contour gris soutenu, déplacement à la souris
+
+**Deux défauts corrigés à l exécution**, tous deux invisibles à la compilation : un fond transparent
+affecté sans en avoir le style levait une exception dans le constructeur de la fenêtre, avant même son
+`Show()` — d où une coche qui ne montrait rien et un Tray tué ; et le déplacement calculé en delta
+relatif à une fenêtre qui bouge donnait un effet d aimant, chaque mouvement s ajoutant au précédent.
+Il faut raisonner en coordonnées écran.
+
 **Tag v3.5.4 posé, sans release** : décision de Christophe, qui attend que tous ses postes utilisent
 le nom de domaine.
 
 **Commits** : `9a3b6ca` (barre de défilement), `0930630` (statistiques globales), `c1efbd8`
 (classement), `b24229b`, `b216a30`, `df2e70d`, `564d878`, `78daa4e`, `4699941`, `9372be7`,
 `fa019ab` (rendus), `49c3bac` (rafraîchissement en pause), `aff9c07` (doublon), `f65eed4`
-(estampillage).
+(estampillage), `eecd5f2` (fenêtre des niveaux).
 
 ### Session 2026-12-03 — TvTitleParser : deux formats de guides, et passage en UTF-8
 
