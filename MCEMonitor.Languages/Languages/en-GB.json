@@ -809,6 +809,8 @@
   "Rafraîchir la liste Amazon toutes les (h) :": "Refresh the Amazon list every (h):",
   "Rafraîchir la liste Google toutes les (h) :": "Refresh the Google list every (h):",
   "Rafraîchir la liste Microsoft toutes les (h) :": "Refresh the Microsoft list every (h):",
+  "Rafraîchissement automatique toutes les 60 s": "Automatic refresh every 60 s",
+  "Rafraîchissement en pause : un filtre est actif": "Refresh paused: a filter is active",
   "Raison": "Reason",
   "Rapport envoyé à": "Report sent at",
   "Rapport envoyé.": "Report sent.",

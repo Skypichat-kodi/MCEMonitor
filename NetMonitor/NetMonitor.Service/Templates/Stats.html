@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <title>Statistiques - {{MachineName}}</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <meta http-equiv="refresh" content="60">
+    <!-- Le rafraichissement n est plus confie a une balise : elle rechargeait la page
+         toutes les soixante secondes en effacant la granularite et la case des scanners.
+         Il est gere en JavaScript, et se met en pause des qu un filtre est actif. -->
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -234,7 +236,15 @@
         color: #999;
         font-size: 12px;
         margin-left: auto;
-    }            
+    }
+
+    /* Etat du rafraichissement automatique, dans la barre d actions. */
+    .refresh-state {
+        color: #999;
+        font-size: 12px;
+        margin-left: 12px;
+        align-self: center;
+    }
     </style>
 </head>
 <body>
@@ -251,6 +261,7 @@
     <a href="/" class="action-btn secondary">{{tr:Retour au monitoring}}</a>
     <a href="/stats" class="action-btn">{{tr:Rafraîchir}}</a>
     <a href="/api/stats" class="action-btn secondary" target="_blank">JSON</a>
+    <span id="etatRafraichissement" class="refresh-state"></span>
 </div>
 
 <div class="info">
@@ -768,6 +779,39 @@
     if (chkScanners) {
         chkScanners.addEventListener('change', function () { dessinerAgressifs(chkScanners.checked); });
     }
+
+    // ============================================================
+    //  Rafraîchissement automatique, en pause dès qu'un filtre agit
+    // ============================================================
+    // Sans cela, la page se rechargeait toutes les soixante secondes et la
+    // granularité choisie comme la case des scanners étaient perdues.
+    var indicateurRafraichissement = document.getElementById('etatRafraichissement');
+
+    function filtreActif() {
+        var g = document.getElementById('granularitySelect');
+        var c = document.getElementById('chkScanners');
+
+        var granularite = g && g.value !== 'Hour';
+        var scanners    = c && c.checked === true;
+
+        return Boolean(granularite || scanners);
+    }
+
+    function majEtatRafraichissement() {
+        if (!indicateurRafraichissement) return;
+
+        indicateurRafraichissement.textContent = filtreActif()
+            ? '{{tr:Rafraîchissement en pause : un filtre est actif}}'
+            : '{{tr:Rafraîchissement automatique toutes les 60 s}}';
+    }
+
+    // Un seul écouteur sur le document attrape la liste et la case.
+    document.addEventListener('change', majEtatRafraichissement);
+    majEtatRafraichissement();
+
+    setInterval(function () {
+        if (!filtreActif()) location.reload();
+    }, 60000);
 
     dessinerAgressifs(false);
 
