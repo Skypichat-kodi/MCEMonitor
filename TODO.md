@@ -347,15 +347,37 @@ VRAM, RAM, débit descendant et montant.
 - arc et chiffre prennent la couleur de la charge : vert jusqu à 50 %, ambre jusqu à 80, rouge au-delà
 - une mesure absente — température sans PawnIO, GPU sans carte dédiée — donne un cadran gris et « — » :
   on voit que la mesure manque, pas qu il n y a pas de capteur
-- le réseau est ramené à 12,5 Mo/s, soit 100 Mbit/s ; au-delà l aiguille bute, le chiffre continue
+- le réseau dispose d une échelle à 250 Mo/s, soit 2 Gbit/s, et d une couleur bleue fixe : sur une
+  ligne fibre, une aiguille au maximum ne signale pas une alerte mais une ligne qui travaille. Le
+  code couleur vert/ambre/rouge reste aux quatre cadrans de charge, où il a un sens
 - le bord bas reste fixe, donc la fenêtre grandit vers le haut si l on ajoute une ligne
-- coins arrondis par une région à quatre arcs, contour gris soutenu, déplacement à la souris
+- coins arrondis par une région à quatre arcs, contour gris soutenu
 
-**Deux défauts corrigés à l exécution**, tous deux invisibles à la compilation : un fond transparent
-affecté sans en avoir le style levait une exception dans le constructeur de la fenêtre, avant même son
-`Show()` — d où une coche qui ne montrait rien et un Tray tué ; et le déplacement calculé en delta
-relatif à une fenêtre qui bouge donnait un effet d aimant, chaque mouvement s ajoutant au précédent.
-Il faut raisonner en coordonnées écran.
+**Le facteur 1024, dormant depuis l origine.** Le cadran réseau annonçait 23 000 Mo/s pendant un
+téléchargement à 22 Mo/s. Le capteur Throughput de LibreHardwareMonitor rend des **octets par
+seconde**, pas des kilo-octets, malgré le nom `DownloadKBps` du champ — vérifié en comparant, dans le
+même processus, les octets réellement reçus par la carte et la valeur du capteur : ratio 1,00. Le même
+facteur faussait trois autres affichages : la page web du service, la fenêtre WPF et le client
+Android, tous en « 1024 fois trop gros ». Les quatre passent maintenant par une mise en forme commune
+— Mo/s au-delà du mégaoctet, Ko/s en dessous, pour qu un débit à 170 Ko/s ne devienne pas « 0,0 Mo/s ».
+Leçon : un débit « énorme » ne surprend personne sur une page de statistiques, et le nom d un champ
+n est pas une preuve de son unité.
+
+**Quatre défauts corrigés à l exécution**, tous invisibles à la compilation :
+
+- un fond transparent affecté sans en avoir le style levait une exception dans le constructeur de la
+  fenêtre, avant même son `Show()` — d où une coche qui ne montrait rien et un Tray tué ;
+- le déplacement calculé en delta relatif à une fenêtre qui bouge donnait un effet d aimant, chaque
+  mouvement s ajoutant au précédent ;
+- ce même déplacement ne captait le relâchement que si le curseur se trouvait encore sur la fenêtre :
+  pendant un geste vif elle a du retard, le curseur en sort, `MouseUp` n arrive jamais et la fenêtre
+  reste collée à la souris. Le geste est désormais confié à Windows (`ReleaseCapture` puis
+  `WM_NCLBUTTONDOWN`/`HTCAPTION`), qui capture la souris au niveau système ;
+- GDI+ renvoyait « Out of memory » sur l arc de valeur après un moment, sans que la mémoire manque :
+  handles GDI stables sur 600 peintures, aucune taille de contrôle ni valeur aberrante ne le casse.
+  C est le symptôme d une surface devenue inutilisable — écran éteint, session verrouillée. Le tracé
+  est isolé sous protection : un cadre raté coûte un rafraîchissement, pas le Tray. Un journal
+  plafonné à 256 Ko note l incident dans `%LOCALAPPDATA%\MCEMonitor\SystemMonitorTray.log`.
 
 **Tag v3.5.4 posé, sans release** : décision de Christophe, qui attend que tous ses postes utilisent
 le nom de domaine.
@@ -363,7 +385,9 @@ le nom de domaine.
 **Commits** : `9a3b6ca` (barre de défilement), `0930630` (statistiques globales), `c1efbd8`
 (classement), `b24229b`, `b216a30`, `df2e70d`, `564d878`, `78daa4e`, `4699941`, `9372be7`,
 `fa019ab` (rendus), `49c3bac` (rafraîchissement en pause), `aff9c07` (doublon), `f65eed4`
-(estampillage), `eecd5f2` (fenêtre des niveaux).
+(estampillage), `eecd5f2` (fenêtre des niveaux), `84f1cc6`, `d5d51b7` (échelle et couleur réseau),
+`92e9e65` (octets par seconde), `8d930ff` (Mo/s partout), `a455dcc` (textes rapprochés),
+`44bf2cd` (peinture protégée), `7c07f4f` (déplacement confié à Windows).
 
 ### Session 2026-12-03 — TvTitleParser : deux formats de guides, et passage en UTF-8
 
