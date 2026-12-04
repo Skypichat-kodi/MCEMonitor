@@ -239,7 +239,13 @@ namespace NetMonitor.UI.Controls
                     Labels = labels,
                     LabelsPaint = new SolidColorPaint(TextColor),
                     SeparatorsPaint = new SolidColorPaint(AxisColor),
-                    TextSize = 11
+                    TextSize = 11,
+
+                    // Un libelle par barre. Sans ces deux reglages, LiveCharts saute
+                    // un nom sur deux quand les barres sont serrees : six noms pour
+                    // douze barres, et plus moyen de savoir a qui elles sont.
+                    MinStep = 1,
+                    ForceStepToMin = true
                 }
             };
         }
