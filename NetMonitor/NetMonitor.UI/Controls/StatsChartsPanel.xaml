@@ -89,7 +89,10 @@
                 <TextBlock Text="🔥 Agressivité par organisation" FontSize="13" FontWeight="SemiBold" Foreground="#4CC2FF" Margin="0,0,0,4"/>
                 <TextBlock Text="Volume d'adresses, insistance après blocage, diversité des pays."
                            FontSize="11" Foreground="#888888" Margin="0,0,0,6"/>
-                <lvc:CartesianChart x:Name="ChartAggressifs" Height="300"/>
+                <!-- Meme proportion que la page web : deux hauteurs de graphique.
+                     Le panneau est dans un ScrollViewer, la hauteur supplementaire
+                     se traduit par un defilement, pas par un ecrasement. -->
+                <lvc:CartesianChart x:Name="ChartAggressifs" Height="440"/>
             </StackPanel>
         </Border>
 
