@@ -51,12 +51,16 @@ namespace SystemMonitor.Tray
         public int? PositionX { get; private set; }
         public int? PositionY { get; private set; }
 
-        private bool _deplacement;
+        // Déplacement confié à Windows : un calcul maison perd le relâchement dès
+        // que le curseur sort de la fenêtre, et la fenêtre reste collée à la souris.
+        private const int WM_NCLBUTTONDOWN = 0xA1;
+        private const int HTCAPTION = 0x2;
 
-        // Décalage entre le curseur et le coin de la fenêtre, en coordonnées écran.
-        // Un delta relatif au contrôle ne marche pas : la fenêtre bouge sous le
-        // curseur, et chaque mouvement se rajoute au précédent.
-        private Point _decalageCurseur;
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool ReleaseCapture();
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
         public FenetreNiveaux()
         {
@@ -95,14 +99,14 @@ namespace SystemMonitor.Tray
             _grille.MouseDown += DebutDeplacement;
 
             foreach (Control c in _grille.Controls)
-            {
                 c.MouseDown += DebutDeplacement;
-                c.MouseMove += DeplacementEnCours;
-                c.MouseUp += FinDeplacement;
-            }
 
-            MouseMove += DeplacementEnCours;
-            MouseUp += FinDeplacement;
+            // La position suit la fenêtre, sans écriture disque à chaque pixel.
+            LocationChanged += (_, _) =>
+            {
+                PositionX = Left;
+                PositionY = Top;
+            };
 
             _minuteur = new Timer { Interval = IntervalleMs };
             _minuteur.Tick += (_, _) => Rafraichir();
@@ -226,30 +230,10 @@ namespace SystemMonitor.Tray
         {
             if (e.Button != MouseButtons.Left) return;
 
-            var source = sender as Control ?? this;
-
-            _deplacement = true;
-            _decalageCurseur = PointToClient(source.PointToScreen(e.Location));
-        }
-
-        private void DeplacementEnCours(object? sender, MouseEventArgs e)
-        {
-            if (!_deplacement) return;
-
-            var source = sender as Control ?? this;
-            var curseur = source.PointToScreen(e.Location);
-
-            Location = new Point(curseur.X - _decalageCurseur.X,
-                                 curseur.Y - _decalageCurseur.Y);
-        }
-
-        private void FinDeplacement(object? sender, MouseEventArgs e)
-        {
-            if (!_deplacement) return;
-
-            _deplacement = false;
-            PositionX = Left;
-            PositionY = Top;
+            // Windows prend le relais : il capte la souris, déplace la fenêtre et
+            // la relâche au bon moment, même si le curseur sort de la fenêtre.
+            ReleaseCapture();
+            SendMessage(Handle, WM_NCLBUTTONDOWN, HTCAPTION, IntPtr.Zero);
         }
 
         // ------------------------------------------------------------
