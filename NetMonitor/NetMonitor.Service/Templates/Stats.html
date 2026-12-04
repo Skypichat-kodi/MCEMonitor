@@ -910,19 +910,6 @@
         }
     }
 
-    // Initialisation + écoute du changement
-    if (activityByGranularity) {
-        buildPeriodChart(currentGranularity);
-
-        const select = document.getElementById('granularitySelect');
-        if (select) {
-            select.addEventListener('change', function () {
-                currentGranularity = this.value;
-                buildPeriodChart(currentGranularity);
-            });
-        }
-    }
-
     // ============================================================
     //  4. Activité par jour (bar)
     // ============================================================
