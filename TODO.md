@@ -132,31 +132,6 @@ _(rien)_
   - **Priorité** : 🟢 basse (le délai client couvre désormais l attente, l interface
     n échoue plus)
 
-- [ ] **Statistiques d agressivité par organisation, dans NetMonitor** *(idée du 2026-12-03)*
-  - Objectif : voir **qui gère mal ses serveurs**, plutôt que de subir une liste plate de 1 090 IP
-    bloquées. Un graphique en barres horizontales, classé par organisation, avec des filtres
-  - **Trois axes mesurables** avec les données déjà en place : le **volume** (nombre d IP distinctes
-    par organisation), l **insistance** (somme des tentatives après blocage, table `retries`) et la
-    **diversité** (nombre de pays). Score de 0 à 100 ; départ proposé 40 % volume, 40 % insistance,
-    20 % diversité
-  - **Filtres retenus** : scanners connus (masqués par défaut), origine, organisation ou FAI, pays,
-    période (24 h, 7 jours, 30 jours, tout)
-  - **Le filtre « scanners connus » se fait sur `org` et `isp`**, pas sur le reverse DNS : Censys,
-    Palo Alto, Shadowserver et ONYPHE sont enregistrés avec `isKnownScanner=false` et
-    `origin=Blacklist`, donc invisibles pour un filtre par origine. La liste des motifs existe déjà
-    (`ScannerPatterns`) ; y ajouter « Palo Alto Networks » et comparer sur l organisation retire
-    269 IP du classement
-  - **Le découpage par niveau de liste noire est écarté** : `BlacklistLevel` choisit la liste IPsum
-    téléchargée (1 = signalements nombreux, 5 = isolés), et le service ne conserve que l ensemble du
-    niveau courant. Il ne sait pas, pour une IP, à partir de quel niveau elle apparaît — il faudrait
-    télécharger les cinq listes pour le déduire
-  - **Normalisation des organisations indispensable** : `DigitalOcean, LLC` et `DigitalOcean` doivent
-    compter ensemble, et « Private Customer » (étiquette générique d un hébergeur) ne veut rien dire.
-    Minuscules, ponctuation retirée, suffixes juridiques (LLC, Ltd, B.V., Inc., GmbH) enlevés
-  - **Affichage** : le top 20 en barres tient sur une page, les 127 organisations restantes en tableau
-    trié dessous
-  - **Priorité** : 🟡 moyenne
-
 - [ ] **Fournisseur GeoIP de rechange** *(repli automatique)*
   - `ipwho.is` épuise son quota par IP publique et le fait payer très cher (72 717 s d attente observées).
     Changer d IP ne suffit pas : le FAI en a redonné une identique
@@ -308,6 +283,67 @@ répond `302` vers `/login` : certificat, relais et module fonctionnent.
 **Commits** : `d47be05` (onglet inerte), `920fae3` (fournisseurs), `c17c329` (lego), `f1b887b`
 (certificat), `cfcfd84` (contrôle du jeton), `1ba792a` (portée nommée), `1a943ca` (renouvellement),
 `8f70436` (socle passerelle), `15d743e` (interface passerelle), `b9ba4c1` (démarrage sans attente).
+
+### Session 2026-12-04 — statistiques d agressivité, et version estampillée
+
+**Le classement par organisation.** Une IP isolée ne dit pas grand-chose ; une organisation qui revient
+avec cent adresses dit beaucoup sur la qualité de son hébergement. Trois axes mesurables avec les
+données déjà en place, chacun ramené à une échelle 0-1 par le maximum observé : le **volume** (IP
+distinctes), l **insistance** (tentatives après blocage) et la **diversité** (pays). Score sur 100,
+pondéré 40/40/20.
+
+Sur les données réelles, Google LLC sort premier — 99 IP, 884 tentatives — suivi de « Private Customer »,
+étiquette générique d un hébergeur, 112 IP et 694 tentatives. À l inverse, Infrawatch a 66 IP mais
+13 tentatives seulement : il a frappé une fois et n est pas revenu, et le score le place bas, à juste
+titre.
+
+**Les scanners d Internet sont signalés, pas écartés.** Censys, Palo Alto, Shadowserver et ONYPHE
+totalisent 269 IP et domineraient tout classement. Ils sont marqués, et masqués par défaut — une case
+permet de les réinclure.
+
+**Le filtre se fait sur l organisation, pas sur l origine.** Ces services sont enregistrés avec
+`isKnownScanner=false` et `origin=Blacklist` : un filtre par origine ne les aurait pas vus. La
+comparaison porte donc sur `org` et `isp`.
+
+**Un défaut trouvé en simulant le calcul** avant d installer : « palo alto networks » ne contient pas
+« paloalto » tel quel, et Palo Alto passait au travers du filtre. Les espaces sont maintenant retirés
+avant comparaison.
+
+**Deux rendus, un même classement.** La page web affiche douze organisations en barres horizontales,
+avec infobulle donnant IP, tentatives et pays ; l interface WPF ajoute une quatrième ligne à son
+panneau de statistiques. Plusieurs allers-retours ont été nécessaires pour qu ils se ressemblent :
+
+- la page en montrait vingt, l interface douze — les deux listes ne se superposaient pas
+- Chart.js masquait des noms quand les barres étaient serrées : la carte prend toute la largeur et
+  `autoSkip` est désactivé
+- LiveCharts faisait de même, un nom sur deux : `MinStep = 1` et `ForceStepToMin`. Corrigé aussi sur
+  les deux graphiques « Top 10 », qui souffraient du même défaut
+- l épaisseur des barres est calée sur celle des Top 10 — 24 px dans l interface, 22 px sur la page —
+  et les extrémités sont arrondies
+
+**Les statistiques globales comptaient trop peu.** La page annonçait 454 alertes et 360 IP alors que
+1 119 adresses sont bloquées : le bloc global se calculait sur l historique des alertes, plafonné à
+500 entrées. Les deux sources sont désormais réunies, dédoublonnées par IP ; le pays d une IP bloquée
+est lu dans le fichier quand le cache GeoIP ne la connaît pas encore.
+
+**Le rafraîchissement des statistiques se met en pause.** La page était rechargée toutes les soixante
+secondes par une balise `meta refresh`, ce qui effaçait la granularité choisie et la case des
+scanners. Le rechargement passe en JavaScript et s arrête dès qu un filtre agit ; la barre d actions
+dit lequel des deux modes est en cours. Un bloc d initialisation du graphique de période, écrit deux
+fois, a été supprimé au passage.
+
+**La version estampillée dans tous les projets.** Seuls MCEMonitor.UI, MCEMonitorClient et le projet
+Android dépendaient de GitVersion : les quatre modules, leurs Tray et leurs interfaces, WakeMonitor,
+StopMonitor, MCEMonitor.Languages et MCEMonitorClient.Shared s annonçaient tous `1.0.0`, quel que soit
+le commit. Les dix-huit projets livrés sont désormais estampillés.
+
+**Tag v3.5.4 posé, sans release** : décision de Christophe, qui attend que tous ses postes utilisent
+le nom de domaine.
+
+**Commits** : `9a3b6ca` (barre de défilement), `0930630` (statistiques globales), `c1efbd8`
+(classement), `b24229b`, `b216a30`, `df2e70d`, `564d878`, `78daa4e`, `4699941`, `9372be7`,
+`fa019ab` (rendus), `49c3bac` (rafraîchissement en pause), `aff9c07` (doublon), `f65eed4`
+(estampillage).
 
 ### Session 2026-12-03 — TvTitleParser : deux formats de guides, et passage en UTF-8
 
