@@ -83,7 +83,7 @@ namespace SystemMonitor.Tray
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
             // Deux lignes de texte sous le cadran : la valeur, puis le libelle.
-            const int HauteurTextes = 36;
+            const int HauteurTextes = 30;
 
             int cote = Math.Min(Width, Height - HauteurTextes);
             if (cote < 24) return;
@@ -139,13 +139,13 @@ namespace SystemMonitor.Tray
                 ? Color.FromArgb(120, 120, 120)
                 : couleur);
 
-            var zoneValeur = new RectangleF(0, cote + 4, Width, 18);
+            var zoneValeur = new RectangleF(0, cote - 12, Width, 18);
             g.DrawString(texte, policeValeur, pinceauValeur, zoneValeur, format);
 
             using var policeLibelle = new Font("Segoe UI", 8f);
             using var pinceauLibelle = new SolidBrush(Color.FromArgb(150, 150, 150));
 
-            var zoneLibelle = new RectangleF(0, cote + 23, Width, 14);
+            var zoneLibelle = new RectangleF(0, cote + 6, Width, 14);
             g.DrawString(Libelle, policeLibelle, pinceauLibelle, zoneLibelle, format);
         }
 
