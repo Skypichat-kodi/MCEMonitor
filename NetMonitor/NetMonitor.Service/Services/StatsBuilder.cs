@@ -18,9 +18,43 @@ public static class StatsBuilder
             AutoBlockMode = autoBlockMode
         };
 
-        // ========= Global summary (toutes les alertes) =========
+        // ========= Global summary : tout ce qui est connu =========
+        //
+        // L'historique des alertes est plafonne a 500 entrees, les plus anciennes
+        // etant supprimees : s'y limiter sous-estimait lourdement l'activite. Les
+        // adresses bloquees, elles, sont persistees sans limite — c'est la memoire
+        // reelle de ce que la machine a subi.
+        //
+        // On reunit donc les deux, dedoublonnees par IP : les alertes apportent les
+        // ports et les processus, les blocages apportent les IP anciennes que
+        // l'historique a oubliees.
         var alerts = engine.GetAlerts();
         var validAlerts = alerts.Where(e => !string.IsNullOrWhiteSpace(e.RemoteIp)).ToList();
+
+        var ipsConnues = new HashSet<string>(
+            validAlerts.Select(e => e.RemoteIp!), StringComparer.OrdinalIgnoreCase);
+
+        foreach (var b in engine.GetBlockedIps())
+        {
+            if (b.IsProcess) continue;
+            if (string.IsNullOrWhiteSpace(b.Ip)) continue;
+            if (!ipsConnues.Add(b.Ip)) continue;   // deja presente dans l historique
+
+            validAlerts.Add(new IntrusionEvent
+            {
+                Timestamp = b.BlockedAt,
+                RemoteIp  = b.Ip,
+                Source    = b.Source,
+                Severity  = AnalyserSeverite(b.Severity),
+                Message   = b.Message,
+                Details   = b.Details,
+                Country     = b.Country,
+                CountryCode = b.CountryCode,
+                Isp         = b.Isp,
+                Org         = b.Org,
+                ReverseDns  = b.ReverseDns
+            });
+        }
         stats.TotalAlerts = validAlerts.Count;
         stats.DistinctIps = validAlerts.Select(e => e.RemoteIp).Distinct().Count();
 
@@ -39,7 +73,19 @@ public static class StatsBuilder
         foreach (var ev in validAlerts)
         {
             var gi = geo.TryGetCached(ev.RemoteIp!);
-            if (gi == null) { geo.ResolveInBackground(ev.RemoteIp!); continue; }
+
+            if (gi == null)
+            {
+                geo.ResolveInBackground(ev.RemoteIp!);
+
+                // Une IP bloquee porte deja son pays dans le fichier : sans ce repli,
+                // elle manquerait au decompte tant que le cache ne l a pas rejointe.
+                if (!string.IsNullOrEmpty(ev.CountryCode))
+                    globalCountries.Add(ev.CountryCode);
+
+                continue;
+            }
+
             if (!gi.IsPrivate && !string.IsNullOrEmpty(gi.CountryCode))
                 globalCountries.Add(gi.CountryCode);
         }
@@ -55,12 +101,23 @@ public static class StatsBuilder
         foreach (var ev in validAlerts)
         {
             var gi = geo.TryGetCached(ev.RemoteIp!);
-            if (gi == null || gi.IsPrivate || string.IsNullOrEmpty(gi.CountryCode)) continue;
 
-            string code = gi.CountryCode;
+            // Repli sur le pays deja enregistre avec l'IP bloquee.
+            string? code = gi?.CountryCode;
+            string? nom  = gi?.Country;
+
+            if (string.IsNullOrEmpty(code))
+            {
+                code = ev.CountryCode;
+                nom  = ev.Country;
+            }
+
+            if (string.IsNullOrEmpty(code)) continue;
+            if (gi != null && gi.IsPrivate) continue;
+            if (gi == null) geo.ResolveInBackground(ev.RemoteIp!);
             paysParCode[code] = paysParCode.GetValueOrDefault(code) + 1;
 
-            if (!string.IsNullOrWhiteSpace(gi.Country)) nomsPays[code] = gi.Country;
+            if (!string.IsNullOrWhiteSpace(nom)) nomsPays[code] = nom;
 
             if (!ipsParPays.TryGetValue(code, out var ips))
             {
@@ -226,6 +283,14 @@ public static class StatsBuilder
 
         return stats;
     }
+
+    /// <summary>
+    /// Convertit le champ texte d une IP bloquee en Severity. Les entrees anciennes
+    /// portent parfois « - » : on retombe alors sur Info, comme le fait deja le
+    /// remplissage des IP bloquees sans severite.
+    /// </summary>
+    private static Severity AnalyserSeverite(string? texte)
+        => Enum.TryParse<Severity>(texte, ignoreCase: true, out var s) ? s : Severity.Info;
 
     // -------------------------------------------------------------
     //  Bloc à partir d'une liste d'IntrusionEvent (actives)
