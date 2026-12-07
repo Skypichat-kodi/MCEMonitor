@@ -1,63 +1,44 @@
 <section class="hero">
     <div class="hero-content">
         <h2>Le central de supervision de votre Media Center</h2>
-        <p>MCEMonitor réunit dans une seule fenêtre tous les contrôleurs de votre installation : le matériel, les disques, les lectures en cours, le réseau, les réveils et les arrêts de la machine.</p>
+        <p>Une seule fenêtre pour surveiller le matériel, les disques, les lectures en cours, le réseau et les réveils de votre machine.</p>
         <a class="btn" href="#downloads">Télécharger</a>
     </div>
 </section>
 
-<section class="features">
-    <h2>Les modules</h2>
-    <div class="cards">
-        <a class="card" href="#sujet/mediamonitor">
-            <h3 class="card-titre">MediaMonitor</h3>
-            <p class="card-texte">Les lectures multimédia en cours, les canaux et enregistrements DVBViewer, les rapports journaliers.</p>
-        </a>
-        <a class="card" href="#sujet/rommonitor">
-            <h3 class="card-titre">RomMonitor</h3>
-            <p class="card-texte">Le remplissage des disques, les températures et la santé SMART de vos supports.</p>
-        </a>
-        <a class="card" href="#sujet/systemmonitor">
-            <h3 class="card-titre">SystemMonitor</h3>
-            <p class="card-texte">Processeur, mémoire, cartes graphiques, températures et écrans bleus.</p>
-        </a>
-        <a class="card" href="#sujet/netmonitor">
-            <h3 class="card-titre">NetMonitor</h3>
-            <p class="card-texte">Les intrusions réseau, les scans de ports et le blocage automatique par le pare-feu.</p>
-        </a>
-        <a class="card" href="#sujet/wakemonitor">
-            <h3 class="card-titre">WakeMonitor</h3>
-            <p class="card-texte">Pourquoi la machine s’est réveillée, et le réveil programmé par Wake-on-LAN.</p>
-        </a>
-        <a class="card" href="#sujet/stopmonitor">
-            <h3 class="card-titre">StopMonitor</h3>
-            <p class="card-texte">Les arrêts, les pannes et les coupures, avec leurs causes.</p>
-        </a>
-        <a class="card" href="#sujet/on-off">
-            <h3 class="card-titre">On/Off</h3>
-            <p class="card-texte">L’extinction ou la mise en veille à une heure précise.</p>
-        </a>
-    </div>
-</section>
+<section class="sujet">
+    <h2>Bienvenue</h2>
 
-<section class="features">
-    <h2>Ce qu’ils ont en commun</h2>
-    <div class="cards">
-        <a class="card" href="#sujet/email">
-            <h3 class="card-titre">Email</h3>
-            <p class="card-texte">Une seule configuration SMTP pour toutes les alertes et tous les rapports.</p>
-        </a>
-        <a class="card" href="#sujet/https">
-            <h3 class="card-titre">HTTPS</h3>
-            <p class="card-texte">Joindre les modules depuis n’importe où, sans certificat à installer.</p>
-        </a>
-        <a class="card" href="#sujet/mediamonitor">
-            <h3 class="card-titre">Rapports PDF</h3>
-            <p class="card-texte">Journaliers, avant arrêt, ou à la demande.</p>
-        </a>
-        <a class="card" href="#sujet/premiers-pas">
-            <h3 class="card-titre">Installation</h3>
-            <p class="card-texte">Services, tâches planifiées, ports réservés et journaux.</p>
-        </a>
-    </div>
+    <p>MCEMonitor est une application Windows qui réunit, dans une seule fenêtre, tous les
+    contrôleurs d’une installation média. Le matériel, les disques, les lectures en cours, le réseau,
+    les réveils et les arrêts de la machine y sont rassemblés — là où il fallait jusqu’ici ouvrir un
+    outil différent pour chacun.</p>
+
+    <p>Chaque domaine est un <strong>module autonome</strong> : un service qui collecte, une interface
+    qui montre, une icône de notification qui prévient, et une page web consultable à distance. Aucun
+    module ne dépend d’un autre. On peut en installer un seul, le désactiver, le réinstaller, ou le
+    laisser tomber sans que le reste s’en aperçoive.</p>
+
+    <p>Le logiciel ne se contente pas d’afficher des courbes : <strong>il agit</strong>. Il bloque une
+    adresse hostile au pare-feu, coupe la machine à l’heure dite, envoie un rapport avant l’arrêt,
+    publie les modules en HTTPS sous un nom de domaine, réveille une machine par Wake-on-LAN.</p>
+
+    <h3>Trois principes</h3>
+
+    <p><strong>Des modules indépendants.</strong> Chacun a ses propres réglages, sa plage de ports et
+    ses ressources, sans bibliothèque commune. C’est ce qui permet à l’un de vivre seul, et à
+    l’ensemble de rester réparable.</p>
+
+    <p><strong>Des tâches planifiées plutôt qu’un service noyau.</strong> Les modules sont lancés par
+    Windows à la demande, quand vous activez le leur dans MCEMonitor. La désinstallation reste
+    propre : il n’y a pas de service fantôme à traquer.</p>
+
+    <p><strong>Une page web par module.</strong> Chacun embarque son propre serveur, avec
+    authentification, sessions et export PDF. Les clients Windows et Android s’y connectent.</p>
+
+    <h3>Par où commencer</h3>
+
+    <p>La <a href="#docs">documentation</a> décrit chaque page de l’interface et chaque module, du
+    réglage du courrier jusqu’à l’accès distant. La page des <a href="#downloads">téléchargements</a>
+    mène aux versions publiées sur GitHub.</p>
 </section>

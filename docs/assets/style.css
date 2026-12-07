@@ -407,3 +407,12 @@ a.card:hover .card-titre {
         max-width: 1420px;
     }
 }
+
+/* Liens dans un texte de sujet */
+.sujet a {
+    color: #4fc3f7;
+}
+
+.sujet a:hover {
+    text-decoration: underline;
+}
