@@ -301,17 +301,6 @@ a.card:hover {
     font-size: 19px;
 }
 
-.sujet .retour {
-    display: inline-block;
-    margin-bottom: 24px;
-    color: #4fc3f7;
-    text-decoration: none;
-}
-
-.sujet .retour:hover {
-    text-decoration: underline;
-}
-
 .sujet ul {
     padding-left: 22px;
 }

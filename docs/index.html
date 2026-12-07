@@ -6,7 +6,7 @@
     <!-- Le numéro change quand la feuille change : sans lui, le navigateur
          continue d'appliquer l'ancienne version, et les encadrés cliquables
          redeviennent de simples liens bleus. -->
-    <link rel="stylesheet" href="./assets/style.css?v=14">
+    <link rel="stylesheet" href="./assets/style.css?v=15">
 </head>
 
 <body>
@@ -62,7 +62,7 @@
                 html = await response.text();
             } catch {
                 html = '<section class="sujet">'
-                     + '<a class="retour" href="#docs">← Retour</a>'
+                     + '<a href="#docs">← Documentation</a>'
                      + '<h2>Sujet introuvable</h2>'
                      + '<p>Cette page n’existe pas encore.</p></section>';
             }
@@ -130,7 +130,7 @@
 
             const contenu = document.getElementById("content");
 
-            // En haut : juste au-dessus du titre, après le lien de retour.
+            // En haut : juste au-dessus du titre.
             const haut = nav.cloneNode(true);
             haut.classList.add("sujet-nav-haut");
 
