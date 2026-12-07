@@ -353,3 +353,28 @@ a.card::after {
 .sujet th {
     background: #1c1c1c;
 }
+
+/* Titre de carte, filet, puis texte : la carte se lit de haut en bas */
+.card-titre {
+    margin: 0 0 10px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #333;
+}
+
+.card-texte {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #bbb;
+}
+
+a.card:hover .card-titre {
+    color: #4fc3f7;
+}
+
+a.card:hover .card-titre {
+    border-bottom-color: #4fc3f7;
+}
