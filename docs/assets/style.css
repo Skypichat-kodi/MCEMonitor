@@ -456,3 +456,12 @@ a.card:hover .card-titre {
 .sujet-nav-lien:hover .sujet-nav-titre {
     color: #4fc3f7;
 }
+
+/* La même navigation, en haut du sujet : filet dessous, pas dessus */
+.sujet-nav-haut {
+    margin: 0 auto 36px;
+    padding-top: 0;
+    padding-bottom: 16px;
+    border-top: none;
+    border-bottom: 1px solid #333;
+}

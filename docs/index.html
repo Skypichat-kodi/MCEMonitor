@@ -6,7 +6,7 @@
     <!-- Le numéro change quand la feuille change : sans lui, le navigateur
          continue d'appliquer l'ancienne version, et les encadrés cliquables
          redeviennent de simples liens bleus. -->
-    <link rel="stylesheet" href="./assets/style.css?v=11">
+    <link rel="stylesheet" href="./assets/style.css?v=14">
 </head>
 
 <body>
@@ -128,7 +128,18 @@
                     ? `<a class="sujet-nav-lien sujet-nav-droite" href="#sujet/${suivant[0]}"><span class="sujet-nav-sens">Suivant →</span><span class="sujet-nav-titre">${suivant[1]}</span></a>`
                     : `<span></span>`);
 
-            document.getElementById("content").appendChild(nav);
+            const contenu = document.getElementById("content");
+
+            // En haut : juste au-dessus du titre, après le lien de retour.
+            const haut = nav.cloneNode(true);
+            haut.classList.add("sujet-nav-haut");
+
+            const titre = contenu.querySelector("h2");
+            // insertBefore exige un enfant direct : le titre est dans la section.
+            if (titre) titre.parentNode.insertBefore(haut, titre);
+            else contenu.insertBefore(haut, contenu.firstChild);
+
+            contenu.appendChild(nav);
         }
 
         window.addEventListener("hashchange", () => {
