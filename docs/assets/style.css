@@ -25,7 +25,7 @@ body {
     font-weight: 900;
     letter-spacing: 3px;
 
-    /* Dégradé holographique */
+    /* Dï¿½gradï¿½ holographique */
     background: linear-gradient(
         90deg,
         #4fc3f7,
@@ -38,7 +38,7 @@ body {
     -webkit-background-clip: text;
     color: transparent;
 
-    /* Glow électrique */
+    /* Glow ï¿½lectrique */
     text-shadow:
         0 0 8px rgba(0,170,255,0.7),
         0 0 20px rgba(0,170,255,0.5),
@@ -49,7 +49,7 @@ body {
                holoGlow 2.5s ease-in-out infinite alternate;
 }
 
-/* Animation du dégradé (déplacement lent) */
+/* Animation du dï¿½gradï¿½ (dï¿½placement lent) */
 @keyframes holoShift {
     0% { background-position: 0% 50%; }
     100% { background-position: 100% 50%; }
@@ -84,7 +84,7 @@ nav a:hover {
 }
 
 /* ===========================
-   HERO (bannière derrière le texte)
+   HERO (banniï¿½re derriï¿½re le texte)
 =========================== */
 .hero::before {
     content: "";
@@ -99,9 +99,9 @@ nav a:hover {
     background-position: center;
     background-repeat: no-repeat;
 
-    /* Flou léger, propre */
+    /* Flou lï¿½ger, propre */
     filter: blur(4px);
-    transform: scale(1.03); /* évite les bords visibles */
+    transform: scale(1.03); /* ï¿½vite les bords visibles */
 
     z-index: 0;
 }
@@ -115,7 +115,7 @@ nav a:hover {
     overflow: hidden;
 }
 
-/* Voile noir pour lisibilité */
+/* Voile noir pour lisibilitï¿½ */
 .hero::after {
     content: "";
     position: absolute;
@@ -160,7 +160,7 @@ nav a:hover {
 }
 
 /* ===========================
-   CONTENT (avec lignes de séparation)
+   CONTENT (avec lignes de sï¿½paration)
 =========================== */
 #content {
     padding: 40px 20px;
@@ -247,14 +247,14 @@ footer {
     text-align: center;
     padding: 20px;
 
-    /* Dégradé bleu électrique */
+    /* Dï¿½gradï¿½ bleu ï¿½lectrique */
     background: linear-gradient(
         to right,
-        #0a0f1a 0%,      /* noir bleuté */
+        #0a0f1a 0%,      /* noir bleutï¿½ */
         #003b6f 25%,     /* bleu profond */
-        #00aaff 50%,     /* bleu électrique */
+        #00aaff 50%,     /* bleu ï¿½lectrique */
         #003b6f 75%,     /* bleu profond */
-        #0a0f1a 100%     /* noir bleuté */
+        #0a0f1a 100%     /* noir bleutï¿½ */
     );
 
     border-top: 2px solid #333;
@@ -276,15 +276,6 @@ a.card {
 a.card:hover {
     border-color: #4fc3f7;
     transform: translateY(-2px);
-}
-
-a.card::after {
-    content: "â€º";
-    display: block;
-    margin-top: 12px;
-    color: #4fc3f7;
-    font-size: 22px;
-    line-height: 1;
 }
 
 /* ===========================
