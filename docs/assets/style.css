@@ -454,3 +454,9 @@ a.card:hover .card-titre {
     border-top: none;
     border-bottom: 1px solid #333;
 }
+
+/* Capture verticale, comme un téléphone : plus étroite que le texte */
+.sujet-capture-portrait img {
+    max-width: 320px;
+    margin: 0 auto;
+}
