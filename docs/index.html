@@ -6,7 +6,7 @@
     <!-- Le numéro change quand la feuille change : sans lui, le navigateur
          continue d'appliquer l'ancienne version, et les encadrés cliquables
          redeviennent de simples liens bleus. -->
-    <link rel="stylesheet" href="./assets/style.css?v=5">
+    <link rel="stylesheet" href="./assets/style.css?v=6">
 </head>
 
 <body>
@@ -55,7 +55,9 @@
             let html;
 
             try {
-                const response = await fetch(fichier);
+                // Un fragment sans horodatage reste en cache et la page ne change
+                // jamais : les sujets viennent d être ajoutés, ils doivent être lus.
+                const response = await fetch(fichier + "?t=" + Date.now());
                 if (!response.ok) throw new Error(response.status);
                 html = await response.text();
             } catch {
