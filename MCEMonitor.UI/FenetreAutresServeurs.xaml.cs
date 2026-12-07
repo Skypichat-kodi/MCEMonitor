@@ -68,6 +68,10 @@ namespace MCEMonitor.UI
         }
 
         private readonly List<Bloc> _blocs = new();
+
+        // Photographie des cases à l ouverture, et témoin de fermeture autorisée.
+        private string _signatureInitiale = "";
+        private bool _fermetureValidee;
         private readonly string _domaine;
         private readonly Dictionary<string, int> _portsDefaut;
 
@@ -104,6 +108,10 @@ namespace MCEMonitor.UI
 
                 if (renseignes.Count > 0)
                     await Task.WhenAll(renseignes.Select(DetecterAsync));
+
+                // Après la détection : les marques qu elle ajoute ne comptent pas
+                // comme des modifications de l utilisateur.
+                _signatureInitiale = Signature();
             };
         }
 
@@ -123,11 +131,7 @@ namespace MCEMonitor.UI
             try { DragMove(); } catch { }
         }
 
-        private void SurFermer(object sender, RoutedEventArgs e)
-        {
-            DialogResult = false;
-            Close();
-        }
+        private void SurFermer(object sender, RoutedEventArgs e) => Close();
 
         private void SurNouveau(object sender, RoutedEventArgs e) => AjouterBloc(null);
 
@@ -597,8 +601,19 @@ namespace MCEMonitor.UI
         // ============================================================
         private void SurValider(object sender, RoutedEventArgs e)
         {
-            TexteErreur.Text = "";
+            if (!Valider()) return;
 
+            _fermetureValidee = true;
+            DialogResult = true;
+        }
+
+        /// <summary>
+        /// Contrôle la saisie et remplit Serveurs. Faux quand un message d erreur est
+        /// affiché : la fenêtre reste ouverte, et rien n est enregistré.
+        /// </summary>
+        private bool Valider()
+        {
+            TexteErreur.Text = "";
             CoreLog.Info("HTTPS", $"Autres serveurs : validation de {_blocs.Count} bloc(s).");
 
             var liste = new List<ServeurSupplementaire>();
@@ -620,7 +635,7 @@ namespace MCEMonitor.UI
                             L("Le port de {0} n’est pas valide."), nom);
 
                         CoreLog.Warn("HTTPS", $"Autres serveurs : port invalide pour {nom} (\"{ligne.Port.Text}\").");
-                        return;
+                return false;
                     }
 
                     modules.Add(new ModuleDistant { Module = nom, Port = port });
@@ -632,20 +647,20 @@ namespace MCEMonitor.UI
                 if (ip.Length == 0)
                 {
                     TexteErreur.Text = L("Une machine sans adresse IP ne peut pas être publiée.");
-                    return;
+                return false;
                 }
 
                 if (machine.Length == 0)
                 {
                     TexteErreur.Text = L("Le nom de la machine est vide : lancez la détection, ou saisissez-le.");
-                    return;
+                return false;
                 }
 
                 if (modules.Count == 0)
                 {
                     TexteErreur.Text = string.Format(L("Aucun module n’est coché pour {0}."), machine);
                     CoreLog.Warn("HTTPS", $"Autres serveurs : aucun module coché pour {machine}.");
-                    return;
+                return false;
                 }
 
                 liste.Add(new ServeurSupplementaire
@@ -663,15 +678,72 @@ namespace MCEMonitor.UI
             if (doublon != null)
             {
                 TexteErreur.Text = string.Format(L("Deux machines portent le nom « {0} »."), doublon.Key);
-                return;
+                return false;
             }
 
             Serveurs = liste;
 
             CoreLog.Info("HTTPS", $"Autres serveurs : {liste.Count} machine(s) validée(s) dans la fenêtre.");
 
-            DialogResult = true;
-            Close();
+            return true;
+        }
+
+        /// <summary>
+        /// Photographie des cases cochées et des ports. Sert à savoir si quelque chose
+        /// a bougé depuis l ouverture : fermer sans enregistrer perdait les coches en
+        /// silence, et le site correspondant n était jamais publié.
+        /// </summary>
+        private string Signature()
+        {
+            var lignes = new List<string>();
+
+            foreach (var bloc in _blocs)
+            {
+                lignes.Add($"bloc|{bloc.Machine.Text.Trim()}|{bloc.Ip.Text.Trim()}");
+
+                foreach (var (nom, ligne) in bloc.Lignes)
+                    if (ligne.Case.IsChecked == true)
+                        lignes.Add($"{nom}|{ligne.Port.Text.Trim()}");
+            }
+
+            lignes.Sort(StringComparer.OrdinalIgnoreCase);
+            return string.Join("\n", lignes);
+        }
+
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            base.OnClosing(e);
+
+            if (_fermetureValidee) return;
+            if (Signature() == _signatureInitiale) return;
+
+            var choix = MessageBox.Show(
+                this,
+                L("Des modifications ne sont pas enregistrées. Enregistrer maintenant ?"),
+                L("Autres serveurs"),
+                MessageBoxButton.YesNoCancel,
+                MessageBoxImage.Question);
+
+            if (choix == MessageBoxResult.Cancel)
+            {
+                e.Cancel = true;
+                return;
+            }
+
+            if (choix == MessageBoxResult.No)
+                return;
+
+            // Oui : la saisie doit tenir debout. Sinon la fenêtre reste ouverte avec
+            // son message d erreur, plutôt que de se fermer sur du vide.
+            if (!Valider())
+            {
+                e.Cancel = true;
+                return;
+            }
+
+            _fermetureValidee = true;
+            e.Cancel = true;
+            Dispatcher.BeginInvoke(new Action(() => DialogResult = true));
         }
 
         // ============================================================
