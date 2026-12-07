@@ -400,10 +400,10 @@ a.card:hover .card-titre {
 /* Quatre encadrés, mais larges : le conteneur suit la grille */
 @media (min-width: 860px) {
     #content {
-        max-width: 1240px;
+        max-width: 1460px;
     }
 
     .features {
-        max-width: 1200px;
+        max-width: 1420px;
     }
 }
