@@ -43,3 +43,6 @@ _test_jeton/
 _test_caddy/
 _test_zone/
 _outils/
+
+# Captures brutes, avant masquage : jamais publiées
+docs/assets/images/_brut/

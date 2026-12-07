@@ -1,0 +1,28 @@
+<section class="sujet">
+    <a class="retour" href="#docs">← Documentation</a>
+    <h2>RomMonitor</h2>
+
+    <p>L’état des supports : disques durs, SSD et NVMe — remplissage, températures et santé SMART.</p>
+
+    <h3>Ce qui est relevé</h3>
+    <ul>
+        <li>l’espace libre de chaque volume, en pourcentage ;</li>
+        <li>la température des disques ;</li>
+        <li>la santé SMART, lue par <code>smartctl</code>.</li>
+    </ul>
+
+    <h3>Les seuils</h3>
+    <p>Deux seuils sur l’espace libre, réglables : <strong>danger</strong> et <strong>critique</strong>.</p>
+
+    <h3>La surcharge d’entrées-sorties</h3>
+    <p>Elle n’est pas mesurée en pourcentage mais en <strong>indice de charge</strong>, lecture et
+    écriture cumulées, avec une durée de mesure et un nombre de relevés consécutifs. Un disque occupé
+    à 100 % pendant une seconde n’a rien d’inquiétant ; c’est la répétition qui compte.</p>
+
+    <h3>Les alertes</h3>
+    <ul>
+        <li>un courrier pour la défaillance SMART et le manque de capacité ;</li>
+        <li>un courrier distinct pour la surcharge disque ;</li>
+        <li>un journal tenu à jour de chaque problème détecté.</li>
+    </ul>
+</section>

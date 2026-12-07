@@ -1,0 +1,33 @@
+<section class="sujet">
+    <a class="retour" href="#docs">← Documentation</a>
+    <h2>SystemMonitor</h2>
+
+    <p>La machine elle-même : charge, mémoire, cartes graphiques, réseau, températures et écrans bleus.</p>
+
+    <h3>Ce qui est surveillé</h3>
+    <ul>
+        <li>l’utilisation du processeur et de la mémoire ;</li>
+        <li>les cartes graphiques : charge, mémoire vidéo, température ;</li>
+        <li>le débit réseau, descendant et montant, par carte ;</li>
+        <li>les <strong>écrans bleus</strong> et les minidumps ;</li>
+        <li>les principaux processus consommateurs.</li>
+    </ul>
+
+    <h3>Les températures</h3>
+    <p>Elles viennent de <strong>LibreHardwareMonitor</strong>, qui a besoin de <strong>PawnIO</strong>.
+    Sans lui, les capteurs de température restent muets — et les cadrans concernés affichent un tiret
+    plutôt que de disparaître : on voit que la mesure manque, pas qu’il n’y a pas de capteur.</p>
+
+    <h3>Les seuils d’alerte</h3>
+    <p>Quatre réglages, activables séparément : processeur, mémoire, température du processeur,
+    température du GPU.</p>
+
+    <h3>La fenêtre de niveaux</h3>
+    <p>Depuis l’icône de notification, « Afficher les niveaux » pose sur le bureau une petite fenêtre
+    sans bordure : huit cadrans — processeur, sa température, GPU, sa température, mémoire vidéo,
+    mémoire vive, débit descendant et montant. Elle se déplace à la souris et se souvient de sa
+    position.</p>
+
+    <h3>La page web</h3>
+    <p>Courbes, historiques et détails par capteur, consultables à distance.</p>
+</section>

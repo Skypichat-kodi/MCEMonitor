@@ -1,0 +1,37 @@
+<section class="sujet">
+    <a class="retour" href="#docs">← Documentation</a>
+    <h2>NetMonitor</h2>
+
+    <p>Ce qui entre et sort du réseau, et ce qui n’aurait pas dû.</p>
+
+    <h3>La capture</h3>
+    <p>Le trafic est observé par le pilote <strong>WinDivert</strong>. Chaque adresse est géolocalisée,
+    et confrontée aux listes noires : IPsum, plages Amazon.</p>
+
+    <h3>Ce qui déclenche une alerte</h3>
+    <ul>
+        <li>les <strong>scans de ports</strong> ;</li>
+        <li>les connexions sortantes suspectes ;</li>
+        <li>le <strong>beaconing</strong> : des rappels réguliers vers un même serveur, signature d’un
+        poste enrôlé ;</li>
+        <li>les organisations connues pour scanner, comme Censys ou Shadowserver.</li>
+    </ul>
+
+    <h3>Le blocage</h3>
+    <p>Les adresses hostiles peuvent être bloquées automatiquement par le pare-feu Windows. Un
+    interrupteur principal commande quatre niveaux : menaces critiques, menaces inconnues, scanners de
+    recherche, robots d’indexation. Les services de confiance restent épargnés.</p>
+    <p>Une adresse bloquée par erreur s’ignore d’un clic ; un processus légitime s’ajoute à la liste
+    blanche.</p>
+
+    <h3>Les statistiques</h3>
+    <p>Répartition par pays, ports les plus visés, et un classement d’agressivité par organisation —
+    volume, insistance et diversité, ramenés à un score de 0 à 100.</p>
+
+    <h3>Les rapports et l’accès</h3>
+    <ul>
+        <li>export PDF, carte des origines comprise ;</li>
+        <li>page web protégée par mot de passe, avec en option un <strong>code à six chiffres par
+        email</strong>, valable cinq minutes et à usage unique.</li>
+    </ul>
+</section>

@@ -1,0 +1,40 @@
+<section class="sujet">
+    <a class="retour" href="#docs">← Documentation</a>
+    <h2>Premiers pas</h2>
+
+    <p>MCEMonitor est une application Windows unique qui pilote des modules autonomes. Chaque module
+    est fait d’un service, d’une interface, d’une icône de notification et d’une page web.</p>
+
+    <h3>Ce qu’il faut sur la machine</h3>
+    <ul>
+        <li>Windows 10, Windows 11 ou Windows Server, en 64 bits ;</li>
+        <li>le <strong>.NET 8 Desktop Runtime</strong>, les binaires n’étant pas autonomes ;</li>
+        <li>8 Go de mémoire, vérifiés par l’installeur ;</li>
+        <li>les droits d’administrateur, pour les tâches planifiées et le pare-feu ;</li>
+        <li><strong>PawnIO</strong> si vous voulez les températures du processeur et du GPU.</li>
+    </ul>
+
+    <h3>Ce que fait l’installeur, et ce qu’il ne fait pas</h3>
+    <p>Il arrête les processus en cours, supprime les tâches et le pilote WinDivert avant de copier les
+    fichiers, puis protège les configurations web en lecture seule.</p>
+    <p>En revanche, <strong>il ne crée aucune tâche planifiée</strong> : c’est MCEMonitor qui s’en charge
+    quand vous activez un module. À la désinstallation, elles sont retirées.</p>
+
+    <h3>Où sont les fichiers</h3>
+    <table>
+        <tr><th>Chemin</th><th>Contenu</th></tr>
+        <tr><td><code>C:\Program Files\MCEMonitor\</code></td><td>application, interfaces, icônes de notification</td></tr>
+        <tr><td><code>C:\ProgramData\MCEMonitor\</code></td><td>services, pages web, langues, outils, données GeoIP</td></tr>
+        <tr><td><code>C:\ProgramData\MCEMonitor\Logs\</code></td><td>un journal par module</td></tr>
+        <tr><td><code>C:\ProgramData\MCEMonitor\*.config</code></td><td>réglages de chaque module, relus à chaud</td></tr>
+    </table>
+
+    <h3>Les ports</h3>
+    <p>Chaque module réserve une plage : MediaMonitor 11000, RomMonitor 12000, SystemMonitor 13000,
+    NetMonitor 14000, chacune suivie de cinquante ports. Une valeur hors plage, venue d’un fichier
+    modifié à la main, est ramenée au défaut et signalée au journal.</p>
+
+    <h3>Si un module ne démarre pas</h3>
+    <p>Vérifiez sa tâche planifiée : <code>schtasks /Query /TN "MCEMonitor_&lt;Module&gt;Service"</code>,
+    puis le journal correspondant dans <code>Logs</code>.</p>
+</section>

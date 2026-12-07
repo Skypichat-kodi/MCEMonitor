@@ -36,32 +36,53 @@
 
     <script>
         async function loadPage(page) {
-            const file = {
+            const pages = {
                 home: "pages/home.html",
                 downloads: "pages/downloads.html",
                 docs: "pages/docs.html",
                 screenshots: "pages/screenshots.html"
-            }[page] || "pages/home.html";
+            };
 
-            const response = await fetch(file);
-            const html = await response.text();
+            // Un sujet s'écrit #sujet/nom : il vient de pages/sujets/, sans bandeau.
+            const estSujet = page.startsWith("sujet/");
+            const fichier = estSujet
+                ? "pages/sujets/" + page.substring(6).replace(/[^a-z0-9-]/gi, "") + ".html"
+                : (pages[page] || pages.home);
+
+            let html;
+
+            try {
+                const response = await fetch(fichier);
+                if (!response.ok) throw new Error(response.status);
+                html = await response.text();
+            } catch {
+                html = '<section class="sujet">'
+                     + '<a class="retour" href="#docs">← Retour</a>'
+                     + '<h2>Sujet introuvable</h2>'
+                     + '<p>Cette page n’existe pas encore.</p></section>';
+            }
 
             const temp = document.createElement("div");
             temp.innerHTML = html;
 
             const hero = temp.querySelector(".hero");
-            const features = temp.querySelector(".features");
 
-            // HERO FULL WIDTH
+            // Toutes les sections, pas seulement la première : une page peut en
+            // aligner plusieurs (« Mise en route », « Les modules »…).
+            const sections = Array.from(temp.querySelectorAll(".features, .sujet"));
+
+            // HERO FULL WIDTH : absent sur un sujet, qui commence par son titre
             document.getElementById("hero-container").innerHTML =
-                hero ? hero.outerHTML : "";
+                estSujet ? "" : (hero ? hero.outerHTML : "");
 
             // CONTENT LIMITÉ À 1000px
             document.getElementById("content").innerHTML =
-                features ? features.outerHTML : html;
+                sections.length ? sections.map(s => s.outerHTML).join("") : html;
 
             // Met à jour la liste des images pour le viewer
             updateGalleryImages();
+
+            window.scrollTo(0, 0);
         }
 
         window.addEventListener("hashchange", () => {

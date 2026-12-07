@@ -1,0 +1,31 @@
+<section class="sujet">
+    <a class="retour" href="#docs">← Documentation</a>
+    <h2>Accès distant HTTPS</h2>
+
+    <p>Une machine du réseau publie les modules en HTTPS, sous un nom de domaine, avec un certificat
+    reconnu partout. L’onglet est inerte tant qu’il n’est pas activé : aucun binaire lancé, aucun port
+    ouvert.</p>
+
+    <h3>Le certificat</h3>
+    <p>Il est <strong>wildcard</strong> et obtenu par défi DNS : aucun port supplémentaire à ouvrir sur la
+    box, et un seul certificat couvre tous les sous-domaines d’un niveau.</p>
+
+    <h3>Un site par module</h3>
+    <p>Cocher un module crée son site, servi par la passerelle Caddy, qui relaie vers le module, ajoute
+    HSTS et redirige le HTTP. Une tâche planifiée relance la passerelle au démarrage de la machine.</p>
+
+    <h3>Les autres machines</h3>
+    <p>Elles se déclarent dans « Autres serveurs » et sont publiées sous des noms <strong>aplatis</strong>
+    — <code>netmonitor-mce-salon.mondomaine.org</code> — parce que le wildcard ne couvre qu’un niveau.
+    La détection automatique trouve le nom par résolution inverse, et le type de module par le
+    <code>realm</code> annoncé par son <code>401</code>.</p>
+
+    <h3>Un piège à connaître</h3>
+    <p>Cocher un module ne suffit pas : le Caddyfile est régénéré à l’<strong>enregistrement</strong>. Une
+    coche oubliée donne un nom qui répond <strong>200 sans un octet</strong> — la signature d’un site
+    inconnu de Caddy, pas d’un succès.</p>
+
+    <h3>Les adresses IP</h3>
+    <p>Les enregistrements A sont entretenus par l’API du fournisseur DNS, sans intervention, et le
+    certificat se renouvelle seul — il ne fait rien tant qu’il reste plus de trente jours.</p>
+</section>

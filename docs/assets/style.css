@@ -262,3 +262,94 @@ footer {
 }
 
 
+
+/* ===========================
+   CARTES CLIQUABLES
+=========================== */
+a.card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color .15s, transform .15s;
+}
+
+a.card:hover {
+    border-color: #4fc3f7;
+    transform: translateY(-2px);
+}
+
+a.card::after {
+    content: "›";
+    display: block;
+    margin-top: 12px;
+    color: #4fc3f7;
+    font-size: 22px;
+    line-height: 1;
+}
+
+/* ===========================
+   SUJETS (documentation détaillée)
+=========================== */
+.sujet {
+    padding: 40px;
+    max-width: 850px;
+    margin: auto;
+    line-height: 1.7;
+}
+
+.sujet h2 {
+    color: #4fc3f7;
+    border-left: 4px solid #4fc3f7;
+    padding-left: 10px;
+    font-size: 26px;
+}
+
+.sujet h3 {
+    margin-top: 30px;
+    color: #eee;
+    font-size: 19px;
+}
+
+.sujet .retour {
+    display: inline-block;
+    margin-bottom: 24px;
+    color: #4fc3f7;
+    text-decoration: none;
+}
+
+.sujet .retour:hover {
+    text-decoration: underline;
+}
+
+.sujet ul {
+    padding-left: 22px;
+}
+
+.sujet li {
+    margin-bottom: 6px;
+}
+
+.sujet code {
+    background: #1c1c1c;
+    border: 1px solid #333;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.sujet table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+}
+
+.sujet th,
+.sujet td {
+    border: 1px solid #333;
+    padding: 8px 10px;
+    text-align: left;
+}
+
+.sujet th {
+    background: #1c1c1c;
+}

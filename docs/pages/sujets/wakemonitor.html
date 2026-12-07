@@ -1,0 +1,29 @@
+<section class="sujet">
+    <a class="retour" href="#docs">← Documentation</a>
+    <h2>WakeMonitor</h2>
+
+    <p>Pourquoi la machine s’est-elle réveillée toute seule ? WakeMonitor lit la cause du dernier réveil
+    et l’envoie par courrier.</p>
+
+    <h3>D’où vient l’information</h3>
+    <p>Des événements <strong>Power-Troubleshooter</strong>, identifiant 1 : Windows y consigne ce qui a
+    tiré la machine de sa veille. L’automatisation installe une tâche planifiée qui réagit à cet
+    événement.</p>
+
+    <h3>Ce que le courrier contient</h3>
+    <p>Chaque élément s’inclut ou non, au choix :</p>
+    <ul>
+        <li>l’adresse IP publique ;</li>
+        <li>l’adresse IP locale ;</li>
+        <li>l’adresse MAC ;</li>
+        <li>les périphériques USB ;</li>
+        <li>la cause du réveil ;</li>
+        <li>la durée de la veille.</li>
+    </ul>
+
+    <h3>Le réveil programmé</h3>
+    <p>« Gérer MAC autorisées » contient la liste des machines réveillables depuis celle-ci, au format
+    <code>AA:BB:CC:DD:EE:FF</code>. Un paquet magique est envoyé chaque jour à l’heure choisie à toutes
+    ces adresses — à condition que la machine soit allumée à ce moment-là, puisqu’une machine éteinte
+    n’envoie rien.</p>
+</section>
