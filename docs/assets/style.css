@@ -466,3 +466,24 @@ a.card:hover .card-titre {
     width: auto;
     max-width: 320px;
 }
+
+/* ===========================
+   FOND ANIMÉ : CHAMP DE POINTS
+=========================== */
+#fond-particules {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Le contenu passe au-dessus du fond */
+.header,
+#hero-container,
+#content,
+footer {
+    position: relative;
+    z-index: 1;
+}

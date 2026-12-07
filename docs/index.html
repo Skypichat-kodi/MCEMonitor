@@ -6,10 +6,13 @@
     <!-- Le numéro change quand la feuille change : sans lui, le navigateur
          continue d'appliquer l'ancienne version, et les encadrés cliquables
          redeviennent de simples liens bleus. -->
-    <link rel="stylesheet" href="./assets/style.css?v=18">
+    <link rel="stylesheet" href="./assets/style.css?v=19">
 </head>
 
 <body>
+    <!-- Champ de points animé, derrière tout le contenu -->
+    <canvas id="fond-particules" aria-hidden="true"></canvas>
+
     <header class="header">
         <h1>MCEMonitor</h1>
         <nav>
@@ -214,6 +217,111 @@
                 viewer.style.display = "none";
             }
         });
+
+        // ===========================
+        // CHAMP DE POINTS ANIMÉ
+        // ===========================
+
+        (function () {
+            const canvas = document.getElementById("fond-particules");
+            if (!canvas || !canvas.getContext) return;
+
+            const ctx = canvas.getContext("2d");
+            const mouvementReduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            const ECART = 22;        // espacement de la grille, en pixels
+            const AMPLITUDE = 26;    // hauteur de la vague
+            const TAILLE = 1.8;      // côté d un point
+
+            let largeur = 0;
+            let hauteur = 0;
+            let points = [];
+            let image = null;
+
+            function mesurer() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                largeur = window.innerWidth;
+                hauteur = window.innerHeight;
+
+                canvas.width = Math.floor(largeur * dpr);
+                canvas.height = Math.floor(hauteur * dpr);
+                canvas.style.width = largeur + "px";
+                canvas.style.height = hauteur + "px";
+
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                points = [];
+                for (let y = ECART; y < hauteur; y += ECART)
+                    for (let x = ECART; x < largeur; x += ECART)
+                        points.push({ x: x, y: y });
+            }
+
+            function dessiner(temps) {
+                ctx.clearRect(0, 0, largeur, hauteur);
+                ctx.fillStyle = "#4fc3f7";
+
+                for (let i = 0; i < points.length; i++) {
+                    const p = points[i];
+
+                    // Trois ondes de périodes différentes : la somme donne une
+                    // vague qui se creuse et se replie, jamais tout à fait la même.
+                    const onde =
+                        Math.sin(p.x / 150 + temps / 2400) +
+                        Math.sin(p.y / 210 - temps / 2800) +
+                        Math.sin((p.x + p.y) / 280 + temps / 3200);
+
+                    const dx = p.x + onde * AMPLITUDE * 0.45;
+                    const dy = p.y + onde * AMPLITUDE;
+
+                    // Les crêtes sont plus visibles que les creux : le champ prend du relief.
+                    ctx.globalAlpha = 0.14 + 0.26 * ((onde + 3) / 6);
+
+                    ctx.fillRect(dx, dy, TAILLE, TAILLE);
+                }
+
+                ctx.globalAlpha = 1;
+            }
+
+            function animer(temps) {
+                dessiner(temps);
+                image = requestAnimationFrame(animer);
+            }
+
+            function demarrer() {
+                if (image === null) image = requestAnimationFrame(animer);
+            }
+
+            function arreter() {
+                if (image !== null) {
+                    cancelAnimationFrame(image);
+                    image = null;
+                }
+            }
+
+            mesurer();
+
+            if (mouvementReduit) {
+                dessiner(0);
+            } else {
+                demarrer();
+
+                // Un onglet caché ne consomme rien.
+                document.addEventListener("visibilitychange", () => {
+                    if (document.hidden) arreter();
+                    else demarrer();
+                });
+            }
+
+            let attente = null;
+            window.addEventListener("resize", () => {
+                clearTimeout(attente);
+                attente = setTimeout(() => {
+                    mesurer();
+                    if (mouvementReduit) dessiner(0);
+                }, 200);
+            });
+        })();
     </script>
 </body>
 </html>
