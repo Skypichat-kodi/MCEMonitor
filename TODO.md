@@ -86,10 +86,7 @@ invisibles en français à cause du repli. Ajoutées en `fr-FR` et `en-GB` (comm
 
 ## 🔧 En cours
 
-- [ ] **Publication du site bloquée** *(2026-12-07)* — GitHub Pages sert encore la version
-      `v=7` de la feuille de style alors que le dépôt est à `v=9`. Un « DNS Check in Progress »
-      est réapparu après avoir coché « Enforce HTTPS ». À revérifier : si la vérification ne bascule
-      pas, retirer puis remettre le domaine personnalisé pour relancer la publication.
+_(rien)_
 
 ## 📋 À faire
 
@@ -168,6 +165,43 @@ _(rien)_
 ---
 
 ## ✅ Terminé récent
+
+### Session 2026-12-07 (soir) — le site prend son visage
+
+Le site existe, mais il parle du code et montre des captures d un autre temps. La soirée le
+ramène au produit, en gardant sa structure — page unique, fragments, viewer d images.
+
+**L accueil présente, la documentation explique.** Plus aucun module sur l accueil : un texte de
+bienvenue dit ce qu est MCEMonitor, ce qu il fait et les trois principes qui tiennent l ensemble. Les
+modules vivent dans « Documentation », qui gagne une section « Les clients » : Client Windows et
+Client Android ont enfin leur sujet, entre StopMonitor et les journaux.
+
+**La documentation se lit comme une suite.** Chaque sujet porte le précédent et le suivant, en haut
+et en bas, avec leur titre. L ordre est défini une seule fois dans le routeur, pas recopié dans
+treize fichiers. Le lien « ← Documentation » a disparu : le menu du haut suffit.
+
+**Les captures sont refaites.** Dix pages du central, les quatre interfaces de modules, la fenêtre de
+niveaux du Tray, les deux clients. Les zones sensibles sont **floutées** plutôt que couvertes d un
+aplat : login du client Windows et de MediaMonitor, chemins et IP publique dans NetMonitor. La barre
+d état du téléphone a été retirée, l opérateur et l heure n apprenant rien.
+
+**Un fond animé.** Un canevas fixe dessine une grille de points bleus dont la position suit trois
+sinus : la vague se creuse, les points se tassent en bandes et se touchent aux crêtes. Rien n est
+précalculé, tout est recalculé à chaque image. Le dessin s arrête quand l onglet est caché, et
+« mouvement réduit » fige une image.
+
+**L icône de l onglet**, vectorielle, avec ses deux PNG frères dessinés par le même code.
+
+**Trois pièges de cache, tous corrigés à la source** : la feuille de style (numéro de version), les
+fragments chargés par `fetch` (horodatage), et les images remplacées sous le même nom (`?v=2`).
+Le troisième cas aurait laissé l ancienne capture de MediaMonitor en place.
+
+**La publication était bloquée** par un « DNS Check in Progress » : GitHub vérifie l apex **et** le
+`www` dès qu un domaine est déclaré. L enregistrement manquait ; posé, la publication est repartie
+dans la minute.
+
+**Commits** : `9d8f586`, `be38e33`, `64f3709`, `fe0fc99`, `4c3a4bb`, `2748285`, `64621ae`,
+`040abc4`, `1fdd97d`, `b70aca3`, `6154e3f`, `c451c66`, `77e3fe2`, `d734a64`, `d8504cf`.
 
 ### Session 2026-12-07 — le site prend corps, et le DMARC se voit enfin
 
