@@ -396,3 +396,14 @@ a.card:hover .card-titre {
         grid-template-columns: repeat(4, 1fr);
     }
 }
+
+/* Quatre encadrés, mais larges : le conteneur suit la grille */
+@media (min-width: 860px) {
+    #content {
+        max-width: 1240px;
+    }
+
+    .features {
+        max-width: 1200px;
+    }
+}
