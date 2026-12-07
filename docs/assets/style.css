@@ -460,3 +460,9 @@ a.card:hover .card-titre {
     max-width: 320px;
     margin: 0 auto;
 }
+
+/* Une image plus petite que sa colonne n'est pas étirée */
+.sujet-capture-portrait img {
+    width: auto;
+    max-width: 320px;
+}
