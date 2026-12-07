@@ -230,7 +230,7 @@
             const mouvementReduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
             const ECART = 22;        // espacement de la grille, en pixels
-            const AMPLITUDE = 26;    // hauteur de la vague
+            const AMPLITUDE = 78;    // hauteur de la vague
             const TAILLE = 1.8;      // côté d un point
 
             let largeur = 0;
@@ -267,11 +267,11 @@
                     // Trois ondes de périodes différentes : la somme donne une
                     // vague qui se creuse et se replie, jamais tout à fait la même.
                     const onde =
-                        Math.sin(p.x / 150 + temps / 2400) +
-                        Math.sin(p.y / 210 - temps / 2800) +
-                        Math.sin((p.x + p.y) / 280 + temps / 3200);
+                        Math.sin(p.x / 145 + temps / 2400) +
+                        Math.sin(p.y / 120 - temps / 2800) +
+                        Math.sin((p.x + p.y) / 165 + temps / 3200);
 
-                    const dx = p.x + onde * AMPLITUDE * 0.45;
+                    const dx = p.x + onde * AMPLITUDE * 0.60;
                     const dy = p.y + onde * AMPLITUDE;
 
                     // Les crêtes sont plus visibles que les creux : le champ prend du relief.
