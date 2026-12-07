@@ -1,0 +1,27 @@
+<section class="sujet">
+    <h2>Client Android</h2>
+
+    <p>Le client mobile fait le même travail que le client Windows, sur téléphone : il interroge les
+    serveurs déclarés et présente leurs états.</p>
+
+    <h3>Ce qu'il montre</h3>
+    <ul>
+        <li>la liste des serveurs, <strong>triée par état</strong> : critique, avertissement, correct,
+        injoignable, désactivé ;</li>
+        <li>une page de détail par module : matériel, disques, réseau, lectures ;</li>
+        <li>un bouton « En savoir plus » qui ouvre la page web du module dans le navigateur, quand elle
+        est publiée.</li>
+    </ul>
+
+    <h3>Lecture seule</h3>
+    <p>Le client consomme les routes API en lecture ; il ne modifie rien, ne démarre aucun service et
+    ne bloque aucune adresse. C'est un poste d'observation.</p>
+
+    <h3>Le transfert des serveurs</h3>
+    <p>Il lit le même fichier d'export JSON que le client Windows — identifiants en clair — ce qui
+    évite de ressaisir chaque adresse, chaque port et chaque mot de passe à la main.</p>
+
+    <h3>Compilation</h3>
+    <p>Le client est écrit en MAUI et se compile par <code>BuildAndroid.bat</code>. La clé de signature
+    de l'APK n'est pas versionnée.</p>
+</section>

@@ -1,0 +1,23 @@
+<section class="sujet">
+    <h2>Client Windows</h2>
+
+    <p>Le client déporté surveille plusieurs serveurs MCEMonitor à la fois et affiche leurs
+    notifications, sans installer les modules sur votre poste.</p>
+
+    <h3>Trois briques</h3>
+    <ul>
+        <li><strong>Config</strong> — la saisie des serveurs à surveiller ;</li>
+        <li><strong>Service</strong> — l'interrogation périodique de leurs routes API ;</li>
+        <li><strong>Tray</strong> — les notifications, dans la zone de notification.</li>
+    </ul>
+
+    <h3>Les serveurs déclarés</h3>
+    <p>Ils sont conservés dans <code>C:\ProgramData\MCEMonitor\MCEMonitorClient.config</code>, avec le
+    mot de passe chiffré en <strong>DPAPI</strong> : le fichier n'est lisible que sur la machine qui
+    l'a écrit.</p>
+
+    <h3>Installer et transférer</h3>
+    <p>Le client s'installe indépendamment du reste, par le composant « client » de l'installeur. Il
+    sait exporter sa configuration au format <strong>JSON</strong>, identifiants en clair, pour la
+    transférer vers un autre appareil — c'est ce même format que lit le client Android.</p>
+</section>
