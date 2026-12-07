@@ -109,7 +109,13 @@ namespace MediaMonitor.Core.Services.Engine
             string seriesName = parsed.SeriesName;
             string episodeName = parsed.EpisodeName;
 
-            string nomFinal = titrePropre;
+            // Le nom affiche dans les tableaux reprend l episode quand il a ete reconnu :
+            // « Les freres Scott - Avoir le choix » plutot que le seul nom de serie.
+            // L ancienne version le laissait deja paraitre, mais la liste blanche du
+            // parseur le transformait en virgule.
+            string nomFinal = string.IsNullOrWhiteSpace(episodeName)
+                ? titrePropre
+                : $"{titrePropre} - {episodeName}";
 
             // Trace du parsing, une seule fois par titre distinct.
             TracerParsing(titreBrut, titrePropre, saison, episode, seriesName, episodeName);
