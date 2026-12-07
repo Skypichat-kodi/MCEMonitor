@@ -86,7 +86,10 @@ invisibles en français à cause du repli. Ajoutées en `fr-FR` et `en-GB` (comm
 
 ## 🔧 En cours
 
-_(rien)_
+- [ ] **Publication du site bloquée** *(2026-12-07)* — GitHub Pages sert encore la version
+      `v=7` de la feuille de style alors que le dépôt est à `v=9`. Un « DNS Check in Progress »
+      est réapparu après avoir coché « Enforce HTTPS ». À revérifier : si la vérification ne bascule
+      pas, retirer puis remettre le domaine personnalisé pour relancer la publication.
 
 ## 📋 À faire
 
@@ -165,6 +168,48 @@ _(rien)_
 ---
 
 ## ✅ Terminé récent
+
+### Session 2026-12-07 — le site prend corps, et le DMARC se voit enfin
+
+**Le README refait autour du produit.** Il s ouvre sur ce qu est MCEMonitor — le poste de commande
+d un Media Center, au-dessus de modules autonomes — puis suit les dix pages de l interface, de
+`Email` à `À propos`. Les sections qui décrivaient le code plutôt que le produit ont disparu, leurs
+décisions structurantes remontées dans l introduction.
+
+**Le site passe sur son nom de domaine.** `docs/CNAME` déclare `mcemonitor.org`, quatre A et quatre
+AAAA pointent vers GitHub Pages, le certificat Let's Encrypt est émis par GitHub — le wildcard de la
+passerelle ne couvre pas l apex, et n a donc rien à voir ici. `www` est volontairement absent :
+Christophe n en veut pas.
+
+**Le DMARC ouvre les yeux.** Ajout d un `rua` par l interface Infomaniak, qui présente un formulaire
+par champ plutôt qu un texte brut. Au passage, une fausse alerte tombe : le DKIM existait déjà, avec
+le sélecteur daté `20261127` — il avait été cherché sous `mcemonitor._domainkey`, un nom qui n a
+jamais existé. Leçon : un sélecteur DKIM n est pas le nom du domaine.
+
+**Le site gagne des sujets.** Chaque encadré pointe vers `#sujet/<nom>`, le routeur va chercher
+`pages/sujets/<nom>.html`. Onze sujets écrits à partir du README, dont les trois modules qui
+manquaient : RomMonitor, SystemMonitor et NetMonitor. Défaut corrigé au passage : le routeur ne
+prenait que le premier bloc `.features`, donc la documentation n affichait que quatre cartes sur
+douze.
+
+**Les captures refaites en WPF.** Dix pages de l application, une par onglet, puis les quatre
+interfaces de modules. Les adresses de la page Email sont masquées, ainsi que les chemins et l IP
+publique de la maison dans NetMonitor. Les deux anciennes captures de MediaMonitor ont servi, leurs
+champs de connexion masqués.
+
+**Deux pièges de cache, tous deux corrigés à la source.** La feuille de style d abord : sans numéro
+de version, le navigateur gardait l ancienne, et les encadrés cliquables redevenaient de simples
+liens bleus. Les fragments ensuite : chargés par `fetch`, ils gardaient la version précédente et les
+captures ajoutées n apparaissaient jamais. Un horodatage sur chaque fragment règle le cas pour de
+bon.
+
+**La mise en page.** Titre en gras, filet, puis texte dans chaque encadré ; flèches retirées ; quatre
+encadrés par ligne au-delà de 860 px, avec un conteneur élargi à 1420 px — la grille seule comprimait
+les cartes à 205 px.
+
+**Commits** : `ec45746`, `468122c`, `9b1b8c0`, `b50167f`, `b7de1ac`, `54bd415`, `2c0fea1`,
+`3fd44ad`, `5f53dab`, `3906213`, `1164e40`, `59dfad5`, `86a5e64`, `8183b6b`, `eb36b16`,
+`aedf883`.
 
 ### Session 2026-11-27 — accès distant HTTPS, de bout en bout
 
