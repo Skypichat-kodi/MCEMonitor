@@ -369,3 +369,23 @@ a.card:hover .card-titre {
 a.card:hover .card-titre {
     border-bottom-color: #4fc3f7;
 }
+
+/* Capture d'écran dans un sujet */
+.sujet-capture {
+    margin: 24px 0 32px;
+}
+
+.sujet-capture img {
+    width: 100%;
+    height: auto;
+    border: 1px solid #333;
+    border-radius: 8px;
+    display: block;
+}
+
+.sujet-capture figcaption {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #888;
+    text-align: center;
+}
