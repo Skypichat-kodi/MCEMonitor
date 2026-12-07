@@ -6,7 +6,7 @@
     <!-- Le numéro change quand la feuille change : sans lui, le navigateur
          continue d'appliquer l'ancienne version, et les encadrés cliquables
          redeviennent de simples liens bleus. -->
-    <link rel="stylesheet" href="./assets/style.css?v=10">
+    <link rel="stylesheet" href="./assets/style.css?v=11">
 </head>
 
 <body>
@@ -84,10 +84,51 @@
             document.getElementById("content").innerHTML =
                 sections.length ? sections.map(s => s.outerHTML).join("") : html;
 
+            // Lecture continue : le sujet précédent et le suivant, en bas de page.
+            if (estSujet)
+                ajouterNavigationSujet(page.substring(6).replace(/[^a-z0-9-]/gi, ""));
+
             // Met à jour la liste des images pour le viewer
             updateGalleryImages();
 
             window.scrollTo(0, 0);
+        }
+
+        // Ordre de lecture de la documentation, du premier au dernier sujet.
+        const ORDRE_SUJETS = [
+            ["premiers-pas", "Premiers pas"],
+            ["email", "Email"],
+            ["https", "Accès distant HTTPS"],
+            ["on-off", "On/Off"],
+            ["mediamonitor", "MediaMonitor"],
+            ["rommonitor", "RomMonitor"],
+            ["systemmonitor", "SystemMonitor"],
+            ["netmonitor", "NetMonitor"],
+            ["wakemonitor", "WakeMonitor"],
+            ["stopmonitor", "StopMonitor"],
+            ["a-propos", "Journaux et thème"]
+        ];
+
+        /** Ajoute en bas du sujet le precedent et le suivant, sans repasser par la liste. */
+        function ajouterNavigationSujet(cle) {
+            const index = ORDRE_SUJETS.findIndex(([c]) => c === cle);
+            if (index < 0) return;
+
+            const precedent = ORDRE_SUJETS[index - 1];
+            const suivant = ORDRE_SUJETS[index + 1];
+
+            const nav = document.createElement("nav");
+            nav.className = "sujet-nav";
+
+            nav.innerHTML =
+                (precedent
+                    ? `<a class="sujet-nav-lien" href="#sujet/${precedent[0]}"><span class="sujet-nav-sens">← Précédent</span><span class="sujet-nav-titre">${precedent[1]}</span></a>`
+                    : `<span></span>`) +
+                (suivant
+                    ? `<a class="sujet-nav-lien sujet-nav-droite" href="#sujet/${suivant[0]}"><span class="sujet-nav-sens">Suivant →</span><span class="sujet-nav-titre">${suivant[1]}</span></a>`
+                    : `<span></span>`);
+
+            document.getElementById("content").appendChild(nav);
         }
 
         window.addEventListener("hashchange", () => {
