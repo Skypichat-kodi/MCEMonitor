@@ -282,7 +282,7 @@ françaises** : à défaut de traduction, la clé s'affiche, et le français res
 - Versionnement `vX.Y.Z`, tag automatique par GitVersion. Chaque série mineure marque un grand
   changement : **2.x** WinForms, **3.0.x** WPF, **3.5.x** HTTPS.
 - Dernière version publiée : **3.5.2**, l'accès distant HTTPS.
-- Suivi des travaux : `TODO.md`. Site du projet : <https://skypichat-kodi.github.io/MCEMonitor/>
+- Suivi des travaux : `TODO.md`. Site du projet : <https://mcemonitor.org>
 
 ## Licence
 
