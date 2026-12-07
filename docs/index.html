@@ -231,7 +231,7 @@
 
             const ECART = 22;        // espacement de la grille, en pixels
             const AMPLITUDE = 78;    // hauteur de la vague
-            const TAILLE = 1.8;      // côté d un point
+            const TAILLE = 2;      // côté d un point
 
             let largeur = 0;
             let hauteur = 0;
@@ -275,7 +275,7 @@
                     const dy = p.y + onde * AMPLITUDE;
 
                     // Les crêtes sont plus visibles que les creux : le champ prend du relief.
-                    ctx.globalAlpha = 0.14 + 0.26 * ((onde + 3) / 6);
+                    ctx.globalAlpha = 0.22 + 0.34 * ((onde + 3) / 6);
 
                     ctx.fillRect(dx, dy, TAILLE, TAILLE);
                 }
