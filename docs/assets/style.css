@@ -487,3 +487,102 @@ footer {
     position: relative;
     z-index: 1;
 }
+
+/* ===========================
+   TÉLÉPHONE
+=========================== */
+@media (max-width: 700px) {
+
+    .header {
+        padding: 14px 10px;
+    }
+
+    .header h1 {
+        font-size: 30px;
+        letter-spacing: 1px;
+    }
+
+    nav a {
+        display: inline-block;
+        margin: 4px 8px;
+        font-size: 14px;
+    }
+
+    .hero {
+        padding: 40px 16px;
+    }
+
+    .hero-content {
+        min-height: 0;
+    }
+
+    .hero h2 {
+        font-size: 30px;
+        line-height: 1.2;
+    }
+
+    .hero p {
+        font-size: 17px;
+        margin-bottom: 22px;
+    }
+
+    #content {
+        padding: 24px 14px;
+    }
+
+    .features {
+        padding: 20px 14px;
+    }
+
+    .features > h2 {
+        font-size: 21px;
+    }
+
+    .gallery-title {
+        font-size: 19px;
+    }
+
+    .sujet {
+        padding: 20px 14px;
+        font-size: 15px;
+    }
+
+    .sujet h2 {
+        font-size: 22px;
+    }
+
+    .sujet h3 {
+        font-size: 17px;
+    }
+
+    /* Un tableau plus large que l écran défile dans son cadre, plutôt que
+       d être écrasé ou de déborder de la page. */
+    .sujet table {
+        font-size: 13px;
+    }
+
+    .tableau-defilant {
+        overflow-x: auto;
+    }
+
+    .tableau-defilant table {
+        min-width: 520px;
+    }
+
+    .sujet-nav {
+        gap: 12px;
+    }
+
+    .sujet-nav-titre {
+        font-size: 14px;
+    }
+
+    .sujet-capture img {
+        border-radius: 6px;
+    }
+
+    footer {
+        font-size: 13px;
+        padding: 16px 10px;
+    }
+}
