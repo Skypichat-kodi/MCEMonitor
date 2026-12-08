@@ -12,7 +12,7 @@
     <link rel="icon" href="./assets/images/icone-32.png" sizes="32x32" type="image/png">
     <link rel="apple-touch-icon" href="./assets/images/icone-180.png">
 
-    <link rel="stylesheet" href="./assets/style.css?v=23">
+    <link rel="stylesheet" href="./assets/style.css?v=24">
 </head>
 
 <body>
@@ -237,11 +237,19 @@
 
             const ECART = 11;        // espacement de la grille, en pixels
             const AMPLITUDE = 78;    // hauteur de la vague
-            const TAILLE = 2;      // côté d un point
+            const TAILLE = 2;        // côté d un point
 
             let largeur = 0;
             let hauteur = 0;
-            let points = [];
+            let colonnes = 0;
+            let rangees = 0;
+
+            // Positions calculées une fois par image, stockées à plat : pas d objet
+            // créé à chaque rafraîchissement.
+            let px = new Float32Array(0);
+            let py = new Float32Array(0);
+            let po = new Float32Array(0);
+
             let image = null;
 
             function mesurer() {
@@ -257,33 +265,71 @@
 
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-                points = [];
-                for (let y = ECART; y < hauteur; y += ECART)
-                    for (let x = ECART; x < largeur; x += ECART)
-                        points.push({ x: x, y: y });
+                colonnes = Math.max(1, Math.ceil((largeur - ECART) / ECART));
+                rangees = Math.max(1, Math.ceil((hauteur - ECART) / ECART));
+
+                const total = colonnes * rangees;
+                px = new Float32Array(total);
+                py = new Float32Array(total);
+                po = new Float32Array(total);
             }
 
             function dessiner(temps) {
                 ctx.clearRect(0, 0, largeur, hauteur);
+
+                // Trois ondes de périodes différentes : la somme donne une vague
+                // qui se creuse et se replie, jamais tout à fait la même.
+                for (let r = 0; r < rangees; r++) {
+                    const y = (r + 1) * ECART;
+
+                    for (let c = 0; c < colonnes; c++) {
+                        const x = (c + 1) * ECART;
+                        const i = r * colonnes + c;
+
+                        const onde =
+                            Math.sin(x / 145 + temps / 2400) +
+                            Math.sin(y / 120 - temps / 2800) +
+                            Math.sin((x + y) / 165 + temps / 3200);
+
+                        px[i] = x + onde * AMPLITUDE * 0.60;
+                        py[i] = y + onde * AMPLITUDE;
+                        po[i] = onde;
+                    }
+                }
+
+                // Le maillage : un seul tracé pour tous les segments, sinon chaque
+                // trait coûterait un appel.
+                ctx.strokeStyle = "#4fc3f7";
+                ctx.lineWidth = 1;
+                ctx.globalAlpha = 0.09;
+                ctx.beginPath();
+
+                for (let r = 0; r < rangees; r++) {
+                    for (let c = 0; c < colonnes; c++) {
+                        const i = r * colonnes + c;
+
+                        if (c + 1 < colonnes) {
+                            const d = i + 1;
+                            ctx.moveTo(px[i], py[i]);
+                            ctx.lineTo(px[d], py[d]);
+                        }
+
+                        if (r + 1 < rangees) {
+                            const b = i + colonnes;
+                            ctx.moveTo(px[i], py[i]);
+                            ctx.lineTo(px[b], py[b]);
+                        }
+                    }
+                }
+
+                ctx.stroke();
+
+                // Les points par-dessus, d autant plus visibles que la crête est haute.
                 ctx.fillStyle = "#4fc3f7";
 
-                for (let i = 0; i < points.length; i++) {
-                    const p = points[i];
-
-                    // Trois ondes de périodes différentes : la somme donne une
-                    // vague qui se creuse et se replie, jamais tout à fait la même.
-                    const onde =
-                        Math.sin(p.x / 145 + temps / 2400) +
-                        Math.sin(p.y / 120 - temps / 2800) +
-                        Math.sin((p.x + p.y) / 165 + temps / 3200);
-
-                    const dx = p.x + onde * AMPLITUDE * 0.60;
-                    const dy = p.y + onde * AMPLITUDE;
-
-                    // Les crêtes sont plus visibles que les creux : le champ prend du relief.
-                    ctx.globalAlpha = 0.22 + 0.34 * ((onde + 3) / 6);
-
-                    ctx.fillRect(dx, dy, TAILLE, TAILLE);
+                for (let i = 0; i < px.length; i++) {
+                    ctx.globalAlpha = 0.22 + 0.34 * ((po[i] + 3) / 6);
+                    ctx.fillRect(px[i], py[i], TAILLE, TAILLE);
                 }
 
                 ctx.globalAlpha = 1;
