@@ -13,11 +13,11 @@ body {
    HEADER
 =========================== */
 .header {
-    /* Flou très léger : le mouvement reste lisible derrière le titre, simplement
-       adouci. Aucun voile, en revanche : c'est lui qui éteint le fond. */
+    /* Assez de flou pour que les points ne se distinguent plus, et un gain de
+       luminosité pour que le halo qui en résulte reste visible. */
     background: transparent;
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(12px) brightness(1.8) saturate(130%);
+    -webkit-backdrop-filter: blur(12px) brightness(1.8) saturate(130%);
     padding: 20px;
     text-align: center;
     border-bottom: 2px solid #333;
