@@ -68,6 +68,29 @@ namespace NetMonitor.Service
         private static readonly TimeSpan GeoRefreshInterval = TimeSpan.FromHours(12);
 
         private const int AutoBlockVisibilitySeconds = 60;   // ? Ajustable
+
+        /// <summary>
+        /// IP dont le blocage automatique vient d'être refusé, et quand. Une plage
+        /// critique — Microsoft, Google, Cloudflare — ne peut pas être bloquée : sans
+        /// ce garde-fou, chaque paquet d'un scan relançait la tentative et écrivait
+        /// deux lignes de journal, noyant le fichier en quelques secondes.
+        /// </summary>
+        private readonly ConcurrentDictionary<string, DateTime> _refusBlocage = new();
+
+        /// <summary>Durée pendant laquelle on ne retente pas le blocage d'une IP refusée.</summary>
+        private const int RefusCooldownSeconds = 600;
+
+        /// <summary>Vrai si le blocage de cette IP a été refusé récemment.</summary>
+        private bool BlocageRefuseRecemment(string? ip)
+        {
+            if (string.IsNullOrWhiteSpace(ip)) return false;
+            if (!_refusBlocage.TryGetValue(ip, out DateTime quand)) return false;
+
+            if ((DateTime.UtcNow - quand).TotalSeconds < RefusCooldownSeconds) return true;
+
+            _refusBlocage.TryRemove(ip, out _);
+            return false;
+        }
         
         private PacketCaptureService? _capture;
         private Channel<RawPacket>? _packetChannel;
@@ -2641,6 +2664,10 @@ namespace NetMonitor.Service
             }
 
             // --- 3. BLOCAGE AUTOMATIQUE (si activé) ---
+            // Lu avant la tentative : le premier événement d'une IP refusée doit
+            // tout de même être enregistré, seule la suite est mise en sourdine.
+            bool refusRecent = BlocageRefuseRecemment(evt.RemoteIp);
+
             if (_settings.AutoBlock && !string.IsNullOrWhiteSpace(evt.RemoteIp))
             {
                 bool shouldBlock = false;
@@ -2667,7 +2694,7 @@ namespace NetMonitor.Service
                 }
                 // On ne bloque jamais Safe, Whitelisted, ToCheck.
 
-                if (shouldBlock)
+                if (shouldBlock && !refusRecent)
                 {
                     if (BlockIp(evt.RemoteIp, out string fwError,
                                 evt.Source, evt.Message, evt.Details, evt.Severity.ToString(),
@@ -2680,10 +2707,18 @@ namespace NetMonitor.Service
                     }
                     else
                     {
+                        // Blocage impossible — plage critique le plus souvent. On le note
+                        // une fois, puis on se tait pendant le délai de grâce.
+                        _refusBlocage[evt.RemoteIp!] = DateTime.UtcNow;
                         CoreLog.Warn($"[AUTO-BLOCK] Échec du blocage de {evt.RemoteIp} : {fwError}");
                     }
                 }
             }
+
+            // Un scan en cours produit plusieurs paquets par seconde pour la même IP.
+            // Pendant le délai de grâce, on n'enregistre plus rien : l'alerte initiale
+            // suffit, et le journal reste lisible.
+            if (refusRecent) return;
 
             // --- 4. Traitement normal (UNE SEULE FOIS) ---
             bool isNewAlert = false;
