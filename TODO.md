@@ -166,6 +166,49 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-09 — HTTPS forcé, DNS immédiat, ports occupés
+
+**Le site n'accepte plus le HTTP.** La case « Enforce HTTPS » s'était décochée lors de la
+revérification DNS qu'a déclenchée l'ajout du `www`. Une fois recochée, l'apex est resté en
+`200` quelques minutes : ce n'était pas un défaut de réglage, mais une copie en cache du CDN de
+GitHub (`Age: 489`, `max-age=600`). À l'expiration, le `301` est apparu de lui-même.
+
+**Un nouveau PC sur le réseau : `netmonitor-w11-cuisine`.** Le site était publié, mais son nom ne
+se résolvait pas depuis le réseau local — la Livebox retenait qu'il n'existait pas. Huit minutes de
+cache négatif, vingt-quatre heures de condamnation.
+
+**La cause de fond : deux horloges désaccordées.** Le site était publié dans la seconde par
+`GenerateurCaddyfile`, mais son enregistrement A n'était créé que par la tâche `MCEMonitor_Ddns`,
+toutes les quinze minutes. Entre les deux, le nom n'existait pas — et c'est précisément dans cette
+fenêtre que le routeur apprend qu'il n'existe pas. La mise à jour DNS est désormais appelée juste
+après la régénération du Caddyfile, dans les deux chemins qui publient un nom : l'onglet HTTPS et la
+fenêtre « Autres serveurs ». Une boîte dit ce qui a été créé, et se tait quand tout était déjà à jour.
+
+**Le port d'une page web est vérifié avant d'être appliqué**, dans les quatre interfaces de modules.
+Chacune tente de s'attacher au port demandé : Windows refuse si un programme l'occupe. Plutôt qu'un
+refus sec, elle balaie sa plage — 11000, 12000, 13000, 14000 suivis de cinquante ports — et propose
+le premier libre, avec confirmation. Le port déjà appliqué est écarté du balayage, sans quoi le
+module se verrait lui-même comme un intrus.
+
+**Commits** : `d46ab61`, `d3b696e`.
+
+### Session 2026-12-08 (soir) — le site passe au téléphone, le fond prend du relief
+
+**Une version pour téléphone.** La balise `viewport` manquait : un mobile affichait la page comme
+un écran de 980 px, puis la dézoomatit, d'où un texte de six points. Sous 700 px, les tailles
+suivent — titre 30 au lieu de 46, bandeau 30 au lieu de 60, marges divisées par deux, menu qui passe
+à la ligne. Le tableau de « Premiers pas » défile dans son propre cadre, avec une largeur minimale :
+sans elle, les colonnes s'écrasaient à soixante pixels.
+
+**Le champ de points, densifié puis maillé.** L'écart passe de 22 à 11 pixels — dix-sept mille points
+sur un écran 1920, contre huit mille — pour 3,4 ms par image. Chaque point est ensuite relié à ses
+voisins de droite et du dessous : la grille se déforme avec la vague et les crêtes deviennent des
+plis. Les trente-quatre mille segments partent dans **un seul tracé** ; trait par trait, le même
+maillage aurait coûté plusieurs dizaines de millisecondes. Les positions sont calculées une fois par
+image dans des tableaux typés, partagés par les points et le maillage.
+
+**Commits** : `ae32ef4`, `0b92109`, `6f57447`.
+
 ### Session 2026-12-07 (soir) — le site prend son visage
 
 Le site existe, mais il parle du code et montre des captures d un autre temps. La soirée le
