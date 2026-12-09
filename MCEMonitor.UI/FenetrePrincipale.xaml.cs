@@ -2740,9 +2740,64 @@ namespace MCEMonitor.UI
                 CoreLog.Warn("HTTPS", $"Caddyfile non régénéré : {ex.Message}");
             }
 
+            // Les enregistrements A tout de suite : un nom publié sans enregistrement
+            // est appris comme inexistant par le routeur, qui le retient vingt-quatre
+            // heures. Attendre le quart d heure de la tâche coûte une journée d accès.
+            bool ddnsActif = enregistree.Actif && enregistree.Ddns
+                             && Partage.GenerateurCaddyfile.Sites(enregistree).Count > 0;
+
+            string? bilanDns = await MettreAJourDnsAsync(ddnsActif);
+
+            if (bilanDns != null)
+            {
+                Boite.Show(this, bilanDns,
+                    LanguageManager.Get("Accès distant") ?? "Accès distant",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+
             int modules = _serveursSupplementaires.Sum(s => s.Modules.Count);
 
             CoreLog.Info("HTTPS", $"Autres serveurs : {_serveursSupplementaires.Count} machine(s), {modules} module(s) enregistré(s).");
+        }
+
+        /// <summary>
+        /// Crée les enregistrements A manquants tout de suite, au lieu d attendre le
+        /// quart d heure de la tâche planifiée. Un nom publié sans enregistrement est
+        /// appris comme inexistant par le routeur, qui le retient ensuite vingt-quatre
+        /// heures : c est une journée d accès perdue pour une minute d attente.
+        /// Renvoie le bilan à montrer, ou null quand il n y a rien à signaler.
+        /// </summary>
+        private static async Task<string?> MettreAJourDnsAsync(bool ddnsActif)
+        {
+            if (!ddnsActif) return null;
+
+            try
+            {
+                var journal = new List<string>();
+
+                int modifies = await Partage.GestionnaireDdns.MettreAJourAsync(
+                    new Progress<string>(ligne => journal.Add(ligne)),
+                    System.Threading.CancellationToken.None);
+
+                foreach (string ligne in journal)
+                    CoreLog.Info("DDNS", ligne);
+
+                if (modifies == 0) return null;
+
+                return string.Format(
+                    LanguageManager.Get("Création de {0} enregistrement(s) DNS.")
+                        ?? "Création de {0} enregistrement(s) DNS.",
+                    modifies);
+            }
+            catch (Exception ex)
+            {
+                CoreLog.Error("DDNS", "Mise à jour immédiate : " + ex.Message);
+
+                return string.Format(
+                    LanguageManager.Get("Mise à jour DNS impossible : {0}")
+                        ?? "Mise à jour DNS impossible : {0}",
+                    ex.Message);
+            }
         }
 
         /// <summary>Le bouton porte le nombre de machines déclarées, pour ne pas les oublier.</summary>
@@ -3249,12 +3304,22 @@ namespace MCEMonitor.UI
                     CoreLog.Info("HTTPS", "Tâche de mise à jour DNS supprimée.");
                 }
 
+                // Et tout de suite, sans attendre le quart d heure : un nom publié sans
+                // enregistrement est mémorisé comme inexistant par le routeur, qui le
+                // retient ensuite vingt-quatre heures.
+                string? bilanDns = await MettreAJourDnsAsync(ddnsActif);
+
                 await RafraichirEtatPasserelleAsync();
 
                 if (config.Actif)
                 {
-                    Boite.Show(this,
-                        LanguageManager.Get("Réglages de l’accès distant enregistrés.") ?? "Réglages de l’accès distant enregistrés.",
+                    string message = LanguageManager.Get("Réglages de l’accès distant enregistrés.")
+                                  ?? "Réglages de l’accès distant enregistrés.";
+
+                    if (bilanDns != null)
+                        message += "\n\n" + bilanDns;
+
+                    Boite.Show(this, message,
                         LanguageManager.Get("Accès distant") ?? "Accès distant",
                         MessageBoxButton.OK, MessageBoxImage.Information);
                 }

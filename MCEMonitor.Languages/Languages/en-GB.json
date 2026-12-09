@@ -181,6 +181,8 @@
   "Automatisation StopMonitor": "StopMonitor automation",
   "Automatisation SystemMonitor": "Automation SystemMonitor",
   "Autres serveurs": "Other servers",
+  "Mise à jour DNS impossible : {0}": "DNS update failed: {0}",
+  "Création de {0} enregistrement(s) DNS.": "{0} DNS record(s) created.",
   "Des modifications ne sont pas enregistrées. Enregistrer maintenant ?": "Changes are not saved. Save now?",
   "Backup": "Backup",
   "Backup effectué": "Backup completed",

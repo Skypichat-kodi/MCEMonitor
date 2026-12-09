@@ -181,6 +181,8 @@
   "Automatisation StopMonitor": "Automatisation StopMonitor",
   "Automatisation SystemMonitor": "Automatisation SystemMonitor",
   "Autres serveurs": "Autres serveurs",
+  "Mise à jour DNS impossible : {0}": "Mise à jour DNS impossible : {0}",
+  "Création de {0} enregistrement(s) DNS.": "Création de {0} enregistrement(s) DNS.",
   "Des modifications ne sont pas enregistrées. Enregistrer maintenant ?": "Des modifications ne sont pas enregistrées. Enregistrer maintenant ?",
   "Backup": "Sauvegarde",
   "Backup effectué": "Backup effectué",
