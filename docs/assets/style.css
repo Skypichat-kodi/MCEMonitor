@@ -593,8 +593,8 @@ footer {
 /* Le texte repose sur un panneau translucide : le fond est flouté derrière lui,
    et seulement derrière lui. Les cartes ont déjà leur propre fond opaque. */
 .sujet {
-    background: rgba(10, 12, 16, 0.55);
-    backdrop-filter: blur(9px) saturate(115%);
-    -webkit-backdrop-filter: blur(9px) saturate(115%);
+    background: rgba(10, 12, 16, 0.38);
+    backdrop-filter: blur(11px) saturate(115%);
+    -webkit-backdrop-filter: blur(11px) saturate(115%);
     border-radius: 12px;
 }
