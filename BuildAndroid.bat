@@ -102,6 +102,8 @@ if not "!TAG_VERSION!"=="" (
     set /a APP_CODE=MAJ*10000 + MIN*100 + COR
 )
 
+echo Version APK : !APP_VERSION!  (versionCode !APP_CODE!)
+
 
 REM ============================================
 REM  Compilation
