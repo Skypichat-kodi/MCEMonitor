@@ -71,15 +71,37 @@ echo Workloads OK.
 echo.
 
 REM ============================================
-REM  Version : on reprend celle de la suite (dernier tag Git vX.Y.Z)
+REM  Version : celle de la suite, calculee comme GitVersion
+REM  Le dernier tag vX.Y.Z, puis le nombre de commits depuis.
+REM  Tant qu il reste des commits apres le tag, GitVersion incremente le
+REM  correctif : v3.5.4 + 50 commits donnent 3.5.5, ce que les assemblies
+REM  .NET annoncent. Le script reprenait le tag brut, d ou un APK reste en
+REM  3.5.4 pendant que le reste de la suite annoncait 3.5.5.
 REM ============================================
 set APP_VERSION=0.0.0
 set APP_CODE=1
-for /f "delims=" %%v in ('git describe --tags --abbrev^=0 --match "v*" 2^>nul') do set APP_VERSION=%%v
-set APP_VERSION=!APP_VERSION:v=!
-REM Android exige un versionCode entier, croissant : 2.3.9 -> 20309
-for /f "tokens=1,2,3 delims=." %%x in ("!APP_VERSION!") do set /a APP_CODE=%%x*10000 + %%y*100 + %%z
-echo Version APK : !APP_VERSION!  (versionCode !APP_CODE!)
+set TAG_VERSION=
+set COMMITS=0
+
+for /f "delims=" %%v in ('git describe --tags --abbrev^=0 --match "v*" 2^>nul') do set TAG_VERSION=%%v
+
+if not "!TAG_VERSION!"=="" (
+    for /f "delims=" %%c in ('git rev-list --count !TAG_VERSION!..HEAD 2^>nul') do set COMMITS=%%c
+
+    set TAG_VERSION=!TAG_VERSION:v=!
+
+    for /f "tokens=1,2,3 delims=." %%x in ("!TAG_VERSION!") do (
+        set MAJ=%%x
+        set MIN=%%y
+        set COR=%%z
+    )
+
+    if !COMMITS! GTR 0 set /a COR+=1
+
+    set APP_VERSION=!MAJ!.!MIN!.!COR!
+    set /a APP_CODE=MAJ*10000 + MIN*100 + COR
+)
+
 
 REM ============================================
 REM  Compilation
