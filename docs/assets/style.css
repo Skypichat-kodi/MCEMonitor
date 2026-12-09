@@ -13,9 +13,11 @@ body {
    HEADER
 =========================== */
 .header {
-    /* Aucun voile, aucun flou : le champ de points reste net derriere le titre,
-       sinon le mouvement y disparait. */
+    /* Flou très léger : le mouvement reste lisible derrière le titre, simplement
+       adouci. Aucun voile, en revanche : c'est lui qui éteint le fond. */
     background: transparent;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
     padding: 20px;
     text-align: center;
     border-bottom: 2px solid #333;
