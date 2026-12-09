@@ -593,16 +593,9 @@ footer {
 /* Le texte repose sur un panneau translucide : le fond est flouté derrière lui,
    et seulement derrière lui. Les cartes ont déjà leur propre fond opaque. */
 .sujet {
-    background: rgba(10, 12, 16, 0.05);
-    backdrop-filter: blur(16px) saturate(115%);
-    -webkit-backdrop-filter: blur(16px) saturate(115%);
+    background: transparent;
+    backdrop-filter: blur(18px) saturate(115%);
+    -webkit-backdrop-filter: blur(18px) saturate(115%);
     border-radius: 12px;
 }
 
-/* Le panneau etant devenu leger, une ombre discrete tient le contraste du texte */
-.sujet p,
-.sujet li,
-.sujet h2,
-.sujet h3 {
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
-}
