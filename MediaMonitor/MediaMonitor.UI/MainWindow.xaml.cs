@@ -262,6 +262,7 @@ namespace MediaMonitor.UI
                 {
                     ToggleWeb.IsChecked = await ServiceIpcClient.GetWebEnabled();
                     txtWebPort.Text = (await ServiceIpcClient.GetWebPort()).ToString();
+                    _portApplique = await ServiceIpcClient.GetWebPort();
 
                     var settingsPath = Path.Combine(
                         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
@@ -511,6 +512,44 @@ namespace MediaMonitor.UI
             }
         }
 
+        /// <summary>Port actuellement appliqué : le tester provoquerait un faux positif.</summary>
+        private int _portApplique;
+
+        /// <summary>
+        /// Vrai si le port est libre sur cette machine. On essaie de s y attacher :
+        /// un échec signifie qu un autre programme l occupe déjà.
+        /// </summary>
+        private static bool PortLibre(int port)
+        {
+            try
+            {
+                var ecouteur = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Any, port);
+                ecouteur.Start();
+                ecouteur.Stop();
+                return true;
+            }
+            catch (System.Net.Sockets.SocketException)
+            {
+                return false;
+            }
+        }
+
+
+        /// <summary>
+        /// Premier port libre de la plage du module. Le port déjà appliqué est écarté :
+        /// c est celui du module, il serait toujours vu comme occupé.
+        /// </summary>
+        private int PremierPortLibre()
+        {
+            for (int p = PortWebMin; p <= PortWebMax; p++)
+            {
+                if (p == _portApplique) continue;
+                if (PortLibre(p)) return p;
+            }
+
+            return 0;
+        }
+
         private async void btnApplyWebAll_Click(object sender, RoutedEventArgs e)
         {
             if (!int.TryParse(txtWebPort.Text, out int port) || port < PortWebMin || port > PortWebMax)
@@ -522,6 +561,36 @@ namespace MediaMonitor.UI
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
                 return;
+            }
+
+            // Un port déjà pris sur cette machine donnerait deux pages se disputant
+            // la même adresse : on propose le premier port libre de la plage.
+            if (port != _portApplique && !PortLibre(port))
+            {
+                int libre = PremierPortLibre();
+
+                if (libre == 0)
+                {
+                    Boite.Show(this,
+                        string.Format(LanguageManager.Get("Aucun port libre entre {0} et {1}.")
+                                      ?? "Aucun port libre entre {0} et {1}.", PortWebMin, PortWebMax),
+                        LanguageManager.Get("Erreur") ?? "Erreur",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                    return;
+                }
+
+                var choix = Boite.Show(this,
+                    string.Format(LanguageManager.Get("Le port {0} est déjà utilisé. Utiliser le port {1} ?")
+                                  ?? "Le port {0} est déjà utilisé. Utiliser le port {1} ?", port, libre),
+                    LanguageManager.Get("Port occupé") ?? "Port occupé",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+
+                if (choix != MessageBoxResult.Yes) return;
+
+                port = libre;
+                txtWebPort.Text = libre.ToString();
             }
 
             string login = txtWebLogin.Text.Trim();
@@ -542,6 +611,10 @@ namespace MediaMonitor.UI
             {
                 await ServiceIpcClient.SetWebPort(port);
                 await ServiceIpcClient.SetWebCredentials(login, pass);
+
+                // Le service écoute désormais sur ce port : le tester plus tard
+                // donnerait un faux positif.
+                _portApplique = port;
                 Boite.Show(this, 
                     LanguageManager.Get("Paramètres Web mis à jour.") ?? "Paramètres Web mis à jour.",
                     LanguageManager.Get("OK") ?? "OK",
