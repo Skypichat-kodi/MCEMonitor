@@ -15,9 +15,9 @@ body {
 .header {
     /* Fond allégé et flou d'arrière-plan : le champ de points passe derrière
        le titre, adouci, sur toute la largeur. */
-    background: rgba(28, 28, 28, 0.18);
-    backdrop-filter: blur(10px) saturate(115%);
-    -webkit-backdrop-filter: blur(10px) saturate(115%);
+    background: rgba(28, 28, 28, 0.08);
+    backdrop-filter: blur(8px) saturate(115%);
+    -webkit-backdrop-filter: blur(8px) saturate(115%);
     padding: 20px;
     text-align: center;
     border-bottom: 2px solid #333;
