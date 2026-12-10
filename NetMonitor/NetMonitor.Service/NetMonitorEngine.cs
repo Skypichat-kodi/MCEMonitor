@@ -2682,7 +2682,7 @@ namespace NetMonitor.Service
 
                 if (inJson)
                 {
-                    // ✓ Vraie IP Microsoft → Safe (audit)
+                    // ✓ Vraie IP Microsoft : le trafic passe, et l'affaire est classée.
                     evt.Severity = Severity.Safe;
                     evt.Message = $"[WHITELIST] {evt.Message}";
                     evt.TrustReason = "IP Microsoft vérifiée (liste officielle)";
@@ -2708,11 +2708,16 @@ namespace NetMonitor.Service
                 }
                 else
                 {
-                    // ✗ Absente du JSON → ToCheck (tableau 1, pas d'auto-block)
-                    evt.Severity = Severity.ToCheck;
+                    // ✗ Ressemble à Microsoft mais absente de la liste officielle :
+                    // c'est précisément le cas douteux. Critique et rouge, donc visible,
+                    // mais en attente d'examen — jamais bloquée automatiquement, car
+                    // elle peut très bien être un service Microsoft non tagué.
+                    evt.Severity = Severity.Critical;
                     evt.Message = $"[À VÉRIFIER] {evt.Message}";
                     evt.TrustReason = "Ressemble à Microsoft mais absente de la liste officielle";
-                    CoreLog.Warn($"[MS-SUSPECT] {evt.RemoteIp} → ToCheck " +
+                    evt.TrustedList = "Microsoft ?";
+
+                    CoreLog.Warn($"[MS-SUSPECT] {evt.RemoteIp} → Critical, à vérifier " +
                                  $"(JSON: {(_msRanges?.IsLoaded == true ? "chargé" : "non chargé")})");
                     // ↓ Continue vers les intrusions actives
                 }
@@ -2779,7 +2784,21 @@ namespace NetMonitor.Service
                 }
                 // On ne bloque jamais Safe, Whitelisted, ToCheck.
 
-                if (shouldBlock && !refusRecent)
+                // Une IP Microsoft authentifiée garde sa sévérité mais n'est jamais
+                // bloquée : la couper emporterait Windows Update, Teams, OneDrive.
+                // Une IP qui ressemble à Microsoft sans figurer dans la liste officielle
+                // reste à vérifier : on la signale, mais on ne la bloque pas — ce peut
+                // être un service Microsoft non tagué.
+                bool microsoftProbable = (evt.TrustedList ?? "")
+                    .StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase);
+
+                // Et comme pour un blocage refusé, on ne répète pas l'alerte à chaque
+                // paquet : le premier événement est signalé, les suivants se taisent
+                // pendant le délai de grâce.
+                if (microsoftProbable && !string.IsNullOrWhiteSpace(evt.RemoteIp))
+                    _refusBlocage[evt.RemoteIp] = DateTime.UtcNow;
+
+                if (shouldBlock && !refusRecent && !microsoftProbable)
                 {
                     if (BlockIp(evt.RemoteIp, out string fwError,
                                 evt.Source, evt.Message, evt.Details, evt.Severity.ToString(),
