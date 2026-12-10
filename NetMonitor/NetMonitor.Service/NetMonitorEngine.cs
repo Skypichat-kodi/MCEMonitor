@@ -1705,6 +1705,91 @@ namespace NetMonitor.Service
 
             return syncOk;
         }
+
+        /// <summary>
+        /// Remet NetMonitor dans l'état d'une installation neuve : plus aucune IP
+        /// bloquée, aucun historique, aucun fichier d'état. Les réglages du serveur
+        /// web — port, identifiants, appareils de confiance — ne sont pas touchés,
+        /// pas plus que les trois caches de plages, qui sont des listes téléchargées
+        /// et non un état : les effacer ne remettrait rien à zéro, seulement à
+        /// re-télécharger.
+        ///
+        /// Le fichier de configuration part avec le reste : le service le relit
+        /// ensuite aux valeurs d'usine.
+        /// </summary>
+        public Dictionary<string, int> ReinitialiserTout()
+        {
+            var bilan = new Dictionary<string, int>
+            {
+                ["ipsLiberees"] = 0,
+                ["fichiersSupprimes"] = 0
+            };
+
+            lock (_alertsLock)
+            {
+                bilan["ipsLiberees"] = _blockedIps.Count(b => !b.IsProcess);
+            }
+
+            // Le pare-feu d'abord : une fois les fichiers effacés, plus rien ne dit
+            // quelles règles supprimer.
+            ClearAllBlockedIps();
+
+            ClearAlerts();
+            ClearActiveIntrusions();
+            ClearAudit();
+            ClearBlockedIpRetries();
+            ClearPersistentProblems();
+
+            _manualSafeIps.Clear();
+            _refusBlocage.Clear();
+
+            lock (_pendingLock)
+            {
+                _pendingProcesses.Clear();
+            }
+
+            _recentConnections.Clear();
+
+            try
+            {
+                string? dossier = Path.GetDirectoryName(BlockedIpsFile);
+
+                if (dossier != null && Directory.Exists(dossier))
+                {
+                    foreach (string fichier in Directory.GetFiles(dossier, "*.json"))
+                    {
+                        string nom = Path.GetFileName(fichier);
+
+                        // Appareils de confiance : ils appartiennent au serveur web.
+                        if (nom.Equals("trusted_devices.json", StringComparison.OrdinalIgnoreCase))
+                            continue;
+
+                        // Plages officielles téléchargées : Microsoft, Google, Amazon.
+                        if (nom.EndsWith("-ip-ranges.json", StringComparison.OrdinalIgnoreCase))
+                            continue;
+
+                        try
+                        {
+                            File.Delete(fichier);
+                            bilan["fichiersSupprimes"]++;
+                        }
+                        catch (Exception ex)
+                        {
+                            CoreLog.Warn($"[RESET] {nom} : {ex.Message}");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CoreLog.Warn("[RESET] Parcours du dossier : " + ex.Message);
+            }
+
+            CoreLog.Info($"[RESET] Réinitialisation : {bilan["ipsLiberees"]} IP(s) libérée(s), " +
+                         $"{bilan["fichiersSupprimes"]} fichier(s) supprimé(s)");
+
+            return bilan;
+        }
         
         // ------------------------------------------------------------
         //  Persistance des IP bloquées

@@ -244,6 +244,7 @@ namespace NetMonitor.Service.Ipc
                 case "clear-all-blocked":           HandleClearAllBlocked(server); break;
                 case "reevaluate-blocked":          HandleReevaluateBlocked(server); break;
                 case "restore-default-patterns":    HandleRestoreDefaultPatterns(server); break;
+                case "reset-all":                   HandleResetAll(server); break;
                 case "get-trusted-devices":         HandleGetTrustedDevices(server); break;                                                                                                          
                 default:                            IpcResponse.Error(server, "unknown command"); break;
             }
@@ -391,8 +392,53 @@ namespace NetMonitor.Service.Ipc
             }
         }
 
-        private void HandleGetAlerts(NamedPipeServerStream server)
+        /// <summary>
+        /// Réinitialisation complète, déclenchée par le bouton rouge des réglages.
+        /// Le moteur libère les IP, vide les historiques et supprime les fichiers
+        /// d'état ; les réglages repartent ensuite des valeurs d'usine, le serveur
+        /// web restant intact.
+        /// </summary>
+        private void HandleResetAll(NamedPipeServerStream server)
         {
+            try
+            {
+                var bilan = _engine.ReinitialiserTout();
+
+                // Le fichier de réglages disparaît avec les autres : Reload() relit
+                // donc les valeurs d'usine dans l'instance que le moteur connaît,
+                // puis Save() les écrit sur disque.
+                try
+                {
+                    if (File.Exists(NetMonitorSettings.CheminConfig))
+                        File.Delete(NetMonitorSettings.CheminConfig);
+                }
+                catch (Exception ex)
+                {
+                    CoreLog.Warn("[RESET] Fichier de réglages : " + ex.Message);
+                }
+
+                _settings.Reload();
+                _settings.Save();
+                _engine.ReloadConfig();
+
+                CoreLog.Info($"[RESET] Terminé : {bilan["ipsLiberees"]} IP(s) libérée(s), " +
+                             $"{bilan["fichiersSupprimes"]} fichier(s) supprimé(s), réglages par défaut");
+
+                IpcResponse.Json(server, new
+                {
+                    status = "ok",
+                    ipsLiberees = bilan["ipsLiberees"],
+                    fichiersSupprimes = bilan["fichiersSupprimes"]
+                });
+            }
+            catch (Exception ex)
+            {
+                CoreLog.Error("Erreur HandleResetAll : " + ex.Message);
+                IpcResponse.Error(server, ex.Message);
+            }
+        }
+
+        private void HandleGetAlerts(NamedPipeServerStream server)        {
             try
             {
                 var alerts = _engine.GetAlerts();

@@ -1169,6 +1169,128 @@ namespace NetMonitor.UI
             await RefreshSafe();
         }
 
+        /// <summary>
+        /// Remise à zéro complète. Deux confirmations : la première dit ce qui sera
+        /// effacé, la seconde vérifie qu on a bien lu. Ensuite le service redémarre
+        /// avec ses réglages d usine, et la fenêtre se ferme.
+        /// </summary>
+        private async void btnResetAll_Click(object sender, RoutedEventArgs e)
+        {
+            var textes = new[]
+            {
+                "Remettre NetMonitor dans son état d'installation ?",
+                "",
+                "Cette action est IRRÉVERSIBLE. Elle va :",
+                "  • libérer toutes les IP bloquées et vider les règles NetMonitor du pare-feu",
+                "  • vider l'historique des alertes, l'audit et les intrusions actives",
+                "  • supprimer les fichiers d'état du dossier NetMonitor",
+                "  • remettre tous les réglages à leurs valeurs par défaut",
+                "",
+                "Le serveur web n'est pas touché : port, identifiants et appareils de confiance sont conservés.",
+                "",
+                "Continuer ?"
+            };
+
+            if (Boite.Show(this, Assembler(textes),
+                    LanguageManager.Get("Réinitialisation complète") ?? "Réinitialisation complète",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+
+            string texteSecond = Assembler(new[]
+            {
+                "Êtes-vous certain ?",
+                "",
+                "Les IP bloquées, l'historique et les réglages seront perdus définitivement."
+            });
+
+            if (Boite.Show(this, texteSecond,
+                    LanguageManager.Get("Êtes-vous certain ?") ?? "Êtes-vous certain ?",
+                    MessageBoxButton.YesNo, MessageBoxImage.Error) != MessageBoxResult.Yes)
+                return;
+
+            SetBusy(LanguageManager.Get("Réinitialisation en cours…") ?? "Réinitialisation en cours…");
+
+            ResetAllDto? bilan = null;
+
+            try
+            {
+                bilan = await NetMonitorIpcClient.ResetAllAsync();
+            }
+            catch (Exception ex)
+            {
+                CoreLog.Warn("[RESET] " + ex.Message);
+            }
+
+            ClearBusy();
+
+            if (bilan == null)
+            {
+                Boite.Show(this,
+                    Assembler(new[]
+                    {
+                        "La réinitialisation a échoué.",
+                        "Vérifiez le journal du service."
+                    }),
+                    LanguageManager.Get("NetMonitor") ?? "NetMonitor",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            Boite.Show(this, Assembler(new[]
+                {
+                    string.Format("Réinitialisation terminée : {0} IP(s) libérée(s), {1} fichier(s) supprimé(s).",
+                                  bilan.ipsLiberees, bilan.fichiersSupprimes),
+                    "",
+                    "Le service va redémarrer, et cette fenêtre va se fermer."
+                }),
+                LanguageManager.Get("NetMonitor") ?? "NetMonitor",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+
+            await RedemarrerServiceAsync();
+
+            Application.Current.Shutdown();
+        }
+
+        /// <summary>Assemble des lignes déjà traduites, séparées par des retours à la ligne.</summary>
+        private static string Assembler(string[] lignes)
+            => string.Join("\n", lignes.Select(l =>
+                   string.IsNullOrEmpty(l) ? l : (LanguageManager.Get(l) ?? l)));
+
+        /// <summary>
+        /// Arrête puis relance la tâche planifiée du service. L'arrêt explicite est
+        /// nécessaire : une tâche encore marquée « en cours » refuse de démarrer.
+        /// </summary>
+        private static async Task RedemarrerServiceAsync()
+        {
+            try
+            {
+                await NetMonitorIpcClient.ShutdownAsync();
+            }
+            catch { /* le service s'arrête de lui-même */ }
+
+            await Task.Delay(2000);
+
+            foreach (string argument in new[] { "/End", "/Run" })
+            {
+                try
+                {
+                    using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = "schtasks",
+                        Arguments = $"{argument} /TN \"MCEMonitor_NetMonitorService\"",
+                        CreateNoWindow = true,
+                        UseShellExecute = false
+                    });
+
+                    p?.WaitForExit(5000);
+                }
+                catch (Exception ex)
+                {
+                    CoreLog.Warn("[RESET] schtasks " + argument + " : " + ex.Message);
+                }
+            }
+        }
+
         private async void btnRestoreDefaultPatterns_Click(object sender, RoutedEventArgs e)
         {
             var confirm = Boite.Show(this, 

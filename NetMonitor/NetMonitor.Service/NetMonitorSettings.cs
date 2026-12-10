@@ -13,6 +13,9 @@ namespace NetMonitor.Service
         );
 
         private static readonly string ConfigPath = Path.Combine(ConfigFolder, "NetMonitor.config");
+
+        /// <summary>Chemin du fichier de réglages, pour qui doit le supprimer.</summary>
+        public static string CheminConfig => ConfigPath;
         private static readonly string WebConfigPath = Path.Combine(ConfigFolder, "NetMonitor.web.config");
 
         // ============================================================

@@ -161,11 +161,18 @@ namespace NetMonitor.UI
 
     /// <summary>Résultat d'une réanalyse des blocages existants.</summary>
     public class ReevaluationReportDto
-    {
-        public int analysed        { get; set; }
+    {        public int analysed        { get; set; }
         public int reclassified    { get; set; }
         public int manualOverrides { get; set; }
         public List<ObsoleteBlockDto> obsolete { get; set; } = new();
+    }
+
+    /// <summary>Résultat d'une réinitialisation complète.</summary>
+    public class ResetAllDto
+    {
+        public string status            { get; set; } = "";
+        public int    ipsLiberees       { get; set; }
+        public int    fichiersSupprimes { get; set; }
     }
 
     public class BlockedIpRetryDto
@@ -546,6 +553,18 @@ namespace NetMonitor.UI
 
         public static async Task<bool> ClearBlockedIpRetriesAsync()
             => IsOk(await SendCommand("clear-blocked-retries"));
+
+        /// <summary>
+        /// Réinitialisation complète : IP libérées, historiques vidés, fichiers d état
+        /// supprimés, réglages d usine. Le serveur web n est pas touché.
+        /// Renvoie le bilan, ou null si le service n a pas répondu.
+        /// </summary>
+        public static async Task<ResetAllDto?> ResetAllAsync()
+            => Deserialize<ResetAllDto>(await SendCommand("reset-all", LONG_TIMEOUT_MS));
+
+        /// <summary>Demande l arrêt du service. Il sort de lui-même en une seconde.</summary>
+        public static async Task<bool> ShutdownAsync()
+            => IsOk(await SendCommand("shutdown"));
             
         public static async Task<bool> RemoveWhitelistEntryAsync(string path)
             => IsOk(await SendCommand($"unwhitelist-process {path}"));

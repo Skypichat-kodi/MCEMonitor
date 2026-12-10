@@ -3128,7 +3128,31 @@
                                             <TextBlock Text="↺" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="{loc:Tr 'Net.RestorePatterns'}" VerticalAlignment="Center"/>
                                         </StackPanel>
-                                    </Button>                                    
+                                    </Button>
+
+                                    <Button x:Name="btnResetAll"
+                                            Width="320" Height="34"
+                                            HorizontalAlignment="Left"
+                                            Margin="0,8,0,0"
+                                            Click="btnResetAll_Click"
+                                            ToolTip="{loc:Tr 'Net.ResetAllTooltip'}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                <Setter Property="Background" Value="{StaticResource BoutonRougeFond}"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource BoutonRougeBordure}"/>
+                                                <Setter Property="Foreground" Value="{StaticResource BoutonRougeTexte}"/>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource BoutonRougeSurvol}"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="⚠" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{loc:Tr 'Restaurer les paramètres par défaut'}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
                             </Border>
 
