@@ -469,7 +469,7 @@
                                         <Grid Margin="0,0,0,4">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="180" />
-                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="112" />
                                                 <ColumnDefinition Width="260" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
@@ -482,7 +482,7 @@
                                         <Grid Margin="0,0,0,8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="180" />
-                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="112" />
                                                 <ColumnDefinition Width="260" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
@@ -517,7 +517,7 @@
                                         <Grid Margin="0,0,0,8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="180" />
-                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="112" />
                                                 <ColumnDefinition Width="260" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
@@ -552,7 +552,7 @@
                                         <Grid Margin="0,0,0,8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="180" />
-                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="112" />
                                                 <ColumnDefinition Width="260" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
@@ -587,7 +587,7 @@
                                         <Grid Margin="0,0,0,8">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="180" />
-                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="112" />
                                                 <ColumnDefinition Width="260" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
