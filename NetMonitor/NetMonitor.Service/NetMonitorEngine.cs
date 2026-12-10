@@ -2732,6 +2732,22 @@ namespace NetMonitor.Service
                 // sévérité Bot, qui existait sans jamais servir.
                 bool estGoogle = _googleRanges?.IsGoogleIp(evt.RemoteIp!) == true;
 
+                // « Comme Google » : dans les plages de Google, mais absent de sa liste
+                // officielle. C'est là que se cachent les machines de Google Cloud —
+                // elles n'ont aucune raison d'être blanchies. Critique, et bloquée comme
+                // n'importe quelle autre IP de liste noire : couper une adresse Google
+                // ne casse rien sur cette machine.
+                if (!estGoogle && FirewallHelper.IsGoogleIp(evt.RemoteIp!))
+                {
+                    evt.Severity = Severity.Critical;
+                    evt.Message = $"[À VÉRIFIER] {evt.Message}";
+                    evt.TrustReason = "Ressemble à Google mais absente de la liste officielle";
+
+                    CoreLog.Warn($"[GOOGLE-SUSPECT] {evt.RemoteIp} → Critical, à vérifier");
+                    // ↓ Continue : alerte, puis blocage si les réglages le demandent
+                }
+                else
+                {
                 evt.Severity = estGoogle ? Severity.Bot : Severity.Safe;
                 evt.Message = estGoogle ? $"[BOT] {evt.Message}" : $"[WHITELIST] {evt.Message}";
                 evt.TrustReason = estGoogle
@@ -2751,6 +2767,7 @@ namespace NetMonitor.Service
                     ? $"[FILTRÉ] {evt.RemoteIp} → Bot (google officiel)"
                     : $"[FILTRÉ] {evt.RemoteIp} → Safe (autre IP critique)");
                 return;
+                }
             }
 
             // --- 3. BLOCAGE AUTOMATIQUE (si activé) ---

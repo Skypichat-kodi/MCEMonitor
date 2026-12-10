@@ -65,7 +65,9 @@ namespace NetMonitor.Service
             "1.0.0.0/24"
         };
 
-        // Plages critiques NON-Microsoft (Google, Cloudflare, privé)
+        // Plages critiques NON-Microsoft : Cloudflare et réseau local. Google en est
+        // sorti — il a sa propre liste plus haut, et ses adresses doivent pouvoir être
+        // bloquées quand elles ressemblent à du Google sans en être.
         private static readonly string[] OtherCriticalNetworks = new[]
         {
             "127.0.0.0/8", 
@@ -73,11 +75,6 @@ namespace NetMonitor.Service
             "172.16.0.0/12", 
             "192.168.0.0/16", 
             "169.254.0.0/16",
-            "142.250.0.0/15", 
-            "172.217.0.0/16", 
-            "216.58.192.0/19", 
-            "74.125.0.0/16", 
-            "173.194.0.0/16",
             "104.16.0.0/12", 
             "172.64.0.0/13", 
             "1.1.1.0/24", 
