@@ -304,6 +304,8 @@ namespace NetMonitor.UI
         {
             InitializeComponent();
 
+            SurveillerReglages();
+
             string[] args = Environment.GetCommandLineArgs();
             if (args.Length < 2 || args[1] != "--from-mcem")
             {
@@ -1248,8 +1250,7 @@ namespace NetMonitor.UI
 
             // Le service se relance de lui-même : l interface n a pas les droits
             // pour piloter sa tâche planifiée, qui tourne en SYSTEM.
-            if (!await AttendreServiceAsync())
-            {
+            if (!await AttendreServiceAsync())            {
                 Boite.Show(this, Assembler(new[]
                     {
                         "Le service n a pas répondu après la réinitialisation.",
@@ -1258,6 +1259,10 @@ namespace NetMonitor.UI
                     LanguageManager.Get("NetMonitor") ?? "NetMonitor",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
+
+            // Réinitialisation demandée : la fermeture est voulue, elle ne doit pas
+            // être bloquée par un avertissement de modifications non enregistrées.
+            _fermetureVoulue = true;
 
             Application.Current.Shutdown();
         }
@@ -1870,8 +1875,67 @@ namespace NetMonitor.UI
             await RefreshWhitelistAsync();
         }
 
+        /// <summary>
+        /// Vrai dès qu une saisie a eu lieu dans l onglet Réglages depuis le dernier
+        /// enregistrement. Sert à prévenir avant de fermer.
+        /// </summary>
+        private bool _reglagesModifies;
+
+        /// <summary>Faux pendant le remplissage des contrôles, qui n est pas une saisie.</summary>
+        private bool _surveillerReglages;
+
+        /// <summary>Vrai quand la fermeture est voulue par le programme, pas par l utilisateur.</summary>
+        private bool _fermetureVoulue;
+
+        /// <summary>
+        /// Écoute les modifications de l onglet Réglages. Les événements de WPF sont
+        /// routés : un seul branchement sur le conteneur suffit pour tous ses enfants,
+        /// présents et à venir.
+        /// </summary>
+        private void SurveillerReglages()
+        {
+            ZoneReglages.AddHandler(TextBox.TextChangedEvent,
+                new TextChangedEventHandler((_, _) => MarquerModifie()));
+
+            ZoneReglages.AddHandler(System.Windows.Controls.Primitives.ToggleButton.CheckedEvent,
+                new RoutedEventHandler((_, _) => MarquerModifie()));
+
+            ZoneReglages.AddHandler(System.Windows.Controls.Primitives.ToggleButton.UncheckedEvent,
+                new RoutedEventHandler((_, _) => MarquerModifie()));
+
+            ZoneReglages.AddHandler(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent,
+                new SelectionChangedEventHandler((_, _) => MarquerModifie()));
+        }
+
+        private void MarquerModifie()
+        {
+            if (_surveillerReglages) _reglagesModifies = true;
+        }
+
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            base.OnClosing(e);
+
+            if (_fermetureVoulue || !_reglagesModifies) return;
+
+            var choix = Boite.Show(this,
+                Assembler(new[]
+                {
+                    "Des modifications ont été effectuées.",
+                    "Veuillez sauvegarder avant de fermer. Voulez-vous tout de même fermer ?"
+                }),
+                LanguageManager.Get("Modifications non enregistrées") ?? "Modifications non enregistrées",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+            if (choix != MessageBoxResult.Yes)
+                e.Cancel = true;
+        }
+
         private async void LoadSettings()
         {
+            // Le remplissage des contrôles ne doit pas passer pour une saisie.
+            _surveillerReglages = false;
+
             try
             {
                 var cfg = await NetMonitorIpcClient.GetConfig();
@@ -2010,6 +2074,12 @@ namespace NetMonitor.UI
             catch (Exception ex)
             {
                 CoreLog.Error($"LoadSettings : {ex.Message}");
+            }
+            finally
+            {
+                // Les contrôles sont remplis : à partir d ici, toute saisie compte.
+                _reglagesModifies = false;
+                _surveillerReglages = true;
             }
         }
 
@@ -2223,6 +2293,10 @@ namespace NetMonitor.UI
                 _lastConfigSize      = fi.Length;
 
                 bool reloaded = await NetMonitorIpcClient.ReloadConfigAsync();
+
+                // Ce qui est à l écran est désormais à l abri : plus rien à signaler
+                // à la fermeture.
+                _reglagesModifies = false;
 
                 Boite.Show(this, 
                     reloaded
@@ -3333,6 +3407,9 @@ namespace NetMonitor.UI
 
         private void AddPatternToGrid(DataGrid grid)
         {
+            // Un ajout de ligne ne leve aucun evenement route : on le signale ici.
+            MarquerModifie();
+
             var list = grid.ItemsSource as List<PatternRow> ?? new List<PatternRow>();
             var newRow = new PatternRow { Value = "" };
             list.Add(newRow);
