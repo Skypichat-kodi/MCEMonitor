@@ -2746,6 +2746,20 @@ namespace NetMonitor.Service
                     CoreLog.Warn($"[GOOGLE-SUSPECT] {evt.RemoteIp} → Critical, à vérifier");
                     // ↓ Continue : alerte, puis blocage si les réglages le demandent
                 }
+                else if (estGoogle && _settings.BlockBots)
+                {
+                    // Le réglage demande de bloquer les robots officiels. Jusqu ici ils
+                    // étaient classés puis oubliés dans l'audit, sans jamais atteindre le
+                    // blocage : la case cochée ne produisait rien. Ils suivent désormais
+                    // le chemin commun, et le pare-feu les reçoit.
+                    evt.Severity = Severity.Bot;
+                    evt.Message = $"[BOT] {evt.Message}";
+                    evt.TrustReason = "Robot officiel Google — blocage demandé par les réglages";
+                    evt.TrustedList = "Google";
+
+                    CoreLog.Info($"[BOT] {evt.RemoteIp} → blocage demandé par les réglages");
+                    // ↓ Continue vers le blocage automatique
+                }
                 else
                 {
                 evt.Severity = estGoogle ? Severity.Bot : Severity.Safe;
