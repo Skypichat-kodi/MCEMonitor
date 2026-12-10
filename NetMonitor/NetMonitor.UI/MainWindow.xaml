@@ -3156,12 +3156,12 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Bouton Enregistrer -->
+                            <!-- Bouton Enregistrer, à droite et détaché de la zone rouge -->
                             <Button Content="{loc:Tr 'Enregistrer les réglages'}"
                                     Width="220"
                                     Height="35"
-                                    Margin="0,10,0,0"
-                                    HorizontalAlignment="Left"
+                                    Margin="0,28,0,0"
+                                    HorizontalAlignment="Right"
                                     Click="btnSaveSettings_Click"
                                     ToolTip="{loc:Tr 'Enregistrer les réglages dans NetMonitor.config'}"/>
 
