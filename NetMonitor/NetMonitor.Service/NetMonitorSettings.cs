@@ -393,6 +393,27 @@ namespace NetMonitor.Service
             catch (Exception ex) { CoreLog.Write("Erreur SaveWeb NetMonitorSettings : " + ex.Message); }
         }
 
+        /// <summary>
+        /// Remet tous les réglages à leurs valeurs d'usine, sauf le serveur web.
+        ///
+        /// Reload() seul ne suffit pas : il n'applique que les clés présentes dans
+        /// le fichier. Fichier supprimé, il ne change rien — puis Save() réécrit les
+        /// anciennes valeurs. On écrit donc d'abord un fichier d'usine, puis on le
+        /// relit : chaque champ est repris, un par un.
+        /// </summary>
+        public void RestaurerDefauts()
+        {
+            try
+            {
+                if (File.Exists(ConfigPath))
+                    File.Delete(ConfigPath);
+            }
+            catch { /* le Save() ci-dessous réécrira de toute façon */ }
+
+            new NetMonitorSettings().Save();
+            Reload();
+        }
+
         public void Reload()
         {
             try

@@ -404,21 +404,10 @@ namespace NetMonitor.Service.Ipc
             {
                 var bilan = _engine.ReinitialiserTout();
 
-                // Le fichier de réglages disparaît avec les autres : Reload() relit
-                // donc les valeurs d'usine dans l'instance que le moteur connaît,
-                // puis Save() les écrit sur disque.
-                try
-                {
-                    if (File.Exists(NetMonitorSettings.CheminConfig))
-                        File.Delete(NetMonitorSettings.CheminConfig);
-                }
-                catch (Exception ex)
-                {
-                    CoreLog.Warn("[RESET] Fichier de réglages : " + ex.Message);
-                }
-
-                _settings.Reload();
-                _settings.Save();
+                // Les réglages repartent des valeurs d'usine. RestaurerDefauts()
+                // écrit un fichier neuf puis le relit : supprimer le fichier seul ne
+                // changeait rien, Reload() n'appliquant que les clés présentes.
+                _settings.RestaurerDefauts();
                 _engine.ReloadConfig();
 
                 CoreLog.Info($"[RESET] Terminé : {bilan["ipsLiberees"]} IP(s) libérée(s), " +
@@ -429,6 +418,36 @@ namespace NetMonitor.Service.Ipc
                     status = "ok",
                     ipsLiberees = bilan["ipsLiberees"],
                     fichiersSupprimes = bilan["fichiersSupprimes"]
+                });
+
+                // L'interface tourne sans élévation : « schtasks /Run » lui serait
+                // refusé, et le service tourne en SYSTEM. Il se relance donc lui-même.
+                // Le mutex d'instance unique n'est rendu qu'à la sortie : la relance
+                // patiente trois secondes, le temps que ce processus disparaisse.
+                Task.Delay(600).ContinueWith(_ =>
+                {
+                    try
+                    {
+                        string? exe = Environment.ProcessPath;
+
+                        if (!string.IsNullOrEmpty(exe))
+                        {
+                            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe",
+                                $"/c ping -n 4 127.0.0.1 >nul & start \"\" \"{exe}\"")
+                            {
+                                CreateNoWindow = true,
+                                UseShellExecute = false
+                            });
+
+                            CoreLog.Info("[RESET] Relance du service programmée.");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        CoreLog.Warn("[RESET] Relance impossible : " + ex.Message);
+                    }
+
+                    Environment.Exit(0);
                 });
             }
             catch (Exception ex)

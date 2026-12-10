@@ -1241,55 +1241,51 @@ namespace NetMonitor.UI
                     string.Format("Réinitialisation terminée : {0} IP(s) libérée(s), {1} fichier(s) supprimé(s).",
                                   bilan.ipsLiberees, bilan.fichiersSupprimes),
                     "",
-                    "Le service va redémarrer, et cette fenêtre va se fermer."
+                    "Le service redémarre. Cette fenêtre va se fermer."
                 }),
                 LanguageManager.Get("NetMonitor") ?? "NetMonitor",
                 MessageBoxButton.OK, MessageBoxImage.Information);
 
-            await RedemarrerServiceAsync();
+            // Le service se relance de lui-même : l interface n a pas les droits
+            // pour piloter sa tâche planifiée, qui tourne en SYSTEM.
+            if (!await AttendreServiceAsync())
+            {
+                Boite.Show(this, Assembler(new[]
+                    {
+                        "Le service n a pas répondu après la réinitialisation.",
+                        "Démarrez-le depuis MCEMonitor, ou redémarrez la machine."
+                    }),
+                    LanguageManager.Get("NetMonitor") ?? "NetMonitor",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
 
             Application.Current.Shutdown();
+        }
+
+        /// <summary>
+        /// Attend le retour du service, qui se relance lui-même après la
+        /// réinitialisation. Trente secondes suffisent largement.
+        /// </summary>
+        private static async Task<bool> AttendreServiceAsync()
+        {
+            for (int essai = 0; essai < 30; essai++)
+            {
+                await Task.Delay(1000);
+
+                try
+                {
+                    if (await NetMonitorIpcClient.GetStatus() != null) return true;
+                }
+                catch { /* pas encore revenu */ }
+            }
+
+            return false;
         }
 
         /// <summary>Assemble des lignes déjà traduites, séparées par des retours à la ligne.</summary>
         private static string Assembler(string[] lignes)
             => string.Join("\n", lignes.Select(l =>
                    string.IsNullOrEmpty(l) ? l : (LanguageManager.Get(l) ?? l)));
-
-        /// <summary>
-        /// Arrête puis relance la tâche planifiée du service. L'arrêt explicite est
-        /// nécessaire : une tâche encore marquée « en cours » refuse de démarrer.
-        /// </summary>
-        private static async Task RedemarrerServiceAsync()
-        {
-            try
-            {
-                await NetMonitorIpcClient.ShutdownAsync();
-            }
-            catch { /* le service s'arrête de lui-même */ }
-
-            await Task.Delay(2000);
-
-            foreach (string argument in new[] { "/End", "/Run" })
-            {
-                try
-                {
-                    using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                    {
-                        FileName = "schtasks",
-                        Arguments = $"{argument} /TN \"MCEMonitor_NetMonitorService\"",
-                        CreateNoWindow = true,
-                        UseShellExecute = false
-                    });
-
-                    p?.WaitForExit(5000);
-                }
-                catch (Exception ex)
-                {
-                    CoreLog.Warn("[RESET] schtasks " + argument + " : " + ex.Message);
-                }
-            }
-        }
 
         private async void btnRestoreDefaultPatterns_Click(object sender, RoutedEventArgs e)
         {
