@@ -2755,9 +2755,91 @@ namespace MCEMonitor.UI
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
 
+            // Une machine retirée laisse ses noms dans la zone : ils pointent toujours
+            // vers cette IP, mais Caddy ne les sert plus. Le nom se déduisant de la
+            // machine, on sait exactement lesquels lui appartenaient — et on ne propose
+            // que ceux-là.
+            await ProposerSuppressionDnsAsync(serveursAvant, enregistree);
+
             int modules = _serveursSupplementaires.Sum(s => s.Modules.Count);
 
             CoreLog.Info("HTTPS", $"Autres serveurs : {_serveursSupplementaires.Count} machine(s), {modules} module(s) enregistré(s).");
+        }
+
+        /// <summary>
+        /// Propose de supprimer les noms DNS des machines qui viennent de quitter la
+        /// liste. Le nom d'un module se déduit de la machine — préfixe-machine — donc
+        /// on sait exactement ce qu'elle avait : rien n'est deviné, et aucun autre
+        /// enregistrement de la zone n'est concerné.
+        /// </summary>
+        private async Task ProposerSuppressionDnsAsync(
+            List<Partage.ServeurSupplementaire> avant,
+            Partage.HttpsConfig config)
+        {
+            var retirees = avant
+                .Where(a => !_serveursSupplementaires.Any(n =>
+                    string.Equals(n.Machine, a.Machine, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+            if (retirees.Count == 0) return;
+
+            string domaine = config.Domaine.Trim().TrimEnd('.').ToLowerInvariant();
+
+            var noms = retirees
+                .SelectMany(s => s.Modules.Select(m =>
+                    ($"{Partage.GenerateurCaddyfile.Slug(m.Module)}-{Partage.GenerateurCaddyfile.Slug(s.Machine)}",
+                     s.Machine)))
+                .DistinctBy(x => x.Item1, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (noms.Count == 0) return;
+
+            string liste = string.Join("\n", noms.Select(n =>
+                domaine.Length > 0 ? $"  • {n.Item1}.{domaine}" : $"  • {n.Item1}"));
+
+            string machines = string.Join(", ", retirees.Select(r => r.Machine));
+
+            var choix = Boite.Show(this,
+                string.Format(LanguageManager.Get("Machine retirée : {0}.\n\n")
+                                  ?? "Machine retirée : {0}.\n\n", machines) +
+                (LanguageManager.Get("Ses noms DNS sont encore dans la zone, et pointent vers cette IP sans que la passerelle ne les serve plus.\n\n")
+                    ?? "Ses noms DNS sont encore dans la zone, et pointent vers cette IP sans que la passerelle ne les serve plus.\n\n") +
+                liste + "\n\n" +
+                (LanguageManager.Get("Les supprimer ?")
+                    ?? "Les supprimer ?"),
+                LanguageManager.Get("Noms DNS de la machine retirée") ?? "Noms DNS de la machine retirée",
+                MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+            if (choix != MessageBoxResult.Yes) return;
+
+            try
+            {
+                var journal = new List<string>();
+
+                var supprimes = await Partage.GestionnaireDdns.SupprimerAsync(
+                    noms.Select(n => n.Item1),
+                    new Progress<string>(ligne => journal.Add(ligne)),
+                    System.Threading.CancellationToken.None);
+
+                foreach (string ligne in journal)
+                    CoreLog.Info("DDNS", ligne);
+
+                Boite.Show(this,
+                    string.Format(LanguageManager.Get("{0} enregistrement(s) DNS supprimé(s).")
+                                  ?? "{0} enregistrement(s) DNS supprimé(s).", supprimes.Count),
+                    LanguageManager.Get("Accès distant") ?? "Accès distant",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                CoreLog.Warn("DDNS", "Suppression : " + ex.Message);
+
+                Boite.Show(this,
+                    (LanguageManager.Get("Suppression DNS impossible :") ?? "Suppression DNS impossible :")
+                        + " " + ex.Message,
+                    LanguageManager.Get("Accès distant") ?? "Accès distant",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         /// <summary>

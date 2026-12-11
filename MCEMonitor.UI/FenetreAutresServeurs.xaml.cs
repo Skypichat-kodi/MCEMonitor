@@ -347,6 +347,30 @@ namespace MCEMonitor.UI
                 pile.Children.Add(ligne);
             }
 
+            // --- Retirer cette machine de la liste ---
+            // Sans ce bouton, une machine déclarée ne pouvait plus jamais partir :
+            // décocher tous ses modules faisait refuser l'enregistrement, et vider
+            // l'adresse aussi. La liste ne pouvait donc que s'allonger.
+            var ligneSuppression = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Margin = new Thickness(0, 8, 0, 0)
+            };
+
+            var supprimer = new Button
+            {
+                Content = L("Supprimer cette machine"),
+                Style   = StyleDe("BoutonSecondaire"),
+                Height  = 26,
+                Padding = new Thickness(12, 0, 12, 0),
+                ToolTip = L("Retire la machine de la liste. Ses noms DNS seront proposés à la suppression à l'enregistrement.")
+            };
+            supprimer.Click += (_, _) => RetirerBloc(bloc);
+
+            ligneSuppression.Children.Add(supprimer);
+            pile.Children.Add(ligneSuppression);
+
             racine.Child = pile;
             bloc.Conteneur = racine;
 
@@ -366,6 +390,13 @@ namespace MCEMonitor.UI
             ZoneServeurs.Children.Add(racine);
 
             MettreAJourApercu(bloc);
+        }
+
+        /// <summary>Retire un bloc de la fenêtre et de la liste qu'elle renverra.</summary>
+        private void RetirerBloc(Bloc bloc)
+        {
+            _blocs.Remove(bloc);
+            ZoneServeurs.Children.Remove(bloc.Conteneur);
         }
 
         private TextBlock Etiquette(string texte, double largeur) => new()

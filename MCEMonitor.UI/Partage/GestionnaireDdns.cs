@@ -188,5 +188,60 @@ namespace MCEMonitor.UI.Partage
                     $"Création refusée : {(int)reponse.StatusCode} "
                     + (await reponse.Content.ReadAsStringAsync(jeton)));
         }
+
+        /// <summary>
+        /// Supprime les enregistrements A des hôtes donnés — les noms d'une machine
+        /// qu'on vient de retirer de la liste. Seuls les noms fournis sont touchés :
+        /// un sous-domaine qui appartient à autre chose n'est jamais concerné, et un
+        /// nom absent de la zone est simplement ignoré.
+        /// Renvoie les noms effectivement supprimés.
+        /// </summary>
+        public static async Task<List<string>> SupprimerAsync(
+            IEnumerable<string> hotes, IProgress<string>? journal, CancellationToken jeton)
+        {
+            var supprimes = new List<string>();
+
+            var config = HttpsConfig.Charger();
+
+            if (!config.Actif || string.IsNullOrWhiteSpace(config.Domaine))
+                return supprimes;
+
+            string? token = LireToken(config);
+            if (token == null)
+                throw new InvalidOperationException("Aucun jeton d'API n'est enregistré pour ce fournisseur.");
+
+            string zone = config.Domaine.Trim().TrimEnd('.').ToLowerInvariant();
+
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+            var enregistrements = await LireEnregistrementsAAsync(client, zone, jeton);
+
+            foreach (string hote in hotes.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                if (!enregistrements.TryGetValue(hote, out var existant))
+                {
+                    journal?.Report($"{hote} : aucun enregistrement A, rien à supprimer");
+                    continue;
+                }
+
+                var reponse = await client.DeleteAsync($"{ApiZones}/{zone}/records/{existant.Id}", jeton);
+
+                if (!reponse.IsSuccessStatusCode)
+                {
+                    journal?.Report($"{hote} : suppression refusée ({(int)reponse.StatusCode})");
+                    continue;
+                }
+
+                journal?.Report($"{hote} : enregistrement A supprimé");
+                supprimes.Add(hote);
+            }
+
+            if (supprimes.Count > 0)
+                CoreLog.Info("DDNS", $"{supprimes.Count} enregistrement(s) A supprimé(s) : " +
+                                     string.Join(", ", supprimes));
+
+            return supprimes;
+        }
     }
 }
