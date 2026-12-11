@@ -195,6 +195,18 @@ namespace MCEMonitor.UI.Partage
                 // qu'un navigateur accepte ensuite une connexion en clair.
                 lignes.Add("\theader Strict-Transport-Security \"max-age=31536000; includeSubDomains\"");
 
+                // Ces sous-domaines ne sont pas destinés au référencement : personne
+                // n'a rien à y chercher, et l'interface est derrière un mot de passe.
+                // L'en-tête vaut pour toutes les pages, robots.txt pour les robots qui
+                // le lisent d'abord.
+                lignes.Add("");
+                lignes.Add("\theader X-Robots-Tag \"noindex, nofollow, noarchive\"");
+                lignes.Add("");
+                lignes.Add("\trespond /robots.txt <<ROBOTS");
+                lignes.Add("User-agent: *");
+                lignes.Add("Disallow: /");
+                lignes.Add("ROBOTS 200");
+
                 lignes.Add("}");
                 lignes.Add("");
             }
