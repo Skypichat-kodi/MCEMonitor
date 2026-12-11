@@ -2722,52 +2722,16 @@ namespace NetMonitor.Service
                     // ↓ Continue vers les intrusions actives
                 }
             }
-            // --- 2c. Autres IP critiques (Google / Cloudflare / privé) ---
+            // --- 2c. IP critiques restantes (Cloudflare, réseau local) ---
+            // Google n'est plus ici : ses plages ont leur propre liste, et ses adresses
+            // doivent pouvoir être bloquées. Elles sont classées par SeverityScorer —
+            // Bot pour un robot officiel, Critical sinon — puis suivent le chemin
+            // commun, ce qui rend enfin le drapeau Bot visible et blocable.
             else if (!string.IsNullOrWhiteSpace(evt.RemoteIp) && FirewallHelper.IsCriticalIp(evt.RemoteIp))
             {
-                // Toutes ces IP restent hors détection, mais elles n ont pas la même
-                // nature : une IP de la liste Google officielle est un robot officiel,
-                // pas une « IP de confiance » au sens de Cloudflare ou du réseau local.
-                // Les distinguer évite le fourre-tout Safe et rend enfin lisible la
-                // sévérité Bot, qui existait sans jamais servir.
-                bool estGoogle = _googleRanges?.IsGoogleIp(evt.RemoteIp!) == true;
-
-                // « Comme Google » : dans les plages de Google, mais absent de sa liste
-                // officielle. C'est là que se cachent les machines de Google Cloud —
-                // elles n'ont aucune raison d'être blanchies. Critique, et bloquée comme
-                // n'importe quelle autre IP de liste noire : couper une adresse Google
-                // ne casse rien sur cette machine.
-                if (!estGoogle && FirewallHelper.IsGoogleIp(evt.RemoteIp!))
-                {
-                    evt.Severity = Severity.Critical;
-                    evt.Message = $"[À VÉRIFIER] {evt.Message}";
-                    evt.TrustReason = "Ressemble à Google mais absente de la liste officielle";
-
-                    CoreLog.Warn($"[GOOGLE-SUSPECT] {evt.RemoteIp} → Critical, à vérifier");
-                    // ↓ Continue : alerte, puis blocage si les réglages le demandent
-                }
-                else if (estGoogle && _settings.BlockBots)
-                {
-                    // Le réglage demande de bloquer les robots officiels. Jusqu ici ils
-                    // étaient classés puis oubliés dans l'audit, sans jamais atteindre le
-                    // blocage : la case cochée ne produisait rien. Ils suivent désormais
-                    // le chemin commun, et le pare-feu les reçoit.
-                    evt.Severity = Severity.Bot;
-                    evt.Message = $"[BOT] {evt.Message}";
-                    evt.TrustReason = "Robot officiel Google — blocage demandé par les réglages";
-                    evt.TrustedList = "Google";
-
-                    CoreLog.Info($"[BOT] {evt.RemoteIp} → blocage demandé par les réglages");
-                    // ↓ Continue vers le blocage automatique
-                }
-                else
-                {
-                evt.Severity = estGoogle ? Severity.Bot : Severity.Safe;
-                evt.Message = estGoogle ? $"[BOT] {evt.Message}" : $"[WHITELIST] {evt.Message}";
-                evt.TrustReason = estGoogle
-                    ? "Robot officiel Google (liste officielle)"
-                    : "IP de confiance (Cloudflare / réseau local)";
-                evt.TrustedList = estGoogle ? "Google" : null;
+                evt.Severity = Severity.Safe;
+                evt.Message = $"[WHITELIST] {evt.Message}";
+                evt.TrustReason = "IP de confiance (Cloudflare / réseau local)";
 
                 lock (_alertsLock)
                 {
@@ -2777,11 +2741,8 @@ namespace NetMonitor.Service
                 SaveAudit();
 
                 _geoIp?.ResolveInBackground(evt.RemoteIp);
-                CoreLog.Debug(estGoogle
-                    ? $"[FILTRÉ] {evt.RemoteIp} → Bot (google officiel)"
-                    : $"[FILTRÉ] {evt.RemoteIp} → Safe (autre IP critique)");
+                CoreLog.Debug($"[FILTRÉ] {evt.RemoteIp} → Safe (IP critique de confiance)");
                 return;
-                }
             }
 
             // --- 3. BLOCAGE AUTOMATIQUE (si activé) ---
