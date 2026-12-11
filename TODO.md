@@ -166,6 +166,80 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-10 et 11 — NetMonitor : blocages, réinitialisation, règles d'IP
+
+**Une tempête dans le journal.** Une IP d'une plage critique ne peut pas être bloquée : chaque
+paquet d'un scan relançait pourtant la tentative, et deux lignes partaient à chaque fois. Un seul
+scan a produit des centaines de lignes en une seconde. Un **anti-rebond de dix minutes** met
+désormais l'IP en quarantaine après un refus : plus de tentative, plus d'alerte, plus de ligne.
+Le drapeau est lu **avant** la tentative, sinon le premier événement — celui qu'on veut garder —
+disparaissait aussi.
+
+**Un bouton de réinitialisation complète**, troisième de la zone rouge. Deux confirmations : la
+première énumère ce qui sera effacé, la seconde demande « Êtes-vous certain ? ». Côté service, la
+libération du pare-feu passe en premier — une fois les fichiers supprimés, plus rien ne dirait
+quelles règles retirer — puis les historiques, les fichiers d'état, et les réglages.
+
+Trois défauts trouvés au premier essai, tous corrigés :
+
+- le fichier de réglages n'était pas remis à zéro : `Reload()` n'applique que les clés **présentes**
+  dans le fichier, donc le supprimer ne changeait rien, et `Save()` réécrivait les anciennes
+  valeurs. `RestaurerDefauts()` écrit un fichier d'usine puis le relit champ par champ ;
+- le service ne redémarrait pas : l'interface est déclarée `asInvoker`, et `schtasks /Run` sur une
+  tâche SYSTEM lui est refusé — l'erreur était avalée. Le service se relance **lui-même**, par un
+  `cmd` qui patiente trois secondes : le mutex d'instance unique n'est rendu qu'à la sortie ;
+- l'interface n'arrête plus rien : elle attend que le service réponde, jusqu'à trente secondes.
+
+**Deux choses épargnées** par la réinitialisation : les trois caches de plages (Microsoft, Google,
+Amazon) — des listes téléchargées, pas un état — et `trusted_devices.json`, qui appartient au serveur
+web.
+
+**Les règles d'IP, remises d'aplomb.** « Microsoft like » veut dire « qui ressemble à Microsoft » :
+
+- dans la liste officielle → `Safe`, le trafic passe, l'affaire est classée ;
+- ressemblant mais absent → `Critical`, rouge, `[À VÉRIFIER]`, **jamais bloqué** (couper un bloc
+  Microsoft emporterait Windows Update) ;
+- idem pour Google, **mais bloqué** : Google Cloud héberge quantité de machines d'attaquants, et
+  couper une adresse Google ne casse rien ici.
+
+**Le réglage « Bloquer les robots officiels » ne marchait pas.** Les plages Google figuraient dans la
+liste des IP critiques, celle qui interdit tout blocage : la case ne pouvait rien produire. Elles en
+sont sorties, et le drapeau `Bot` — calculé deux fois, puis jeté par la branche qui l'interceptait —
+apparaît enfin dans le tableau.
+
+**Une inversion à ne pas refaire.** Les deux branches ont d'abord été écrites à l'envers : les IP
+douteuses blanchies en `Safe`, les vraies Microsoft en rouge. Rien n'a été poussé ni compilé, mais
+la leçon reste : sur une règle de sécurité, reformuler ce qu'on a compris avant d'écrire.
+
+**Retouches d'interface** : la colonne des ports de l'onglet HTTPS débordait de douze pixels sur
+l'adresse publiée (90 → 112) ; « Enregistrer les réglages » passe à droite, loin du rouge ; et
+fermer NetMonitor avec des réglages modifiés demande désormais confirmation, par les événements
+routés de WPF plutôt qu'un branchement par champ.
+
+**RomMonitor Tray** : l'avertissement affichait `romok.png`, la disquette saine, faute d'avoir
+embarqué `hdd-warning.png` — présent dans les ressources communes mais jamais copié dans le projet.
+Corrigé, avec un premier contrôle de sévérité dès le démarrage.
+
+**Commits** : `17a4fec`, `3f7c62b`, `7e62696`, `96497ad`, `f0271a6`, `bca54cf`, `6dc365b`,
+`269e89c`, `dec5f8e`, `6b98887`, `ef43901`.
+
+### Session 2026-12-09 (soir) — le texte se détache du fond animé
+
+Le champ de points passait sous les paragraphes. La colonne de texte reçoit un **panneau
+translucide** avec flou d'arrière-plan : le fond est adouci derrière elle, et seulement derrière
+elle.
+
+Le réglage s'est fait par touches, chaque essai repoussé : 0,55 d'opacité, puis 0,38, 0,22, 0,05,
+et finalement **aucun fond** — seuls le flou et une ombre sous les lettres tenaient le contraste.
+Le bandeau suivit le même chemin jusqu'au halo : `blur(12px) brightness(1.3)`, assez de flou pour
+fondre les points, assez de luminosité pour que la lueur ne s'éteigne pas.
+
+Deux constats utiles : flouter davantage **assombrit** au lieu d'éclairer, et `brightness()` est le
+seul levier qui ravive ce que le flou a étalé.
+
+**Commits** : `4ca6fe2`, `1ef6583`, `d358889`, `bad6e7f`, `f54c0e1`, `0abb28b`, `8d040f2`,
+`9230abf`, `c69cf9f`, `58d1c70`, `86a2ce6`, `4ce69a2`, `00efa77`.
+
 ### Session 2026-12-09 — HTTPS forcé, DNS immédiat, ports occupés
 
 **Le site n'accepte plus le HTTP.** La case « Enforce HTTPS » s'était décochée lors de la
