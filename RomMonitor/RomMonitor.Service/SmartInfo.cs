@@ -23,6 +23,9 @@ namespace RomMonitor.Service
         public int? PowerOnHours { get; set; }
         public long? MediaErrors { get; set; }
 
+        // Disque sans partie tournante (SSD SATA ou NVMe), d après smartctl.
+        public bool EstSsd { get; set; }
+
         // Spécifique NVMe
         public int? CriticalWarning { get; set; }
         public int? PercentageUsed { get; set; }

@@ -234,11 +234,23 @@ namespace RomMonitor.Service
                 devEl.TryGetProperty("type", out var typeEl))
             {
                 info.Type = typeEl.GetString() ?? "";
+
+                // NVMe : pas de partie tournante, par nature.
+                if (string.Equals(info.Type, "nvme", StringComparison.OrdinalIgnoreCase))
+                    info.EstSsd = true;
             }
 
             // --- Identité ---
             if (root.TryGetProperty("model_name", out var modelEl))
                 info.Model = modelEl.GetString() ?? "";
+
+            // Vitesse de rotation : 0 signifie mémoire flash.
+            if (root.TryGetProperty("rotation_rate", out var rotEl) &&
+                rotEl.ValueKind == JsonValueKind.Number &&
+                rotEl.GetInt32() == 0)
+            {
+                info.EstSsd = true;
+            }
 
             if (root.TryGetProperty("serial_number", out var serialEl))
                 info.Serial = serialEl.GetString() ?? "";
@@ -348,7 +360,16 @@ namespace RomMonitor.Service
             }
             else if (info.PendingSectors.HasValue && info.PendingSectors.Value > 0)
             {
-                info.Status = "Critical";
+                // Sur un disque dur, un secteur en attente annonce une surface qui se
+                // dégrade : rouge. Sur un SSD, l attribut 197 est souvent absent ou
+                // fantaisiste, et une coupure de courant suffit à marquer en attente
+                // les secteurs en cours d écriture. On le signale alors en orange,
+                // sauf si le verdict global échoue ou qu un secteur a été réalloué.
+                bool ssdSansAntecedent = info.EstSsd
+                                         && info.Passed
+                                         && (info.ReallocatedSectors ?? 0) == 0;
+
+                info.Status = ssdSansAntecedent ? "Warning" : "Critical";
                 info.StatusReason = string.Format(
                     LanguageManager.Get("{0} secteurs en attente") ?? "{0} secteurs en attente",
                     info.PendingSectors.Value);
