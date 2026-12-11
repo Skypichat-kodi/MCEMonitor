@@ -97,16 +97,16 @@ _(rien)_
 ### 🟡 Planifié
 
 
-- [ ] **Nettoyer les noms de la zone devenus inutiles** *(question du 2026-11-28)*
-  - Le DDNS ne fait que lire, créer et modifier : `LireIpPubliqueAsync`, `LireEnregistrementsAAsync`,
-    `ModifierAsync`, `CreerAsync`. Aucun `DELETE`
-  - Conséquence : renommer un sous-domaine laisse l ancien A dans la zone. Il continue de résoudre vers
-    l IP publique, mais Caddy ne le sert plus — nom fantôme, erreur de certificat chez le visiteur
-  - **Pas de ménage automatique** : un A peut servir à tout autre chose (boîte mail, site, autre outil).
-    Supprimer ce que MCEMonitor ne publie pas effacerait des données qui ne le concernent pas
-  - **Retenu** : un bouton « Vérifier la zone » qui liste les A existants avec trois états — publié,
-    orphelin (ressemble à un ancien nom de module), étranger — des cases à cocher, une confirmation, et
-    la suppression seulement sur geste explicite
+- [ ] **Supprimer les orphelins antérieurs au mécanisme** *(relevé du 2026-12-11)*
+  - Le retrait d'une machine propose désormais la suppression de ses noms (session du 11/12) : le cas
+    vivant est réglé
+  - Restent ceux nés avant : quatre `-salon` (machine retirée à l'époque) et `mediamonitor-w11-mel`
+    (module décoché). Relevé par sondage : `302` = publié, `502` = module arrêté, `200` sans octet =
+    inconnu de Caddy, donc orphelin
+  - `mediamonitor-tof-dell-port` ne résout plus du tout : rien à faire
+  - **À faire** : une fois, à la main dans le Manager Infomaniak
+  - **Écarté** : le bouton « Vérifier la zone » — un sous-domaine se déduit du nom de la machine, donc
+    il ne change qu'au renommage ou au retrait d'une machine. Un chantier pour un cas annuel
   - **Priorité** : 🟢 basse
 
 - [ ] **Convertir les 124 fichiers Windows-1252 en UTF-8 avec BOM**
@@ -220,8 +220,24 @@ routés de WPF plutôt qu'un branchement par champ.
 embarqué `hdd-warning.png` — présent dans les ressources communes mais jamais copié dans le projet.
 Corrigé, avec un premier contrôle de sévérité dès le démarrage.
 
+**Les sous-domaines ne sont plus référençables.** Chaque site publié porte l'en-tête
+`X-Robots-Tag: noindex, nofollow, noarchive`, et sert un `robots.txt` qui interdit tout. Les deux
+se complètent : l'en-tête vaut pour chaque réponse, y compris les robots qui ne lisent pas le
+fichier ; le fichier est lu d'abord par ceux qui le respectent. Syntaxe vérifiée avec le Caddy
+installé (2.11.9), `reverse_proxy` en place.
+
+**Une machine peut enfin quitter la liste.** Elle ne le pouvait pas : décocher tous ses modules
+faisait refuser l'enregistrement, vider son adresse aussi. La liste ne pouvait donc que s'allonger,
+et les noms des machines retirées restaient dans la zone — ils pointent toujours vers l'IP, mais la
+passerelle ne les sert plus, d'où une erreur de certificat chez qui tombe dessus.
+
+Un bouton **« Supprimer cette machine »** clôt chaque bloc. À l'enregistrement, une machine
+disparue déclenche une proposition : ses noms sont déduits de son nom — `préfixe-machine` — donc
+on sait exactement lesquels lui appartenaient, et aucun autre enregistrement de la zone n'est
+concerné. Un nom déjà absent est ignoré.
+
 **Commits** : `17a4fec`, `3f7c62b`, `7e62696`, `96497ad`, `f0271a6`, `bca54cf`, `6dc365b`,
-`269e89c`, `dec5f8e`, `6b98887`, `ef43901`.
+`269e89c`, `dec5f8e`, `6b98887`, `ef43901`, `f95f813`, `c4dd91f`.
 
 ### Session 2026-12-09 (soir) — le texte se détache du fond animé
 
