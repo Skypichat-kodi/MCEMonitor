@@ -31,7 +31,7 @@ namespace RomMonitor.Tray
             this.BackColor = Color.FromArgb(37, 37, 38);
             this.Padding = new Padding(1);
 
-            Image? iconWarning  = LoadImage("romok.png");
+            Image? iconWarning  = LoadImage("hdd-warning.png");
             Image? iconCritical = LoadImage("hdd-critical.png");
 
             this.Paint += (s, e) =>

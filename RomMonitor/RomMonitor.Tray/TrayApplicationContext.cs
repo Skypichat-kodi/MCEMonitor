@@ -43,12 +43,17 @@ namespace RomMonitor.Tray
         // ------------------------------------------------------------
         private void LoadIcons()
         {
-            _defaultIcon  = EmbeddedResourceLoader.LoadIcon("RomMonitor.ico") ?? SystemIcons.Application;
+            // L etat normal prend l icone du disque sain : RomMonitor ne surveille que
+            // des disques, et le pictogramme de l application ne disait rien. Le .ico
+            // reste en secours si la ressource manque.
+            _defaultIcon  = EmbeddedResourceLoader.LoadPngAsIcon("romok.png")
+                         ?? EmbeddedResourceLoader.LoadIcon("RomMonitor.ico")
+                         ?? SystemIcons.Application;
 
             // Mêmes icônes que le client de configuration pour un problème de disque :
             // RomMonitor ne surveille que des disques, les icônes génériques d'alerte
             // ne disaient pas de quoi il s'agissait.
-            _warningIcon  = EmbeddedResourceLoader.LoadPngAsIcon("romok.png")        ?? _defaultIcon;
+            _warningIcon  = EmbeddedResourceLoader.LoadPngAsIcon("hdd-warning.png")   ?? _defaultIcon;
             _criticalIcon = EmbeddedResourceLoader.LoadPngAsIcon("hdd-critical.png") ?? _defaultIcon;
         }
 
@@ -92,6 +97,10 @@ namespace RomMonitor.Tray
             severityTimer.Interval = 30000;
             severityTimer.Tick += SeverityTimer_Tick;
             severityTimer.Start();
+
+            // Premier contrôle sans attendre le premier tick : le disque sain
+            // n occupe l icône que le temps du démarrage.
+            CheckSeverity();
 
             // ------------------------------------------------------------
             // Phase de démarrage : check toutes les 5s pendant 60s

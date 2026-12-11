@@ -27,6 +27,7 @@
     <None Remove="RomMonitor.ico" />
     <None Remove="romok.png" />
     <None Remove="hdd-critical.png" />
+    <None Remove="hdd-warning.png" />
   </ItemGroup>
 
   <!-- On les embarque dans l'assembly -->
@@ -34,6 +35,7 @@
     <EmbeddedResource Include="RomMonitor.ico" LogicalName="RomMonitor.ico" />
     <EmbeddedResource Include="romok.png"        LogicalName="romok.png" />
     <EmbeddedResource Include="hdd-critical.png" LogicalName="hdd-critical.png" />
+    <EmbeddedResource Include="hdd-warning.png"  LogicalName="hdd-warning.png" />
   </ItemGroup>
 
   <ItemGroup>
