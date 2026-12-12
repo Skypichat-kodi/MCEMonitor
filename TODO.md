@@ -166,6 +166,29 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-12 (suite) — le processus qu'on cesse de contrôler
+
+**« Toujours autoriser ».** La liste blanche comparait l'empreinte du binaire : une recompilation
+la change, et le processus revenait en examen. DVBViewer comme tous les exécutables de MCEMonitor
+y passaient à chaque build — un bruit qui finissait par masquer les vraies alertes.
+
+Une entrée peut désormais porter `ConfianceParChemin` : le chemin seul est comparé, ni empreinte ni
+signature. Trois portes pour la poser — un bouton dans la fenêtre, le même sur la page web, et la
+route `/allow-process-path` en POST — et une seule implémentation derrière.
+
+La confirmation dit ce qu'on perd, et rappelle le retour en arrière. La liste blanche, dans
+l'interface comme sur le web, affiche « Autorisé par chemin » là où l'éditeur manque : on sait quoi
+retirer pour reprendre le contrôle. Vérifié à la compilation suivante — les exe MCEMonitor passent
+sans alerte.
+
+**Un point de sélection dans les neuf tableaux.** La page web marque le processus choisi par un
+bouton radio ; la fenêtre ne montrait que le surlignage de ligne, peu lisible sur fond sombre et
+impossible à retrouver après un rafraîchissement. Chaque tableau gagne une colonne de 26 px : un
+cercle vide au repos, plein et de la couleur d'accent quand la ligne est sélectionnée. Il suit la
+sélection réelle — clic, clavier, sélection rétablie — et non un état tenu à part.
+
+**Commits** : `af8133f`, `acef00e`.
+
 ### Session 2026-12-11 (soir) et 12 — un secteur en attente, et vingt colonnes
 
 **Un secteur en attente sur un SSD n'est plus une alerte critique.** L'attribut 197, sur un
