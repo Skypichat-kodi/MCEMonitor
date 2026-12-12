@@ -166,6 +166,36 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-11 (soir) et 12 — un secteur en attente, et vingt colonnes
+
+**Un secteur en attente sur un SSD n'est plus une alerte critique.** L'attribut 197, sur un
+disque dur, annonce une surface qui se dégrade. Sur un SSD il est souvent absent ou fantaisiste,
+et une coupure de courant suffit à marquer en attente les secteurs en cours d'écriture — le cas du
+MX500 d'un portable Dell, qui en donnait un au démarrage après un arrêt brutal. Le disque est
+désormais reconnu comme SSD de deux façons — `rotation_rate` à zéro chez smartctl, et le type
+`nvme` — et l'état passe en `Warning` si SMART est `PASSED` et qu'aucun secteur n'a été réalloué.
+Le rouge reste pour un SMART en échec, un secteur réalloué, ou un disque dur.
+
+Au passage, une leçon déjà écrite dans ce TODO et pourtant répétée : mon édition avait réencodé
+deux fichiers Windows-1252 en UTF-8, remplaçant 43 caractères accentués par `U+FFFD`. Restaurés
+depuis Git, puis édités en latin1, octet par octet. Le contrôle qui l'a révélé — compter les
+`U+FFFD` — mérite d'être systématique.
+
+**Les colonnes des alertes ignorées se redimensionnent.** Vingt colonnes pour 2 045 px de largeurs
+minimales dans une fenêtre de 1 465 : WPF n'avait rien à répartir, écrasait tout à la largeur
+minimum, et aucun élargissement ne pouvait se voir. Le journal de diagnostic l'a dit sans
+ambiguïté — « demandée = 130, obtenue = 80 ».
+
+La colonne « Chemin » était la seule en largeur étoile, donc la seule à demander cet ajustement :
+elle passe à 240 px fixes, et le tableau est encadré dans son propre défilement horizontal. Il
+garde sa largeur naturelle, en-têtes compris, sans toucher aux autres tableaux de l'onglet.
+
+Deux fausses pistes avant celle-là : un style d'en-tête déplacé sans raison, et un défilement
+horizontal activé sur tout l'onglet, qui a cassé le tableau de l'historique. Christophe avait
+donné la solution dès le premier message : élargir la boîte plutôt que forcer le contenu à y tenir.
+
+**Commits** : `8c4dde0`, `7eb7f60`.
+
 ### Session 2026-12-10 et 11 — NetMonitor : blocages, réinitialisation, règles d'IP
 
 **Une tempête dans le journal.** Une IP d'une plage critique ne peut pas être bloquée : chaque
