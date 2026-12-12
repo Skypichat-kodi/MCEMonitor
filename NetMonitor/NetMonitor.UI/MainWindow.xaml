@@ -1146,6 +1146,7 @@
                                   HeadersVisibility="Column"
                                   SelectionMode="Single"
                                   AlternationCount="2"
+                                  CanUserResizeColumns="True"
                                   ScrollViewer.HorizontalScrollBarVisibility="Visible"
                                   Margin="0,0,0,0">
                             
@@ -2094,6 +2095,11 @@
                                        Foreground="#888" FontSize="11" Text=""/>
                         </StackPanel>
 
+                        <!-- Largeur naturelle : 20 colonnes ne tiennent pas dans la fenêtre.
+                             C est cette enveloppe qui fait défiler, en-têtes compris. -->
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      Padding="0,0,0,6">
                         <DataGrid x:Name="AuditGrid" CellStyle="{StaticResource CellulesAudit}"
                                   RowHeight="28"
                                   AutoGenerateColumns="False"
@@ -2102,7 +2108,7 @@
                                   HeadersVisibility="Column"
                                   SelectionMode="Single"
                                   AlternationCount="2"
-                                  ScrollViewer.HorizontalScrollBarVisibility="Visible"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                   Margin="0,0,0,0">
                             <DataGrid.ColumnHeaderStyle>
                                 <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
@@ -2212,7 +2218,7 @@
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTemplateColumn Header="{loc:Tr 'Chemin'}" SortMemberPath="ProcessPath" Width="*" MinWidth="200">
+                                <DataGridTemplateColumn Header="{loc:Tr 'Chemin'}" SortMemberPath="ProcessPath" Width="240" MinWidth="200">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Grid>
@@ -2272,6 +2278,7 @@
                                 </DataGridTextColumn>                           
                             </DataGrid.Columns>
                         </DataGrid>
+                        </ScrollViewer>
 
                         <StackPanel x:Name="panelAuditMore" Orientation="Horizontal"
                                     HorizontalAlignment="Center" Margin="0,4,0,10"
