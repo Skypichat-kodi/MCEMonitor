@@ -166,6 +166,50 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-12 (soir) — la chaîne de décision
+
+**Release 3.5.6 HTTPS.** Les notes des 3.5.2 et 3.5.5 fusionnées, plus tout ce qui a suivi :
+l'accès distant, la fenêtre de niveaux, NetMonitor, RomMonitor, MediaMonitor, le site. Tag
+`v3.5.6`, installateur et APK joints, et les deux anciennes releases supprimées — leurs tags
+restent, l'historique est intact.
+
+**L'historique web respirait mal.** Huit de ses quatorze colonnes étaient en pourcentage, seules
+les autres tables de la page sont en pixels : en réduisant la fenêtre, Pays, FAI et Organisation
+— les seules sans largeur déclarée — encaissaient tout le rétrécissement, et rien ne défilait.
+Les quatorze colonnes passent en pixels, environ 1150 px de largeur naturelle.
+
+**La chaîne de décision de NetMonitor, remise d'aplomb.** Un journal de MCE-SERVER a montré une IP
+Microsoft bloquée par le pare-feu et des scanners whitelistés traités comme des intrus. Quatre
+défauts s'enchaînaient :
+
+- la garde « ne jamais bloquer Microsoft » ne lisait que `TrustedList`, champ rempli par un seul
+  chemin — une adresse de la liste officielle dont les préfixes ne sont pas « Microsoft-like »
+  arrivait avec un champ vide, et rien ne l'arrêtait. Elle lit désormais la liste elle-même ;
+- la vérification « scanner connu » écrasait ensuite la sévérité en `Trusted`, effaçant le `Safe` qui
+  venait d'être décidé. `Safe` et `Whitelisted` rejoignent `Bot` et `Crawler` parmi les sévérités
+  protégées, et la raison de confiance n'est plus remplacée ;
+- le blocage attend désormais une rencontre quand l'identité de l'IP est inconnue : trente secondes
+  de sursis pour laisser la géolocalisation arriver, puis on bloque comme avant. Une seule
+  réécriture du pare-feu, pas une par IP ;
+- une réévaluation `Safe` rend un blocage caduc même si l'IP figure encore dans IPsum.
+
+Deux manques autour : au démarrage, les alertes de moins de 24 h sont réexaminées — une IP
+bloquable restée sans règle est bloquée d'un coup, et les verdicts de confiance quittent les
+actives. Sur MCE-SERVER, **21 des 25 actives étaient des alertes blanchies**. Et un verdict `Safe` ou
+`Whitelisted` ne rejoint plus les actives en cours d'exécution : il part directement dans les ignorées.
+
+**Commit** : `728af30`.
+
+**Reste ouvert** :
+
+- `ScannerPatterns` dans `NetMonitor.config` sur MCE-SERVER contient un motif qui reconnaît
+  « Microsoft Corporation ». À vérifier — le marquage ne change plus la sévérité, mais on ne sait
+  pas d'où il vient ;
+- trois lignes d'alerte pour un seul événement (`entrant`, `sortant`, `entrant` dans la même seconde) :
+  du bruit qui gonfle le bilan périodique ;
+- chaque changement réécrit tout le pare-feu — 126 règles supprimées puis recréées, quatre secondes
+  par blocage. Sur une rafale, ça se sentirait.
+
 ### Session 2026-12-12 (suite) — le processus qu'on cesse de contrôler
 
 **« Toujours autoriser ».** La liste blanche comparait l'empreinte du binaire : une recompilation
