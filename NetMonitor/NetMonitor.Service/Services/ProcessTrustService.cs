@@ -156,18 +156,44 @@ public sealed class ProcessTrustService
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
             }
 
-            // Enrichit automatiquement si absent
-            if (string.IsNullOrWhiteSpace(entry.Sha256))
-                entry.Sha256 = TryComputeSha256(entry.Path) ?? "";
+            // Enrichit automatiquement si absent — sauf pour une autorisation par
+            // chemin, qui ne veut précisément rien vérifier.
+            if (!entry.ConfianceParChemin)
+            {
+                if (string.IsNullOrWhiteSpace(entry.Sha256))
+                    entry.Sha256 = TryComputeSha256(entry.Path) ?? "";
 
-            if (string.IsNullOrWhiteSpace(entry.Publisher))
-                entry.Publisher = TryGetAuthenticodePublisher(entry.Path) ?? "";
+                if (string.IsNullOrWhiteSpace(entry.Publisher))
+                    entry.Publisher = TryGetAuthenticodePublisher(entry.Path) ?? "";
+            }
 
-            // Cas 1 : même chemin exact existe déjà → rien à faire
-            if (list.Any(e => string.Equals(NormalizePath(e.Path),
-                                            NormalizePath(entry.Path),
-                                            StringComparison.OrdinalIgnoreCase)))
+            // Cas 1 : même chemin exact existe déjà
+            var memeChemin = list.FirstOrDefault(e => string.Equals(NormalizePath(e.Path),
+                                                                    NormalizePath(entry.Path),
+                                                                    StringComparison.OrdinalIgnoreCase));
+
+            if (memeChemin != null)
+            {
+                // Une autorisation par chemin doit s'appliquer même si l'entrée
+                // existait déjà avec une empreinte : sinon le bouton resterait sans
+                // effet sur un processus déjà présent dans la liste.
+                if (entry.ConfianceParChemin && !memeChemin.ConfianceParChemin)
+                {
+                    memeChemin.ConfianceParChemin = true;
+                    memeChemin.Sha256             = "";
+                    memeChemin.Publisher          = "";
+
+                    File.WriteAllText(_whitelistPath,
+                        JsonSerializer.Serialize(list, new JsonSerializerOptions { WriteIndented = true }));
+
+                    LoadWhitelist();
+                    _cache.Clear();
+
+                    CoreLog.Warn($"[TRUST] '{entry.Name}' autorisé par chemin : empreinte et signature ignorées");
+                }
+
                 return true;
+            }
 
             // Cas 2 : même nom + même éditeur → mise à jour (changement de dossier)
             string? newPubName = GetPublisherName(entry.Publisher);
@@ -451,6 +477,19 @@ public sealed class ProcessTrustService
         // ============================================================
         if (pathMatch != null)
         {
+            // Autorisation par chemin : ni empreinte ni signature.
+            if (pathMatch.ConfianceParChemin)
+            {
+                return new ProcessTrustResult
+                {
+                    Level        = ProcessTrustLevel.Trusted,
+                    ProcessName  = name,
+                    FullPath     = fullPath,
+                    MatchedEntry = pathMatch.Name,
+                    Reason       = "autorisé par chemin, sans contrôle d empreinte"
+                };
+            }
+
             // 8. Vérifie le hash si demandé
             string? actualHash = null;
             if (!string.IsNullOrWhiteSpace(pathMatch.Sha256))

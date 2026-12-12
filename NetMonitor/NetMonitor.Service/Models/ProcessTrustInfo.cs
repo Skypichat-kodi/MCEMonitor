@@ -17,6 +17,13 @@ public sealed class ProcessTrustInfo
     /// <summary>Éditeur attendu (subject Authenticode). Vide = non vérifié.</summary>
     public string Publisher { get; set; } = "";
 
+    /// <summary>
+    /// Autorisation par le seul chemin : ni l'empreinte ni la signature ne sont
+    /// comparées. Une recompilation ne ramène donc plus le processus dans la liste
+    /// des examens — au prix du contrôle dont on se prive.
+    /// </summary>
+    public bool ConfianceParChemin { get; set; }
+
     /// <summary>Si false, l'entrée est ignorée (permet de désactiver une règle sans la supprimer).</summary>
     public bool Enabled { get; set; } = true;
 }

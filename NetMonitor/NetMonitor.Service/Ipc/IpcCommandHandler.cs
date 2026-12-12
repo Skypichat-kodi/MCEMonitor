@@ -135,6 +135,14 @@ namespace NetMonitor.Service.Ipc
                 return;
             }
 
+            if (command.StartsWith("allow-process-path ", StringComparison.OrdinalIgnoreCase))
+            {
+                string path = command.Substring("allow-process-path ".Length).Trim();
+                bool ok = _engine.AutoriserProcessusParChemin(path);
+                IpcResponse.Json(server, new { status = ok ? "ok" : "error", whitelisted = ok, path });
+                return;
+            }
+
             if (command.StartsWith("block-process ", StringComparison.OrdinalIgnoreCase))
             {
                 string path = command.Substring("block-process ".Length).Trim();

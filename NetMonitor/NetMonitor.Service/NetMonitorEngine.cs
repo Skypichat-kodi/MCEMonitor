@@ -2412,6 +2412,72 @@ namespace NetMonitor.Service
             return true;
         }
 
+        /// <summary>
+        /// Autorise un processus par son seul chemin : ni empreinte ni signature ne
+        /// sont comparées, donc une recompilation ne le ramène plus dans la liste des
+        /// examens. C'est un choix assumé — ce processus ne sera plus contrôlé.
+        /// </summary>
+        public bool AutoriserProcessusParChemin(string processPath)
+        {
+            if (string.IsNullOrWhiteSpace(processPath)) return false;
+            if (_processTrust == null) return false;
+
+            if (processPath.StartsWith("[no-path]::", StringComparison.OrdinalIgnoreCase))
+            {
+                CoreLog.Warn($"Autorisation refusée : chemin inconnu pour {processPath[11..]}");
+                return false;
+            }
+
+            PendingProcessInfo? pending;
+            lock (_pendingLock)
+            {
+                pending = _pendingProcesses.FirstOrDefault(p =>
+                    string.Equals(p.ProcessPath, processPath, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (pending == null) return false;
+
+            var entry = new ProcessTrustInfo
+            {
+                Name               = pending.ProcessName,
+                Path               = pending.ProcessPath,
+                ConfianceParChemin = true,
+                Enabled            = true
+            };
+
+            if (!_processTrust.AddToWhitelist(entry)) return false;
+
+            lock (_pendingLock)
+            {
+                _pendingProcesses.RemoveAll(p =>
+                    string.Equals(p.ProcessPath, processPath, StringComparison.OrdinalIgnoreCase));
+            }
+
+            // Trace dans l'audit : une autorisation sans contrôle doit rester visible.
+            lock (_alertsLock)
+            {
+                _auditHistory.Add(new IntrusionEvent
+                {
+                    Timestamp   = DateTime.UtcNow,
+                    Source      = "UntrustedProcess",
+                    Severity    = Severity.Info,
+                    Message     = $"[AUTORISÉ PAR CHEMIN] {pending.ProcessName} ne sera plus contrôlé",
+                    RemoteIp    = pending.RemoteIp,
+                    RemotePort  = pending.RemotePort,
+                    Pid         = pending.Pid,
+                    ProcessName = pending.ProcessName,
+                    ProcessPath = pending.ProcessPath,
+                    TrustReason = "Autorisé par chemin — ni empreinte ni signature",
+                    Details     = processPath
+                });
+                if (_auditHistory.Count > 500) _auditHistory.RemoveAt(0);
+            }
+            SaveAudit();
+
+            CoreLog.Warn($"Processus autorisé par chemin : {pending.ProcessName} ({processPath})");
+            return true;
+        }
+
         public bool BlockProcess(string processPath, out string errorMessage)
         {
             errorMessage = "";

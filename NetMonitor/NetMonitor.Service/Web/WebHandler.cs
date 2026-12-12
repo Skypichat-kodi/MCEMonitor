@@ -722,7 +722,12 @@ namespace NetMonitor.Service.Web
                     {
                         string pathEnc = WebUtility.HtmlEncode(e.Path);
                         string nameEnc = WebUtility.HtmlEncode(e.Name);
-                        string publisherEnc = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(e.Publisher) ? "-" : e.Publisher);
+                        // Une entrée autorisée par chemin n a pas d éditeur : on le dit,
+                        // sinon la colonne afficherait un tiret sans explication.
+                        string publisherEnc = WebUtility.HtmlEncode(
+                            e.ConfianceParChemin
+                                ? "Autorisé par chemin"
+                                : (string.IsNullOrWhiteSpace(e.Publisher) ? "-" : e.Publisher));
                         string shaDisplay = string.IsNullOrWhiteSpace(e.Sha256)
                             ? "-"
                             : (e.Sha256.Length > 12 ? e.Sha256.Substring(0, 12) + "…" : e.Sha256);

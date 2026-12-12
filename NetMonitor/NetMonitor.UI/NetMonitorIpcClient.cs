@@ -296,6 +296,9 @@ namespace NetMonitor.UI
         public string? Sha256       { get; set; }
         public string? Publisher    { get; set; }
         public bool Enabled         { get; set; } = true;
+
+        /// <summary>Autorisé par son seul chemin : ni empreinte ni signature vérifiées.</summary>
+        public bool ConfianceParChemin { get; set; }
     }
 
     public class NetPendingProcess
@@ -764,6 +767,17 @@ namespace NetMonitor.UI
         public static async Task<bool> WhitelistProcessAsync(string path)
         {
             var resp = await SendCommand("whitelist-process " + path, LONG_TIMEOUT_MS);
+            return resp != null && resp.Contains("\"status\":\"ok\"");
+        }
+
+        /// <summary>
+        /// Autorise un processus par son seul chemin : plus d'empreinte ni de
+        /// signature vérifiées, donc plus de retour dans les examens après
+        /// recompilation. Réversible depuis la liste blanche.
+        /// </summary>
+        public static async Task<bool> AllowProcessPathAsync(string path)
+        {
+            string? resp = await SendCommand("allow-process-path " + path, LONG_TIMEOUT_MS);
             return resp != null && resp.Contains("\"status\":\"ok\"");
         }
 

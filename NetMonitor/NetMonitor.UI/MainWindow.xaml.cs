@@ -1548,6 +1548,46 @@ namespace NetMonitor.UI
             await RefreshSafe();
         }
 
+        /// <summary>
+        /// Autorise le processus par son seul chemin : ni empreinte ni signature ne
+        /// seront plus comparées, donc une recompilation ne le ramènera plus dans la
+        /// liste. La confirmation dit ce qu'on perd, et l'entrée reste retirable
+        /// depuis la liste blanche.
+        /// </summary>
+        private async void AllowProcessByPath_Click(object sender, RoutedEventArgs e)
+        {
+            if (PendingProcessesGrid.SelectedItem is not PendingProcessRow row) return;
+
+            var confirm = Boite.Show(this,
+                (LanguageManager.Get("Attention : vous prenez le risque de laisser passer un processus qui peut devenir dangereux. Il ne sera plus contrôlé.")
+                    ?? "Attention : vous prenez le risque de laisser passer un processus qui peut devenir dangereux. Il ne sera plus contrôlé.")
+                + "\n\n" + row.ProcessPath + "\n\n" +
+                (LanguageManager.Get("Voulez-vous poursuivre ?") ?? "Voulez-vous poursuivre ?")
+                + "\n\n" +
+                (LanguageManager.Get("Pour revenir en arrière, retirez l entrée de la liste blanche : le processus sera de nouveau contrôlé.")
+                    ?? "Pour revenir en arrière, retirez l entrée de la liste blanche : le processus sera de nouveau contrôlé."),
+                LanguageManager.Get("Toujours autoriser") ?? "Toujours autoriser",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+            if (confirm != MessageBoxResult.Yes) return;
+
+            SetBusy("Autorisation par chemin en cours…");
+
+            bool ok = await NetMonitorIpcClient.AllowProcessPathAsync(row.ProcessPath);
+
+            ClearBusy();
+
+            Boite.Show(this,
+                ok
+                    ? (LanguageManager.Get("Processus autorisé par son chemin. Il ne sera plus contrôlé.")
+                        ?? "Processus autorisé par son chemin. Il ne sera plus contrôlé.")
+                    : (LanguageManager.Get("Échec de l autorisation.") ?? "Échec de l autorisation."),
+                LanguageManager.Get("NetMonitor") ?? "NetMonitor", MessageBoxButton.OK,
+                ok ? MessageBoxImage.Warning : MessageBoxImage.Error);
+
+            await RefreshSafe();
+        }
+
         private async void DismissPendingProcess_Click(object sender, RoutedEventArgs e)
         {
             if (PendingProcessesGrid.SelectedItem is not PendingProcessRow row) return;
@@ -1807,6 +1847,7 @@ namespace NetMonitor.UI
                     Path = e.Path,
                     Sha256 = e.Sha256,
                     Publisher = e.Publisher,
+                    ConfianceParChemin = e.ConfianceParChemin,
                     Enabled = e.Enabled
                 });
             }
@@ -4670,8 +4711,13 @@ namespace NetMonitor.UI
         public string? Publisher    { get; set; }
         public bool Enabled         { get; set; }
 
+        /// <summary>Autorisé par son seul chemin : marqué pour qu'on sache quoi retirer.</summary>
+        public bool ConfianceParChemin { get; set; }
+
         public string PublisherDisplay =>
-            string.IsNullOrWhiteSpace(Publisher) ? "-" : Publisher;
+            ConfianceParChemin
+                ? "Autorisé par chemin"
+                : (string.IsNullOrWhiteSpace(Publisher) ? "-" : Publisher);
 
         public string Sha256Display
         {

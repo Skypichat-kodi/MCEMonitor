@@ -654,6 +654,21 @@ namespace NetMonitor.Service.Web
                         : $"WebServer : échec whitelist {processPath}");
                     Redirect(ctx);
                 }
+                else if (path == "/allow-process-path" && ctx.Request.HttpMethod == "POST")
+                {
+                    string processPath = ReadFormValue(ctx, "path");
+                    if (string.IsNullOrWhiteSpace(processPath))
+                    {
+                        ctx.Response.StatusCode = 400;
+                        ctx.Response.Close();
+                        return;
+                    }
+                    bool ok = _engine.AutoriserProcessusParChemin(processPath);
+                    CoreLog.Write(ok
+                        ? $"WebServer : processus {processPath} autorisé par chemin"
+                        : $"WebServer : échec autorisation par chemin {processPath}");
+                    Redirect(ctx);
+                }
                 else if (path == "/dismiss-pending" && ctx.Request.HttpMethod == "POST")
                 {
                     string processPath = ReadFormValue(ctx, "path");
