@@ -89,6 +89,30 @@ namespace NetMonitor.Service.Services
             _timer = null;
         }
 
+        /// <summary>
+        /// Amorce les plages sans passer par le cache disque ni par le réseau.
+        ///
+        /// Sert aux tests : instancier le service ne suffit pas, ses plages viennent
+        /// de ProgramData ou d'un téléchargement, et une règle « Microsoft → Safe »
+        /// n'est vérifiable qu'avec de vraies plages sous la main.
+        /// </summary>
+        public void SeedRanges(IEnumerable<string> cidrs)
+        {
+            var liste = new List<IpCidr>();
+
+            if (cidrs != null)
+                foreach (var cidr in cidrs)
+                    if (!string.IsNullOrWhiteSpace(cidr) && TryParseCidr(cidr, out var parsed))
+                        liste.Add(parsed);
+
+            lock (_lock)
+            {
+                _ranges     = liste;
+                _lastUpdate = DateTime.UtcNow;
+                _isLoaded   = true;
+            }
+        }
+
         public bool IsMicrosoftIp(string ip)
         {
             if (!IPAddress.TryParse(ip, out var addr)) return false;

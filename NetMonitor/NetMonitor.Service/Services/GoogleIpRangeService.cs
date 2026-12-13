@@ -87,6 +87,28 @@ namespace NetMonitor.Service.Services
             _timer = null;
         }
 
+        /// <summary>
+        /// Amorce les plages sans passer par le cache disque ni par le réseau.
+        /// Sert aux tests : la règle « robot officiel → Bot » n'est vérifiable
+        /// qu'avec de vraies plages sous la main.
+        /// </summary>
+        public void SeedRanges(IEnumerable<string> commonCrawlers)
+        {
+            var liste = new List<IpCidr>();
+
+            if (commonCrawlers != null)
+                foreach (var cidr in commonCrawlers)
+                    if (!string.IsNullOrWhiteSpace(cidr) && TryParseCidr(cidr, out var parsed))
+                        liste.Add(parsed);
+
+            lock (_lock)
+            {
+                _common     = liste;
+                _lastUpdate = DateTime.UtcNow;
+                _isLoaded   = true;
+            }
+        }
+
         public bool IsGoogleIp(string ip)
         {
             if (!IPAddress.TryParse(ip, out var addr)) return false;
