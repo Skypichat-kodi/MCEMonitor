@@ -63,7 +63,7 @@ namespace NetMonitor.Service.Services
             .ToArray()!;
 
             // 1. Whitelist utilisateur (priorité absolue)
-            if (MatchesAnyPattern(candidates, settings.WhitelistPatterns))
+            if (PatternMatcher.MatchesAny(candidates, settings.WhitelistPatterns))
             {
                 origin = IpOrigin.Whitelist;
                 return Severity.Whitelisted;
@@ -108,14 +108,14 @@ namespace NetMonitor.Service.Services
             }
 
             // 7. Crawler (patterns reverse DNS / ISP / Org)
-            if (MatchesAnyPattern(candidates, settings.CrawlerPatterns))
+            if (PatternMatcher.MatchesAny(candidates, settings.CrawlerPatterns))
             {
                 origin = IpOrigin.Crawler;
                 return Severity.Crawler;
             }
 
             // 8. Safe (patterns)
-            if (MatchesAnyPattern(candidates, settings.SafePatterns))
+            if (PatternMatcher.MatchesAny(candidates, settings.SafePatterns))
             {
                 origin = IpOrigin.Unknown;   // safe mais pas d'origine identifiable
                 return Severity.Safe;
@@ -127,8 +127,8 @@ namespace NetMonitor.Service.Services
             //    stricte du domaine — un SafePatterns contenant « google.com » aurait
             //    blanchi tout client Google dont l'ISP s'appelle « Google LLC », et
             //    relâché ce qui était bloqué à juste titre.
-            if (MatchesAnyPattern(candidates, settings.ScannerPatterns)
-                || MatchesVendorName(candidates, settings.ScannerPatterns))
+            if (PatternMatcher.MatchesAny(candidates, settings.ScannerPatterns,
+                                          accepterNomDeFournisseur: true))
             {
                 origin = IpOrigin.Scanner;
                 return Severity.Trusted;
@@ -144,7 +144,7 @@ namespace NetMonitor.Service.Services
             }
 
             // 11. CriticalPatterns → Critical + Origin Unknown (patterns ≠ blacklist)
-            if (MatchesAnyPattern(candidates, settings.CriticalPatterns))
+            if (PatternMatcher.MatchesAny(candidates, settings.CriticalPatterns))
                 return Severity.Critical;
 
             // 12. Détecteur critique
@@ -153,81 +153,6 @@ namespace NetMonitor.Service.Services
 
             // 13. Défaut
             return Severity.Warning;
-        }
-
-        /// <summary>
-        /// Vérifie si un des hostnames/ISP/Org matche un des patterns.
-        ///
-        /// Supporte :
-        ///   - Exact    : "infrawat.ch"      → infrawat.ch OU *.infrawat.ch
-        ///   - Wildcard : "*.infrawat.ch"    → *.infrawat.ch uniquement
-        /// </summary>
-        private static bool MatchesAnyPattern(string[] candidates, string[]? patterns)
-        {
-            if (candidates == null || candidates.Length == 0) return false;
-            if (patterns == null || patterns.Length == 0) return false;
-
-            foreach (var candidate in candidates)
-            {
-                foreach (var pattern in patterns)
-                {
-                    if (string.IsNullOrWhiteSpace(pattern)) continue;
-                    string p = pattern.Trim().ToLowerInvariant();
-
-                    if (p.StartsWith("*."))
-                    {
-                        string suffix = p.Substring(2);
-                        if (candidate == suffix || candidate.EndsWith("." + suffix))
-                            return true;
-                    }
-                    else
-                    {
-                        if (candidate == p || candidate.EndsWith("." + p))
-                            return true;
-                    }
-                }
-            }
-
-            return false;
-        }
-
-        /// <summary>
-        /// Rapprochement sur le nom du fournisseur, réservé aux scanners.
-        ///
-        /// « ONYPHE SAS » ne ressemble à aucun nom d'hôte, et pourtant c'est le nom
-        /// inscrit dans le motif « onyphe.com ». Sans ce rapprochement, une IP bloquée
-        /// faute d'avoir été reconnue y restait à vie : la réévaluation elle-même
-        /// n'avait aucun moyen de la déclarer Scanner.
-        ///
-        /// Quatre caractères minimum après retrait de l'extension : en deçà, n'importe
-        /// quel ISP s'accrocherait au premier motif venu.
-        /// </summary>
-        private static bool MatchesVendorName(string[] candidates, string[]? patterns)
-        {
-            if (candidates == null || candidates.Length == 0) return false;
-            if (patterns == null || patterns.Length == 0) return false;
-
-            foreach (var candidate in candidates)
-            {
-                if (string.IsNullOrWhiteSpace(candidate)) continue;
-                string c = candidate.Replace(" ", "");
-
-                foreach (var pattern in patterns)
-                {
-                    if (string.IsNullOrWhiteSpace(pattern)) continue;
-
-                    string noExt = pattern.Trim().ToLowerInvariant()
-                                          .Replace(".com", "").Replace(".net", "")
-                                          .Replace(".org", "").Replace(".io", "")
-                                          .Replace(".ch", "").Replace(".eu", "")
-                                          .Replace(".fr", "").Replace(".de", "");
-
-                    if (noExt.Length >= 4 && c.Contains(noExt))
-                        return true;
-                }
-            }
-
-            return false;
         }
 
         /// <summary>

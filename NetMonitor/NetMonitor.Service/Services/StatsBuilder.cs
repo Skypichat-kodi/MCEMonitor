@@ -448,8 +448,8 @@ public static class StatsBuilder
             if (compact.Contains(motif, StringComparison.Ordinal)) return true;
 
         string[] configures = engine.GetScannerPatterns();
-        return NetMonitorEngine.MatchesScannerPatterns(org, configures)
-            || NetMonitorEngine.MatchesScannerPatterns(isp, configures);
+        return PatternMatcher.MatchesAny(new[] { org, isp }, configures,
+                                         accepterNomDeFournisseur: true);
     }
 
     // -------------------------------------------------------------

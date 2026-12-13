@@ -143,17 +143,15 @@ namespace NetMonitor.Service
 
             var patterns = _settings.ScannerPatterns;
 
-            if (MatchesScannerPatterns(evt.ReverseDns, patterns)) return true;
-            if (MatchesScannerPatterns(evt.Isp,        patterns)) return true;
-            if (MatchesScannerPatterns(evt.Org,        patterns)) return true;
+            if (PatternMatcher.MatchesAny(
+                    new[] { evt.ReverseDns, evt.Isp, evt.Org },
+                    patterns, accepterNomDeFournisseur: true)) return true;
 
             var gi = string.IsNullOrWhiteSpace(evt.RemoteIp) ? null : _geoIp?.TryGetCached(evt.RemoteIp);
-            if (gi != null)
-            {
-                if (MatchesScannerPatterns(gi.ReverseDns, patterns)) return true;
-                if (MatchesScannerPatterns(gi.Isp,        patterns)) return true;
-                if (MatchesScannerPatterns(gi.Org,        patterns)) return true;
-            }
+            if (gi != null
+                && PatternMatcher.MatchesAny(
+                       new[] { gi.ReverseDns, gi.Isp, gi.Org },
+                       patterns, accepterNomDeFournisseur: true)) return true;
 
             return false;
         }
@@ -1419,9 +1417,9 @@ namespace NetMonitor.Service
                     // Un scanner de la liste reste bloqué si le réglage le demande, même
                     // sorti d'IPsum ; et redevient relâchable si le réglage l'autorise.
                     bool scannerConnu = b.IsKnownScanner
-                        || MatchesScannerPatterns(b.ReverseDns, _settings.ScannerPatterns)
-                        || MatchesScannerPatterns(b.Isp,        _settings.ScannerPatterns)
-                        || MatchesScannerPatterns(b.Org,        _settings.ScannerPatterns);
+                        || PatternMatcher.MatchesAny(
+                               new[] { b.ReverseDns, b.Isp, b.Org },
+                               _settings.ScannerPatterns, accepterNomDeFournisseur: true);
 
                     bool verdictDeConfiance = newSeverity == Severity.Safe
                                           || newSeverity == Severity.Whitelisted
@@ -2984,8 +2982,9 @@ namespace NetMonitor.Service
 
                     if (known != true && giForSeverity != null)
                     {
-                        bool isOrgMatch = MatchesScannerPatterns(giForSeverity.Org, _settings.ScannerPatterns) ||
-                                          MatchesScannerPatterns(giForSeverity.Isp, _settings.ScannerPatterns);
+                        bool isOrgMatch = PatternMatcher.MatchesAny(
+                                              new[] { giForSeverity.Org, giForSeverity.Isp },
+                                              _settings.ScannerPatterns, accepterNomDeFournisseur: true);
                         if (isOrgMatch) known = true;
                     }
 
@@ -3443,38 +3442,9 @@ namespace NetMonitor.Service
                 autoBlockMode: _settings.AutoBlock);
         }
         
-        /// <summary>
-        /// Vérifie si une valeur (Org ou Isp) correspond à un des patterns de scanner.
-        /// Nettoie les espaces et les extensions (.com, .net) pour faciliter la comparaison.
-        /// Ex: "ONYPHE SAS" -> "onyphesas" contient "onyphe" -> MATCH
-        /// Ex: "Palo Alto Networks, Inc" -> "paloaltonetworksinc" contient "paloaltonetworks" -> MATCH
-        /// </summary>
-        /// <summary>Motifs de scanners configures, pour les statistiques.</summary>
+        /// <summary>Motifs de scanners configurés, pour les statistiques.</summary>
         internal string[] GetScannerPatterns() => _settings.ScannerPatterns ?? Array.Empty<string>();
 
-        internal static bool MatchesScannerPatterns(string? value, string[] patterns)
-        {
-            if (string.IsNullOrWhiteSpace(value) || patterns == null || patterns.Length == 0) 
-                return false;
-            
-            string normalizedValue = value.ToLowerInvariant().Replace(" ", "").Replace(",", "");
-            
-            foreach (var pattern in patterns)
-            {
-                if (string.IsNullOrWhiteSpace(pattern)) continue;
-                
-                string normalizedPattern = pattern.ToLowerInvariant()
-                                                 .Replace(" ", "")
-                                                 .Replace(".com", "")
-                                                 .Replace(".net", "")
-                                                 .Replace(".org", "");
-                                                 
-                if (normalizedValue.Contains(normalizedPattern)) 
-                    return true;
-            }
-            return false;
-        }
-        
         /// <summary>
         /// Marque une IP comme "Safe" manuellement (bouton "Safe ?" du tableau 1).
         /// - Migre toutes les alertes ToCheck de cette IP vers _auditHistory.
@@ -3762,8 +3732,9 @@ namespace NetMonitor.Service
             //    Doit passer AVANT le Critical du détecteur Blacklist
             // ═══════════════════════════════════════════════════════════════
             if (isKnownScanner ||
-                MatchesScannerPatterns(gi?.Isp, _settings.ScannerPatterns) ||
-                MatchesScannerPatterns(gi?.Org, _settings.ScannerPatterns))
+                PatternMatcher.MatchesAny(new[] { gi?.Isp, gi?.Org },
+                                          _settings.ScannerPatterns,
+                                          accepterNomDeFournisseur: true))
                 return Severity.Trusted;
 
             // 7. Détecteur critique → conserver
@@ -3771,13 +3742,13 @@ namespace NetMonitor.Service
                 return currentSeverity;
 
             // 8. Domaine malveillant → Critical
-            if (MatchesScannerPatterns(gi?.Isp, _settings.CriticalPatterns)
-                || MatchesScannerPatterns(gi?.Org, _settings.CriticalPatterns))
+            if (PatternMatcher.MatchesAny(new[] { gi?.Isp, gi?.Org },
+                                          _settings.CriticalPatterns))
                 return Severity.Critical;
 
             // 9. Safe patterns → Safe
-            if (MatchesScannerPatterns(gi?.Isp, _settings.SafePatterns)
-                || MatchesScannerPatterns(gi?.Org, _settings.SafePatterns))
+            if (PatternMatcher.MatchesAny(new[] { gi?.Isp, gi?.Org },
+                                          _settings.SafePatterns))
                 return Severity.Safe;
 
             // 10. Défaut
