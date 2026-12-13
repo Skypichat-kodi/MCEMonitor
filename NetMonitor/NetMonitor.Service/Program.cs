@@ -166,21 +166,30 @@ namespace NetMonitor.Service
             CoreLog.Write($"Config : PortScan seuil={settings.PortScanThreshold}, Beaconing fenêtre={settings.BeaconWindowSeconds}s");
 
             // ============================================================
-            //  Moteur ETW
+            //  Moteur : l'ordre compte, et le voici
+            //
+            //  1. les fichiers d'etat (IP bloquees, tentatives, historique, audit)
+            //  2. le nettoyage WinDivert
+            //  3. Start(), qui charge les plages Microsoft / Google / Amazon
+            //  4. l'examen des alertes restaurees, qui a besoin des plages
+            //
+            //  Juger avant Start(), c'est juger sans les listes : une IP Microsoft
+            //  officielle y passerait pour une inconnue, et se ferait bloquer. C'est
+            //  arrive, et c'est pourquoi ExaminerActives refuse de tourner trop tot.
             // ============================================================
             _engine = new NetMonitorEngine(settings);
             _engine.LoadBlockedIps();
             _engine.LoadBlockedIpRetries();
             _engine.LoadHistory();
             _engine.LoadAudit();
-            
+
             EnsureWinDivertClean();
-            
+
             _engine.Start();
 
-            // Une fois le moteur demarre : plages officielles chargees depuis le disque,
-            // cache GeoIP amorce depuis l'historique. L'examen des alertes restaurees
-            // peut donc juger avec les listes, et non contre un drapeau perime.
+            // 4. Les alertes de moins de 24 h que rien n'avait jugees : les blanchies
+            //    quittent les actives, les bloquables sont bloquees, et celles dont
+            //    l'identite reste inconnue passent par la decision differee.
             _engine.ExaminerActives();
 
             CoreLog.Write($"Scanners whitelistés : {string.Join(", ", settings.ScannerPatterns)}");

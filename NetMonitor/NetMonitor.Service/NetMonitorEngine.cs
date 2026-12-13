@@ -1684,6 +1684,16 @@ namespace NetMonitor.Service
         /// </summary>
         public void ExaminerActives()
         {
+            // Appelé trop tôt — avant Start() — les plages officielles sont vides et
+            // une IP Microsoft passerait pour une inconnue. On préfère ne rien juger :
+            // le prochain démarrage s'en chargera, et le flux normal reste couvert.
+            if (_msRanges == null)
+            {
+                CoreLog.Warn("[DÉMARRAGE] examen des actives demandé avant Start() : " +
+                             "plages officielles absentes, examen ignoré");
+                return;
+            }
+
             var aBloquer = new List<IntrusionEvent>();
             int ecartees = 0, reportes = 0;
 
@@ -3724,7 +3734,9 @@ namespace NetMonitor.Service
 
             // 5. Crawler générique (Yandex, Baidu...) → Crawler
             var gi = _geoIp?.TryGetCached(remoteIp);
-            if (MatchesCrawlerPatterns(gi?.Isp) || MatchesCrawlerPatterns(gi?.Org))
+            if (PatternMatcher.MatchesAny(new[] { gi?.Isp, gi?.Org },
+                                          _settings.CrawlerPatterns,
+                                          accepterNomDeFournisseur: true))
                 return Severity.Crawler;
 
             // ═══════════════════════════════════════════════════════════════
@@ -3753,17 +3765,6 @@ namespace NetMonitor.Service
 
             // 10. Défaut
             return Severity.Warning;
-        }
-
-        private bool MatchesCrawlerPatterns(string? value)
-        {
-            if (string.IsNullOrWhiteSpace(value)) return false;
-            if (_settings.CrawlerPatterns == null) return false;
-
-            string normalized = value.ToLowerInvariant();
-            return _settings.CrawlerPatterns.Any(p =>
-                !string.IsNullOrWhiteSpace(p)
-                && normalized.Contains(p.ToLowerInvariant()));
         }
 
         private static bool IsLikelyOutboundSource(string? source)
