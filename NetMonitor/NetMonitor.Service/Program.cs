@@ -178,6 +178,11 @@ namespace NetMonitor.Service
             
             _engine.Start();
 
+            // Une fois le moteur demarre : plages officielles chargees depuis le disque,
+            // cache GeoIP amorce depuis l'historique. L'examen des alertes restaurees
+            // peut donc juger avec les listes, et non contre un drapeau perime.
+            _engine.ExaminerActives();
+
             CoreLog.Write($"Scanners whitelistés : {string.Join(", ", settings.ScannerPatterns)}");
             
             // ============================================================

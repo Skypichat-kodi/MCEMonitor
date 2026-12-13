@@ -122,7 +122,13 @@ namespace NetMonitor.Service.Services
             }
 
             // 9. Scanner (patterns) → Trusted + Origin Scanner
-            if (MatchesAnyPattern(candidates, settings.ScannerPatterns))
+            //    Seule cette liste accepte un rapprochement sur le nom du fournisseur :
+            //    « ONYPHE SAS » pour « onyphe.com ». Les autres listes gardent la règle
+            //    stricte du domaine — un SafePatterns contenant « google.com » aurait
+            //    blanchi tout client Google dont l'ISP s'appelle « Google LLC », et
+            //    relâché ce qui était bloqué à juste titre.
+            if (MatchesAnyPattern(candidates, settings.ScannerPatterns)
+                || MatchesVendorName(candidates, settings.ScannerPatterns))
             {
                 origin = IpOrigin.Scanner;
                 return Severity.Trusted;
@@ -179,6 +185,45 @@ namespace NetMonitor.Service.Services
                         if (candidate == p || candidate.EndsWith("." + p))
                             return true;
                     }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Rapprochement sur le nom du fournisseur, réservé aux scanners.
+        ///
+        /// « ONYPHE SAS » ne ressemble à aucun nom d'hôte, et pourtant c'est le nom
+        /// inscrit dans le motif « onyphe.com ». Sans ce rapprochement, une IP bloquée
+        /// faute d'avoir été reconnue y restait à vie : la réévaluation elle-même
+        /// n'avait aucun moyen de la déclarer Scanner.
+        ///
+        /// Quatre caractères minimum après retrait de l'extension : en deçà, n'importe
+        /// quel ISP s'accrocherait au premier motif venu.
+        /// </summary>
+        private static bool MatchesVendorName(string[] candidates, string[]? patterns)
+        {
+            if (candidates == null || candidates.Length == 0) return false;
+            if (patterns == null || patterns.Length == 0) return false;
+
+            foreach (var candidate in candidates)
+            {
+                if (string.IsNullOrWhiteSpace(candidate)) continue;
+                string c = candidate.Replace(" ", "");
+
+                foreach (var pattern in patterns)
+                {
+                    if (string.IsNullOrWhiteSpace(pattern)) continue;
+
+                    string noExt = pattern.Trim().ToLowerInvariant()
+                                          .Replace(".com", "").Replace(".net", "")
+                                          .Replace(".org", "").Replace(".io", "")
+                                          .Replace(".ch", "").Replace(".eu", "")
+                                          .Replace(".fr", "").Replace(".de", "");
+
+                    if (noExt.Length >= 4 && c.Contains(noExt))
+                        return true;
                 }
             }
 

@@ -81,13 +81,13 @@ namespace NetMonitor.Service
         private const int RefusCooldownSeconds = 600;
 
         /// <summary>
-        /// IPs dont le blocage a été reporté faute de géolocalisation. La première
-        /// rencontre d'une adresse inconnue ne décide rien : l'organisation et le nom
-        /// inverse — « Shadowserver Foundation », « Microsoft Corporation », « Hydra
-        /// Communications » — n'arrivent qu'à l'enrichissement, et ce sont eux qui
-        /// décident. La décision tombe à la rencontre suivante.
+        /// IPs dont le blocage a été reporté faute de géolocalisation, avec la décision
+        /// qui en décidera. La première rencontre d'une adresse inconnue ne tranche rien :
+        /// l'organisation et le nom inverse — « Shadowserver Foundation », « Microsoft
+        /// Corporation », « Hydra Communications » — n'arrivent qu'à l'enrichissement, et
+        /// ce sont eux qui décident.
         /// </summary>
-        private readonly ConcurrentDictionary<string, DateTime> _blocageReporte = new();
+        private readonly ConcurrentDictionary<string, (IntrusionEvent Evt, DateTime Quand)> _blocageReporte = new();
 
         /// <summary>
         /// Délai laissé à l'enrichissement pour arriver. Au-delà, on bloque comme
@@ -105,6 +105,107 @@ namespace NetMonitor.Service
 
             _refusBlocage.TryRemove(ip, out _);
             return false;
+        }
+
+        /// <summary>
+        /// Programme la décision d'un blocage reporté. On ne compte pas sur un paquet
+        /// suivant : une IP peut frapper une rafale en une seconde puis se taire pour
+        /// toujours, et elle restait alors dans les actives sans jamais être bloquée.
+        /// </summary>
+        private void PlanifierDecisionReportee(string ip)
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(EnrichissementDelaiSeconds));
+                    DeciderBlocageReporte(ip);
+                }
+                catch (Exception ex)
+                {
+                    CoreLog.Warn($"[AUTO-BLOCK] décision reportée pour {ip} : {ex.Message}");
+                }
+            });
+        }
+
+        /// <summary>
+        /// Ce scanner figure-t-il dans la liste des motifs connus ?
+        ///
+        /// Le drapeau enregistré sur l'alerte ne suffit pas : il est posé au moment de
+        /// l'alerte, souvent avant que le nom inverse ne soit résolu. On relit donc le
+        /// nom, l'ISP et l'organisation — ceux de l'événement, puis ceux du cache — pour
+        /// que « bloquer les scanners de recherche » s'applique vraiment aux noms de la
+        /// liste.
+        /// </summary>
+        private bool EstScannerConnu(IntrusionEvent evt)
+        {
+            if (evt.IsKnownScanner) return true;
+
+            var patterns = _settings.ScannerPatterns;
+
+            if (MatchesScannerPatterns(evt.ReverseDns, patterns)) return true;
+            if (MatchesScannerPatterns(evt.Isp,        patterns)) return true;
+            if (MatchesScannerPatterns(evt.Org,        patterns)) return true;
+
+            var gi = string.IsNullOrWhiteSpace(evt.RemoteIp) ? null : _geoIp?.TryGetCached(evt.RemoteIp);
+            if (gi != null)
+            {
+                if (MatchesScannerPatterns(gi.ReverseDns, patterns)) return true;
+                if (MatchesScannerPatterns(gi.Isp,        patterns)) return true;
+                if (MatchesScannerPatterns(gi.Org,        patterns)) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Reprend une décision reportée avec ce que l'enrichissement a rapporté :
+        /// l'organisation, le nom inverse, les listes officielles. Ce qui était blanc
+        /// reste blanc et quitte les actives ; ce qui reste critique est bloqué.
+        /// </summary>
+        private void DeciderBlocageReporte(string ip)
+        {
+            if (string.IsNullOrWhiteSpace(ip)) return;
+            if (!_blocageReporte.TryRemove(ip, out var enAttente)) return;
+
+            if (!_settings.AutoBlock) return;
+            if (FirewallHelper.IsCriticalIp(ip)) return;
+            if (_msRanges?.IsMicrosoftIp(ip) == true) return;
+
+            var evt = enAttente.Evt;
+            var sev = ReclassifySeverity(ip, evt.Severity, evt.Source, evt.IsKnownScanner);
+
+            if (sev == Severity.Safe || sev == Severity.Whitelisted)
+            {
+                lock (_alertsLock)
+                {
+                    evt.Severity = sev;
+                    _activeIntrusions.RemoveAll(a =>
+                        string.Equals(a.RemoteIp, ip, StringComparison.OrdinalIgnoreCase));
+                }
+
+                CoreLog.Info($"[AUTO-BLOCK] {ip} : classée {sev} après enrichissement, pas de blocage");
+                return;
+            }
+
+            // Un scanner de la liste est bloqué dès que le réglage le demande. Sans
+            // cette lecture, « Trusted » ne serait jamais bloquable — la case cochée
+            // n'aurait aucun effet sur les IPs reconnues après coup.
+            bool scanner = EstScannerConnu(evt);
+            if (scanner) evt.IsKnownScanner = true;
+
+            if (scanner && !_settings.BlockKnownScanners) return;
+            if (!scanner && !WouldBlockNow(sev)) return;
+
+            if (BlockIp(ip, out string erreur, evt.Source, evt.Message, evt.Details,
+                        sev.ToString(), isAutomatic: true, origin: evt.Origin))
+            {
+                CoreLog.Write($"[AUTO-BLOCK] {ip} bloquée après enrichissement (sévérité : {sev})");
+            }
+            else
+            {
+                CoreLog.Warn($"[AUTO-BLOCK] {ip} : blocage impossible après enrichissement — {erreur}");
+            }
         }
         
         private PacketCaptureService? _capture;
@@ -1314,15 +1415,29 @@ namespace NetMonitor.Service
                     // l'adresse appartient à Microsoft. Sans cette exception, les
                     // adresses Microsoft déjà bloquées restaient bloquées à vie, alors
                     // que le classement venait de les déclarer Safe.
-                    //
-                    // Trusted reste conditionné à la liste noire : un scanner de
-                    // recherche est bloquable si le réglage le demande.
+
+                    // Un scanner de la liste reste bloqué si le réglage le demande, même
+                    // sorti d'IPsum ; et redevient relâchable si le réglage l'autorise.
+                    bool scannerConnu = b.IsKnownScanner
+                        || MatchesScannerPatterns(b.ReverseDns, _settings.ScannerPatterns)
+                        || MatchesScannerPatterns(b.Isp,        _settings.ScannerPatterns)
+                        || MatchesScannerPatterns(b.Org,        _settings.ScannerPatterns);
+
                     bool verdictDeConfiance = newSeverity == Severity.Safe
-                                          || newSeverity == Severity.Whitelisted;
+                                          || newSeverity == Severity.Whitelisted
+                                          || (scannerConnu && !_settings.BlockKnownScanners);
+
+                    bool bloqueraitEncore = WouldBlockNow(newSeverity)
+                                         || (scannerConnu && _settings.BlockKnownScanners);
+
+                    // Le réglage des scanners doit valoir dans les deux sens : coché, le
+                    // blocage tient même sorti d'IPsum ; décoché, il devient caduc même
+                    // encore listé. Sans cette symétrie, la case ne changeait rien aux
+                    // IPs déjà bloquées.
 
                     if (_settings.AutoBlock
                         && (!encoreBlacklistee || verdictDeConfiance)
-                        && !WouldBlockNow(newSeverity))
+                        && !bloqueraitEncore)
                     {
                         report.Obsolete.Add(new ObsoleteBlock
                         {
@@ -1560,6 +1675,133 @@ namespace NetMonitor.Service
         // ------------------------------------------------------------
         //  Persistance de l'historique (Problème 1)
         // ------------------------------------------------------------
+        /// <summary>
+        /// Examine les alertes restaurées, une fois le moteur démarré : à cet instant les
+        /// plages Microsoft, Google et Amazon sont chargées, et le cache GeoIP amorcé
+        /// depuis l'historique. Juger plus tôt, c'était juger sans les listes — et croire
+        /// un drapeau « scanner connu » que la résolution inverse n'avait pas encore posé.
+        ///
+        /// Une alerte blanchie quitte les actives, une IP bloquable est bloquée d'un coup,
+        /// et une IP dont l'identité reste inconnue passe par la décision reportée.
+        /// </summary>
+        public void ExaminerActives()
+        {
+            var aBloquer = new List<IntrusionEvent>();
+            int ecartees = 0, reportes = 0;
+
+            lock (_alertsLock)
+            {
+                foreach (var evt in _activeIntrusions.ToList())
+                {
+                    if (string.IsNullOrWhiteSpace(evt.RemoteIp)) continue;
+
+                    // Microsoft officiel : jamais bloquée, et sa sévérité est Safe — avant
+                    // même le reclassement, qui ne sait pas reconnaître toutes ses plages
+                    // (4.150.x n'est pas « Microsoft-like »).
+                    if (_msRanges?.IsMicrosoftIp(evt.RemoteIp) == true
+                        || (evt.TrustedList ?? "").StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase))
+                    {
+                        evt.Severity = Severity.Safe;
+                        _activeIntrusions.Remove(evt);
+                        ecartees++;
+                        continue;
+                    }
+
+                    // Le classement est refait, et non relu : la sévérité enregistrée peut
+                    // dater d'un binaire antérieur à la correction, ou d'un drapeau posé
+                    // trop tôt.
+                    var sev = ReclassifySeverity(evt.RemoteIp, evt.Severity, evt.Source, evt.IsKnownScanner);
+
+                    if (sev == Severity.Safe || sev == Severity.Whitelisted)
+                    {
+                        evt.Severity = sev;
+                        _activeIntrusions.Remove(evt);
+                        ecartees++;
+                        continue;
+                    }
+
+                    // Le classement retenu vaut pour l'affichage aussi : une alerte que
+                    // l'examen juge Trusted ne doit pas continuer à se présenter comme
+                    // Critical. C'est ainsi qu'une sonde Shadowserver restait affichée en
+                    // rouge alors que le moteur la tenait pour un scanner légitime.
+                    evt.Severity = sev;
+
+                    if (!_settings.AutoBlock) continue;
+                    if (FirewallHelper.IsCriticalIp(evt.RemoteIp)) continue;
+
+                    // Même exigence au démarrage : la case « bloquer les scanners »
+                    // s'applique aux noms de la liste, pas au seul drapeau enregistré.
+                    bool scanner = EstScannerConnu(evt);
+                    if (scanner) evt.IsKnownScanner = true;
+
+                    if (scanner && !_settings.BlockKnownScanners) continue;
+                    if (!scanner && !WouldBlockNow(sev)) continue;
+
+
+                    // Identité encore inconnue : l'enrichissement parlera dans trente
+                    // secondes. C'est ainsi qu'un scanner de la liste — ONYPHE, par
+                    // exemple — évite le blocage qu'un drapeau périmé lui promettait.
+                    if (_geoIp?.TryGetCached(evt.RemoteIp) == null)
+                    {
+                        if (_blocageReporte.TryAdd(evt.RemoteIp, (evt, DateTime.UtcNow)))
+                        {
+                            _geoIp?.ResolveInBackground(evt.RemoteIp);
+                            PlanifierDecisionReportee(evt.RemoteIp);
+                            reportes++;
+                        }
+                        continue;
+                    }
+
+                    // Une même IP peut avoir plusieurs alertes : on ne bloque qu'une fois.
+                    if (aBloquer.Any(x => string.Equals(x.RemoteIp, evt.RemoteIp, StringComparison.OrdinalIgnoreCase)))
+                        continue;
+
+                    aBloquer.Add(evt);
+                }
+
+                foreach (var evt in aBloquer)
+                {
+                    _blockedIps.Add(new BlockedIpInfo
+                    {
+                        Ip         = evt.RemoteIp!,
+                        BlockedAt  = DateTime.UtcNow,
+                        Source     = evt.Source,
+                        Message    = evt.Message,
+                        Details    = evt.Details,
+                        Severity   = evt.Severity.ToString(),
+                        IsOutbound = evt.IsOutbound,
+                        Origin     = evt.Origin
+                    });
+                }
+            }
+
+            // Une seule réécriture des règles, quel que soit le nombre d'IPs à bloquer.
+            if (aBloquer.Count > 0)
+            {
+                var toutes = _blockedIps.Where(b => !b.IsProcess).Select(b => b.Ip).ToList();
+                bool syncOk = FirewallHelper.SyncFirewallRules(toutes);
+
+                foreach (var evt in aBloquer)
+                {
+                    _activeIntrusions.RemoveAll(a =>
+                        string.Equals(a.RemoteIp, evt.RemoteIp, StringComparison.OrdinalIgnoreCase));
+                    _context.ForgetIp(evt.RemoteIp!);
+                    CoreLog.Info($"[DÉMARRAGE] {evt.RemoteIp} bloquée : alerte restaurée, jamais jugée");
+                }
+
+                SaveBlockedIps();
+
+                if (!syncOk)
+                    CoreLog.Warn("[DÉMARRAGE] Synchronisation pare-feu incomplète après l'examen des actives");
+            }
+
+            if (ecartees > 0)
+                CoreLog.Info($"[DÉMARRAGE] {ecartees} alerte(s) blanchie(s) écartée(s) des actives");
+
+            if (reportes > 0)
+                CoreLog.Info($"[DÉMARRAGE] {reportes} blocage(s) reporté(s) à l'enrichissement");
+        }
+
         public void LoadHistory()
         {
             try
@@ -1572,11 +1814,6 @@ namespace NetMonitor.Service
             var json = File.ReadAllText(HistoryFile);
             var list = System.Text.Json.JsonSerializer.Deserialize<List<IntrusionEvent>>(json, JsonFileOpts);
             if (list == null) return;
-
-            // Déclarés avant le lock : l'examen des actives les remplit, la
-            // resynchronisation du pare-feu les consomme une fois le lock rendu.
-            int ecartees = 0;
-            var aBloquer = new List<IntrusionEvent>();
 
             lock (_alertsLock)
             {
@@ -1624,81 +1861,7 @@ namespace NetMonitor.Service
                 {
                     CoreLog.Info($"LoadHistory : {migrated} IP(s) bloquée(s) enrichie(s) avec la sévérité de l'historique");
                 }
-
-                // ─── Examen des actives restaurées ───
-                // Ce qui précède ne fait que reprendre les alertes de moins de 24 h :
-                // rien ne les juge. Une IP bloquable restée sans règle — décision
-                // interrompue par un arrêt, blocage refusé — y dormait jusqu'à la purge,
-                // et une alerte blanchie par une liste de confiance y restait à jamais.
-                foreach (var evt in _activeIntrusions.ToList())
-                {
-                    if (string.IsNullOrWhiteSpace(evt.RemoteIp)) continue;
-
-                    // Une alerte blanchie n'a plus rien à faire dans les actives.
-                    if (evt.Severity == Severity.Safe || evt.Severity == Severity.Whitelisted)
-                    {
-                        _activeIntrusions.Remove(evt);
-                        ecartees++;
-                        continue;
-                    }
-
-                    if (!_settings.AutoBlock) continue;
-                    if (blockedIps.Contains(evt.RemoteIp)) continue;
-                    if (FirewallHelper.IsCriticalIp(evt.RemoteIp)) continue;
-
-                    // Microsoft n'est jamais bloquée. LoadHistory tourne AVANT Start(),
-                    // donc avant le chargement de ms-ip-ranges.json : la liste officielle
-                    // est encore vide ici, et _msRanges?.IsMicrosoftIp ne peut rien dire.
-                    // On se rabat sur les préfixes connus et sur la liste de confiance.
-                    if (FirewallHelper.IsMicrosoftLike(evt.RemoteIp)) continue;
-                    if ((evt.TrustedList ?? "").StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (evt.IsKnownScanner && !_settings.BlockKnownScanners) continue;
-
-                    if (!WouldBlockNow(evt.Severity)) continue;
-
-                    // Une même IP peut avoir plusieurs alertes : on ne bloque qu'une fois.
-                    if (aBloquer.Any(x => string.Equals(x.RemoteIp, evt.RemoteIp, StringComparison.OrdinalIgnoreCase)))
-                        continue;
-
-                    aBloquer.Add(evt);
-                }
-
-                foreach (var evt in aBloquer)
-                {
-                    _blockedIps.Add(new BlockedIpInfo
-                    {
-                        Ip         = evt.RemoteIp!,
-                        BlockedAt  = DateTime.UtcNow,
-                        Source     = evt.Source,
-                        Message    = evt.Message,
-                        Details    = evt.Details,
-                        Severity   = evt.Severity.ToString(),
-                        IsOutbound = evt.IsOutbound,
-                        Origin     = evt.Origin
-                    });
-                }
             }
-            
-            // Une seule réécriture des règles, quel que soit le nombre d'IPs à bloquer.
-            if (aBloquer.Count > 0)
-            {
-                var toutes = _blockedIps.Where(b => !b.IsProcess).Select(b => b.Ip).ToList();
-                bool syncOk = FirewallHelper.SyncFirewallRules(toutes);
-
-                foreach (var evt in aBloquer)
-                {
-                    _activeIntrusions.RemoveAll(a =>
-                        string.Equals(a.RemoteIp, evt.RemoteIp, StringComparison.OrdinalIgnoreCase));
-                    _context.ForgetIp(evt.RemoteIp!);
-                    CoreLog.Info($"[DÉMARRAGE] {evt.RemoteIp} bloquée : alerte restaurée, jamais jugée");
-                }
-
-                if (!syncOk)
-                    CoreLog.Warn("[DÉMARRAGE] Synchronisation pare-feu incomplète après l'examen des actives");
-            }
-
-            if (ecartees > 0)
-                CoreLog.Info($"LoadHistory : {ecartees} alerte(s) blanchie(s) écartée(s) des actives");
 
             // ? SaveBlockedIps est appelé HORS du lock (il prend son propre lock en interne)
             SaveBlockedIps();
@@ -3015,24 +3178,26 @@ namespace NetMonitor.Service
                 // Rien ne sert de bloquer une IP dont on ignore encore l'identité. Le
                 // calculateur a classé sur la seule liste noire, faute de savoir à qui
                 // l'adresse appartient : c'est ainsi qu'un scanner de recherche
-                // whitelisté a été bloqué. On reporte donc la décision d'une rencontre,
-                // le temps du premier regard — un scanner se manifeste rarement une fois.
+                // whitelisté a été bloqué. On reporte donc la décision le temps du
+                // premier regard — mais on la programme, on ne l'espère pas : une IP qui
+                // frappe six fois en une seconde puis se tait ne reviendra jamais.
                 bool identiteInconnue = giForSeverity == null;
                 bool reportActif = false;
 
                 if (identiteInconnue && !string.IsNullOrWhiteSpace(evt.RemoteIp))
                 {
-                    if (_blocageReporte.TryGetValue(evt.RemoteIp, out DateTime quandReporte))
+                    if (_blocageReporte.TryGetValue(evt.RemoteIp, out var enAttente))
                     {
-                        reportActif = (DateTime.UtcNow - quandReporte).TotalSeconds < EnrichissementDelaiSeconds;
+                        reportActif = (DateTime.UtcNow - enAttente.Quand).TotalSeconds < EnrichissementDelaiSeconds;
                         if (!reportActif) _blocageReporte.TryRemove(evt.RemoteIp, out _);
                     }
                     else if (shouldBlock)
                     {
-                        _blocageReporte[evt.RemoteIp] = DateTime.UtcNow;
+                        _blocageReporte[evt.RemoteIp] = (evt, DateTime.UtcNow);
                         reportActif = true;
                         _geoIp?.ResolveInBackground(evt.RemoteIp);
-                        CoreLog.Debug($"[AUTO-BLOCK] {evt.RemoteIp} : blocage reporté, identité encore inconnue");
+                        PlanifierDecisionReportee(evt.RemoteIp);
+                        CoreLog.Debug($"[AUTO-BLOCK] {evt.RemoteIp} : décision reportée de {EnrichissementDelaiSeconds}s, identité encore inconnue");
                     }
                 }
 
