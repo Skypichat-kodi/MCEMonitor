@@ -166,6 +166,69 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-13 (matin) — la chaîne de décision, et son filet
+
+Partis d'une question simple — « pourquoi cette IP en attente n'a-t-elle pas été bloquée ? » —
+on a fini par démonter toute la chaîne de décision. Un journal de MCE-SERVER a servi de fil
+conducteur du début à la fin.
+
+**Quatre défauts s'enchaînaient.** La garde « ne jamais bloquer Microsoft » ne lisait que
+`TrustedList`, champ rempli par un seul chemin : une adresse de la liste officielle dont les
+préfixes ne sont pas « Microsoft-like » arrivait avec un champ vide. La vérification « scanner
+connu » écrasait ensuite la sévérité en `Trusted`, effaçant le `Safe` qui venait d'être décidé. Le
+blocage d'un scanner connu ne regardait pas la sévérité. Et une réévaluation `Safe` ne rendait pas
+un blocage caduc si l'IP figurait encore dans IPsum.
+
+**Deux manques autour.** Au démarrage, les alertes de moins de 24 h étaient reprises sans être
+jugées — une IP bloquable restait sans règle, une alerte blanchie restait affichée. Sur le
+serveur, **21 des 25 actives étaient des alertes blanchies**. Et un verdict de confiance entrait
+dans les actives au fil de l'eau : une IP Microsoft y a dormi huit heures.
+
+**La décision différée programme désormais sa propre reprise.** Ma première version attendait
+un paquet suivant pour statuer — faux : une IP qui frappe six fois en une seconde puis se tait
+ne revient jamais. Six IPs sont restées sans blocage une nuit entière. Trente secondes après la
+première alerte, la décision est reprise avec ce que l'enrichissement a rapporté.
+
+**L'examen du démarrage tourne après Start()**, et non plus pendant `LoadHistory` : les plages
+officielles sont chargées, et le classement est refait au lieu de croire un drapeau enregistré.
+Une IP dont l'identité reste inconnue passe par la décision différée au lieu d'être bloquée
+d'office — c'est ainsi qu'ONYPHE, whitelistée, a cessé d'être coupée par le pare-feu.
+
+**La case « bloquer les scanners » vaut dans les deux sens.** Cochée, un scanner de la liste est
+bloqué même reconnu tard, et la réévaluation ne le relâche pas ; décochée, il redevient
+relâchable même encore présent dans IPsum. Vérifié sur le serveur : seize scanners libérés,
+puis zéro obsolète une fois la case recochée.
+
+**Quatre fonctions de correspondance ramenées à une.** Le moteur cherchait le mot dans la
+chaîne, le calculateur exigeait un domaine, le service des scanners interrogeait le nom inverse :
+la même IP pouvait être reconnue ici et pas là. `PatternMatcher` porte désormais la règle unique —
+domaine strict partout, rapprochement par nom de fournisseur sur demande, réservé aux scanners.
+**Cent trente lignes en moins.**
+
+La bascule a révélé un dernier cas : `ReclassifySeverity` appliquait encore le rapprochement
+souple aux motifs sûrs. Le défaut du matin y vivait toujours, plus discret — une IP Google
+aurait pu être blanchie trente secondes après son alerte.
+
+**Un filet, enfin.** Projet `Tests/NetMonitor.Tests`, hors de la solution et de `build.bat` :
+vingt-six cas, éprouvés en réintroduisant chaque défaut pour les voir tomber. Une méthode
+d'amorçage `SeedRanges` sur les services de plages permet de tester Microsoft et Google sans
+passer par ProgramData. Un test a même révélé une contradiction : le commentaire promettait
+« *.domaine : le sous-domaine uniquement » quand le code acceptait aussi le domaine nu.
+
+**Commits** : `5928ce6`, `2a95f02`, `d0b3045`, `037c512`, `bc89e4d`.
+
+**Reste ouvert** :
+
+- trois lignes d'alerte pour un seul paquet (`entrant`, `sortant`, `entrant` dans la même seconde) ;
+- chaque changement réécrit tout le pare-feu — quatre secondes par blocage, une minute pour seize
+  déblocages. À traiter dans une session dédiée, avec un vrai scan sous les yeux ;
+- la règle des robots du calculateur reste plus stricte que celle du moteur : l'aligner ferait
+  passer des IP de `Critical` bloquées à `Crawler` non bloquées. Choix de sécurité, à trancher ;
+- l'idée d'un numéro d'AS pour reconnaître les scanners (Shadowserver est AS22168, 26 préfixes)
+  n'a pas été suivie : `ipwho.is` le renvoie déjà dans `connection.asn`, et nous l'ignorons ;
+- une **3.5.7** embarquerait tout ceci : la 3.5.6 publiée le 12 à 14 h 21 ne contient rien de ces
+  deux journées.
+
 ### Session 2026-12-12 (soir) — la chaîne de décision
 
 **Release 3.5.6 HTTPS.** Les notes des 3.5.2 et 3.5.5 fusionnées, plus tout ce qui a suivi :
