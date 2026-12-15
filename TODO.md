@@ -96,19 +96,6 @@ _(rien)_
 
 ### 🟡 Planifié
 
-
-- [ ] **Supprimer les orphelins antérieurs au mécanisme** *(relevé du 2026-12-11)*
-  - Le retrait d'une machine propose désormais la suppression de ses noms (session du 11/12) : le cas
-    vivant est réglé
-  - Restent ceux nés avant : quatre `-salon` (machine retirée à l'époque) et `mediamonitor-w11-mel`
-    (module décoché). Relevé par sondage : `302` = publié, `502` = module arrêté, `200` sans octet =
-    inconnu de Caddy, donc orphelin
-  - `mediamonitor-tof-dell-port` ne résout plus du tout : rien à faire
-  - **À faire** : une fois, à la main dans le Manager Infomaniak
-  - **Écarté** : le bouton « Vérifier la zone » — un sous-domaine se déduit du nom de la machine, donc
-    il ne change qu'au renommage ou au retrait d'une machine. Un chantier pour un cas annuel
-  - **Priorité** : 🟢 basse
-
 - [ ] **Convertir les 124 fichiers Windows-1252 en UTF-8 avec BOM**
   - Relevé du 2026-11-25 : 116 `.cs`, 4 `.csproj`, 1 `.config`, 1 `.css`, 1 `.ps1`, 1 `.txt` ; 51 ont des
     accents **dans des chaînes** (messages de journal, textes d interface)
@@ -118,35 +105,6 @@ _(rien)_
     du diff. Les diffs sont volumineux (toutes les lignes accentuées changent), à faire à froid
   - **Priorité** : 🟡 moyenne
 
-- [ ] **Regrouper les synchronisations du pare-feu** *(relevé du 2026-12-01 au soir)*
-  - Un déblocage d IP déclenche une reconstruction complète des règles : suppression
-    puis recréation des cinq blocs. Sur une rafale — six IP débloquées coup sur coup —
-    cela fait six reconstructions, et une minute d attente
-  - **Déjà fait** : la suppression passait par un listing PowerShell suivi d une suppression
-    netsh par règle, huit secondes à elle seule. `Remove-NetFirewallRule` fait les deux
-    d un coup, et la sortie standard n est plus redirigée (un tampon plein figeait le
-    processus)
-  - **Reste à faire** : différer la synchronisation d un demi-seconde après la dernière
-    modification, pour qu une rafale n en déclenche qu une seule. À faire dans le moteur,
-    pas dans `FirewallHelper`, qui ne voit que l état final
-  - **Priorité** : 🟢 basse (le délai client couvre désormais l attente, l interface
-    n échoue plus)
-
-- [ ] **Fournisseur GeoIP de rechange** *(repli automatique)*
-  - `ipwho.is` épuise son quota par IP publique et le fait payer très cher (72 717 s d attente observées).
-    Changer d IP ne suffit pas : le FAI en a redonné une identique
-  - `ip-api.com` (45 req/min, sans clé, reverse DNS inclus) et `ipapi.co` (1 000 req/jour) répondent tous
-    deux quand `ipwho.is` refuse, testé le 2026-11-25
-  - **À faire** : parseur acceptant les deux formats (`success`/`status`, `country`/`countryCode`) et repli
-    d un fournisseur à l autre sur 429 — un quota ne bloquerait plus la géolocalisation
-  - **Priorité** : 🟡 moyenne (Christophe préfère attendre la reprise du quota avant de décider)
-
-- [ ] **Finitions du PDF NetMonitor** *(relevé du 2026-11-25)*
-  - L histogramme n a **pas de légende** pour la part rouge : rien ne dit qu elle représente les
-    événements critiques, et « max N » ne permet pas de lire une valeur
-  - Une **page presque vide** suit un tableau de quelques lignes. Piste : enchaîner les tableaux depuis la
-    page de la carte plutôt que d en ouvrir une systématiquement
-  - **Priorité** : 🟢 basse
 
 - [ ] **Traduire `de-DE` et `es-ES`** *(via Autotrad)*
   - Les deux fichiers sont vides (`{}`) ; `fr-FR` (1 192 clés) et `en-GB` (1 193 clés) sont complets
@@ -165,6 +123,25 @@ _(rien)_
 ---
 
 ## ✅ Terminé récent
+
+### Session 2026-12-15 (soir) — une rafale ne reconstruit plus le pare-feu
+
+Chaque blocage ou déblocage réécrivait toutes les règles — suppression puis recréation, quatre
+secondes à chaque fois. Seize scanners libérés d'affilée faisaient seize reconstructions, une
+minute d'attente, et un Q9550 qui hurlait.
+
+Le moteur demande désormais la réécriture au lieu de la faire : chaque demande repousse une
+minuterie d'une demi-seconde, et la liste finale est écrite une seule fois. `DemanderSyncPareFus` et
+`AppliquerSyncPareFus`, dans `NetMonitorEngine`. `BlockIp` et `UnblockIp` n'attendent plus le verdict du
+pare-feu — la fabrication a lieu après leur retour, un échec reste journalisé. À l'arrêt, une
+réécriture en attente est appliquée avant de partir. Les quatre autres appels restent synchrones :
+examen du démarrage, vidage complet, réinitialisation — des opérations uniques, pas des rafales.
+
+**Commit** : `4b383cd`.
+
+**Décisions** : trois chantiers retirés de la liste le même jour — orphelins DNS, fournisseur GeoIP de
+rechange, finitions du PDF.
+
 ### Session 2026-12-15 — le bilan par e-mail se règle, et se coupe
 
 NetMonitor envoyait son bilan toutes les deux heures, câblé en dur, sans moyen de le changer
