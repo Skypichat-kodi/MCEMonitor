@@ -81,6 +81,19 @@ namespace NetMonitor.Service
         private const int RefusCooldownSeconds = 600;
 
         /// <summary>
+        /// Réécritures du pare-feu en attente. Une rafale de blocages ou de déblocages —
+        /// seize scanners libérés coup sur coup — déclenchait seize reconstructions
+        /// complètes des règles, quatre secondes chacune, et une minute d'attente sur
+        /// un Q9550. On attend un demi-seconde après la dernière demande, puis on
+        /// reconstruit une seule fois, avec la liste finale.
+        /// </summary>
+        private const int PareFusDelaiMs = 500;
+
+        private readonly object _pareFusVerrou = new();
+        private Timer? _pareFusMinuteur;
+        private bool _pareFusDemande;
+
+        /// <summary>
         /// IPs dont le blocage a été reporté faute de géolocalisation, avec la décision
         /// qui en décidera. La première rencontre d'une adresse inconnue ne tranche rien :
         /// l'organisation et le nom inverse — « Shadowserver Foundation », « Microsoft
@@ -105,6 +118,47 @@ namespace NetMonitor.Service
 
             _refusBlocage.TryRemove(ip, out _);
             return false;
+        }
+
+        /// <summary>
+        /// Demande une réécriture des règles, sans la faire tout de suite.
+        ///
+        /// Chaque appel repousse l'échéance d'un demi-seconde. Une rafale de blocages ou
+        /// de déblocages ne produit donc qu'une seule reconstruction, avec la liste
+        /// finale — au lieu d'une par modification.
+        /// </summary>
+        private void DemanderSyncPareFus()
+        {
+            lock (_pareFusVerrou)
+            {
+                _pareFusDemande = true;
+                _pareFusMinuteur ??= new Timer(_ => AppliquerSyncPareFus(), null,
+                                               Timeout.Infinite, Timeout.Infinite);
+                _pareFusMinuteur.Change(PareFusDelaiMs, Timeout.Infinite);
+            }
+        }
+
+        /// <summary>
+        /// Réécrit les règles du pare-feu avec l'état courant des IPs bloquées.
+        /// Appelée par le minuteur du report, ou une dernière fois à l'arrêt.
+        /// </summary>
+        private void AppliquerSyncPareFus()
+        {
+            lock (_pareFusVerrou)
+            {
+                if (!_pareFusDemande) return;
+                _pareFusDemande = false;
+            }
+
+            try
+            {
+                var ips = GetBlockedIps().Where(b => !b.IsProcess).Select(b => b.Ip).ToList();
+                FirewallHelper.SyncFirewallRules(ips);
+            }
+            catch (Exception ex)
+            {
+                CoreLog.Warn($"Pare-feu : synchronisation regroupée impossible — {ex.Message}");
+            }
         }
 
         /// <summary>
@@ -821,6 +875,15 @@ namespace NetMonitor.Service
 
             _autoBlockCleanupTimer?.Dispose();
             _autoBlockCleanupTimer = null;
+
+            // Une réécriture qui attendait son tour : on l'applique avant de partir,
+            // sinon les règles resteraient dans l'état d'avant le dernier changement.
+            lock (_pareFusVerrou)
+            {
+                _pareFusMinuteur?.Dispose();
+                _pareFusMinuteur = null;
+            }
+            if (_pareFusDemande) AppliquerSyncPareFus();
             
             _etw.Stop();
 
@@ -1122,15 +1185,9 @@ namespace NetMonitor.Service
             if (alreadyBlocked)
                 return true;
 
-            // Resynchronisation complète des règles (recalcul de tous les blocs)
-            var allIps = GetBlockedIps().Where(b => !b.IsProcess).Select(b => b.Ip).ToList();
-            bool syncOk = FirewallHelper.SyncFirewallRules(allIps);
-
-            if (!syncOk)
-            {
-                errorMessage = "Erreur lors de la synchronisation des règles pare-feu (netsh).";
-                return false;
-            }
+            // La réécriture des règles est différée d'un demi-seconde : une rafale de
+            // blocages ne reconstruct plus le pare-feu une fois par adresse.
+            DemanderSyncPareFus();
 
             _context.ForgetIp(ip);
             SaveBlockedIps();
@@ -1662,12 +1719,13 @@ namespace NetMonitor.Service
 
             if (!removed) return false;
 
-            var allIps = GetBlockedIps().Where(b => !b.IsProcess).Select(b => b.Ip).ToList();
-            bool syncOk = FirewallHelper.SyncFirewallRules(allIps);
+            // Même report que pour un blocage : seize scanners libérés d'affilée
+            // produisent une seule réécriture, un demi-seconde après la dernière.
+            DemanderSyncPareFus();
 
             SaveBlockedIps();
-            CoreLog.Info($"IP {ip} débloquée (sync pare-feu: {(syncOk ? "OK" : "ÉCHEC")})");
-            return syncOk;
+            CoreLog.Info($"IP {ip} débloquée (pare-feu : réécriture demandée)");
+            return true;
         }
 
         // ------------------------------------------------------------
