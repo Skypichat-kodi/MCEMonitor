@@ -124,6 +124,23 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-15 (fin) — la 3.6.0 publiée, puis reprise
+
+Premier essai de mise à jour depuis l'interface : le téléchargement se fait, l'installeur Inno
+s'ouvre en mode silencieux, installe — et ne relance rien. Cause : `skipifsilent` sur la ligne
+[Run] de MCEMonitor.exe. /SILENT ne relance ni n'ouvre rien, c'est le drapeau qui le dit.
+
+Correction : un paramètre `/RELAUNCH`, lu par une fonction `DemandeRelance()` dans
+[Code]. La ligne devient `Check: (not WizardSilent) or DemandeRelance();` avec `nowait`.
+Installation normale : relance comme avant, par la case du dernier écran. Mise à jour silencieuse :
+relance seulement si l'interface l'a demandé — elle passe désormais `/SILENT /NORESTART /RELAUNCH`.
+Sous UAC l'installeur est déjà administrateur : `shellexec` relance MCEMonitor avec les mêmes
+droits. Le script Inno a été validé avec ISCC (58 s).
+
+Choix : refaire la 3.6.0 plutôt qu'une 3.6.1 — tag `v3.6.0` déplacé (forcé) sur `28adc8e`, commit
+`8e91b77`, installeur recompilé (21 h 24) et remplacé sur la release par `gh release upload --clobber`.
+L'APK n'a pas changé.
+
 ### Session 2026-12-15 (soir, suite) — la mise à jour depuis l'interface, et la 3.6.0
 
 L'onglet « À propos » de MCEMonitor gagne une case **Recevoir les mises à jour automatiquement**,
