@@ -2009,9 +2009,28 @@
 
                         <!-- En-tête -->
                         <StackPanel Grid.Row="0">
-                            <TextBlock Text="{loc:Tr 'MCEMonitor'}"
-                                       FontSize="18"
-                                       FontWeight="SemiBold" />
+                            <!-- Le nom et sa description sur une même ligne : l'onglet
+                                 gagne la hauteur d'un paragraphe. -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="{loc:Tr 'MCEMonitor'}"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Column="1"
+                                           Text="{loc:Tr 'About.Description'}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Foreground="{StaticResource Texte}"
+                                           VerticalAlignment="Center"
+                                           Margin="12,0,0,0" />
+                            </Grid>
 
                             <TextBlock x:Name="TexteVersion"
                                        FontSize="11"
@@ -2019,11 +2038,13 @@
                                        Margin="0,2,0,10"
                                        Text="Version…" />
 
-                            <TextBlock Text="{loc:Tr 'About.Description'}"
-                                       FontSize="12"
-                                       TextWrapping="Wrap"
-                                       Foreground="{StaticResource Texte}"
-                                       Margin="0,0,0,16" />
+                            <CheckBox x:Name="CaseMajAuto"
+                                      Content="{loc:Tr 'Recevoir les mises à jour automatiquement'}"
+                                      IsChecked="True"
+                                      FontSize="12"
+                                      Foreground="{StaticResource Texte}"
+                                      Margin="0,0,0,12"
+                                      Click="SurBasculerMajAuto" />
                         </StackPanel>
 
                         <TextBlock Grid.Row="1"
@@ -2085,6 +2106,13 @@
                                     Margin="8,0,0,0"
                                     Padding="0"
                                     Click="SurChoisirTheme" />
+                            <Button x:Name="BoutonVerifierMaj"
+                                    Content="{loc:Tr 'Vérifier les mises à jour'}"
+                                    Style="{StaticResource BoutonSecondaire}"
+                                    Width="170" Height="32"
+                                    Margin="8,0,0,0"
+                                    Padding="0"
+                                    Click="SurVerifierMaj" />
                         </StackPanel>
                     </Grid>
                 </TabItem>

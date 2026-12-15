@@ -1276,7 +1276,7 @@
   "OnOff.Info": "Programmez l'arrêt ou la mise en veille de votre machine. Le démarrage automatique, lui, passe par le Wake-on-LAN.",
   "OnOff.Type": "Type d'arrêt :",
   "Stop.Hint": "L'automatisation installe deux tâches : une à l'arrêt de la machine, une au démarrage.",
-  "About.Description": "Outil de supervision et d'automatisation pour Media Server (KODI).",
+  "About.Description": "Outil de supervision et d'automatisation pour Media Server.",
   "Common.MailTest": "Envoi d'un mail de test",
   "Ui.SmtpRequired": "L'envoi d'Email est impossible. Vous devez obligatoirement entrer un SMTP valide pour pouvoir profiter de l'ensemble de MCEMonitor.",
   "Ui.NotElevatedService": "Fenêtre non élevée : la gestion du service et des tâches planifiées sera refusée par Windows.",
@@ -1298,5 +1298,13 @@
   "Regroupe les alertes et les envoie en un seul message. Le serveur SMTP se règle dans MCEMonitor, pour toute la suite.": "Regroupe les alertes et les envoie en un seul message. Le serveur SMTP se règle dans MCEMonitor, pour toute la suite.",
   "Envoyer le bilan par e-mail": "Envoyer le bilan par e-mail",
   "Intervalle en minutes :": "Intervalle en minutes :",
-  "Intervalle du bilan : indiquez un nombre de minutes, au moins 1.": "Intervalle du bilan : indiquez un nombre de minutes, au moins 1."
+  "Intervalle du bilan : indiquez un nombre de minutes, au moins 1.": "Intervalle du bilan : indiquez un nombre de minutes, au moins 1.",
+  "Recevoir les mises à jour automatiquement": "Recevoir les mises à jour automatiquement",
+  "Vérifier les mises à jour": "Vérifier les mises à jour",
+  "Mises à jour": "Mises à jour",
+  "Vous êtes à jour : version {0}.": "Vous êtes à jour : version {0}.",
+  "Une nouvelle version est disponible : MCEMonitor {0} (vous avez {1}).": "Une nouvelle version est disponible : MCEMonitor {0} (vous avez {1}).",
+  "L'APK Android de cette version est aussi disponible.": "L'APK Android de cette version est aussi disponible.",
+  "Voulez-vous la télécharger et l'installer ?": "Voulez-vous la télécharger et l'installer ?",
+  "Téléchargement de MCEMonitor {0}": "Téléchargement de MCEMonitor {0}"
 }

@@ -1252,7 +1252,7 @@
   "OnOff.Info": "Schedule shutdown or sleep for your machine. Automatic startup relies on Wake-on-LAN.",
   "OnOff.Type": "Shutdown type:",
   "Stop.Hint": "Automation installs two tasks: one at machine shutdown, one at startup.",
-  "About.Description": "Monitoring and automation tool for Media Server (KODI).",
+  "About.Description": "Monitoring and automation tool for Media Server.",
   "Common.MailTest": "Send a test email",
   "Ui.SmtpRequired": "Email sending is not possible. You must enter a valid SMTP to enjoy all of MCEMonitor.",
   "Ui.NotElevatedService": "Window not elevated: service management and scheduled tasks will be denied by Windows.",
@@ -1299,5 +1299,13 @@
   "Regroupe les alertes et les envoie en un seul message. Le serveur SMTP se règle dans MCEMonitor, pour toute la suite.": "Groups alerts and sends them in a single message. The SMTP server is configured in MCEMonitor, for the whole suite.",
   "Envoyer le bilan par e-mail": "Send the digest by email",
   "Intervalle en minutes :": "Interval in minutes:",
-  "Intervalle du bilan : indiquez un nombre de minutes, au moins 1.": "Digest interval: give a number of minutes, at least 1."
+  "Intervalle du bilan : indiquez un nombre de minutes, au moins 1.": "Digest interval: give a number of minutes, at least 1.",
+  "Recevoir les mises à jour automatiquement": "Receive updates automatically",
+  "Vérifier les mises à jour": "Check for updates",
+  "Mises à jour": "Updates",
+  "Vous êtes à jour : version {0}.": "You are up to date: version {0}.",
+  "Une nouvelle version est disponible : MCEMonitor {0} (vous avez {1}).": "A new version is available: MCEMonitor {0} (you have {1}).",
+  "L'APK Android de cette version est aussi disponible.": "The Android APK for this version is also available.",
+  "Voulez-vous la télécharger et l'installer ?": "Do you want to download and install it?",
+  "Téléchargement de MCEMonitor {0}": "Downloading MCEMonitor {0}"
 }

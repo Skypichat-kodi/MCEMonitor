@@ -60,6 +60,7 @@ namespace MCEMonitor.UI
             ChargerConfigEmail();
             ChargerConfigHttps();
             ChargerAbout();
+            CaseMajAuto.IsChecked = GestionnaireMaj.ReceptionAuto();
             ChargerMedia();
             ChargerRom();
             ChargerSystem();
@@ -94,6 +95,10 @@ namespace MCEMonitor.UI
                 CadreLicence.ScrollToTop();
 
                 await VerifierSmtpAuDemarrageAsync();
+
+                // Une seule requête par lancement, et seulement si la case est cochée.
+                if (GestionnaireMaj.ReceptionAuto())
+                    await VerifierMajAsync(silencieux: true);
             };
         }
 
@@ -4268,6 +4273,80 @@ namespace MCEMonitor.UI
         // ============================================================
         //  ONGLET À PROPOS
         // ============================================================
+
+        private void SurBasculerMajAuto(object sender, RoutedEventArgs e)
+        {
+            GestionnaireMaj.EnregistrerReceptionAuto(CaseMajAuto.IsChecked == true);
+        }
+
+        private async void SurVerifierMaj(object sender, RoutedEventArgs e)
+        {
+            await VerifierMajAsync(silencieux: false);
+        }
+
+        /// <summary>
+        /// Interroge GitHub. En mode silencieux — au démarrage — on ne dit rien
+        /// quand il n'y a rien de nouveau ; le bouton, lui, confirme qu'on est à jour.
+        /// </summary>
+        private async Task VerifierMajAsync(bool silencieux)
+        {
+            string actuelle = GestionnaireMaj.VersionAffichable();
+            var    maj      = await GestionnaireMaj.ChercherAsync(actuelle);
+
+            if (maj == null)
+            {
+                if (!silencieux)
+                {
+                    Boite.Show(this,
+                        string.Format(LanguageManager.Get("Vous êtes à jour : version {0}.")
+                                      ?? "Vous êtes à jour : version {0}.", actuelle),
+                        LanguageManager.Get("Mises à jour") ?? "Mises à jour",
+                        MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                return;
+            }
+
+            string message =
+                string.Format(LanguageManager.Get("Une nouvelle version est disponible : MCEMonitor {0} (vous avez {1}).")
+                              ?? "Une nouvelle version est disponible : MCEMonitor {0} (vous avez {1}).",
+                              maj.Version, actuelle)
+                + "\n\n"
+                + (maj.ApkDisponible
+                    ? (LanguageManager.Get("L'APK Android de cette version est aussi disponible.") ?? "L'APK Android de cette version est aussi disponible.") + "\n\n"
+                    : "")
+                + (LanguageManager.Get("Voulez-vous la télécharger et l'installer ?") ?? "Voulez-vous la télécharger et l'installer ?");
+
+            var choix = Boite.Show(this, message,
+                                   LanguageManager.Get("Mises à jour") ?? "Mises à jour",
+                                   MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+            if (choix != MessageBoxResult.Yes)
+                return;
+
+            string dossier = Path.Combine(Path.GetTempPath(), "MCEMonitor");
+            Directory.CreateDirectory(dossier);
+            string installeur = Path.Combine(dossier, $"MCEMonitorSetup-{maj.Version}.0.exe");
+
+            var fenetre = new FenetreTelechargement(
+                string.Format(LanguageManager.Get("Téléchargement de MCEMonitor {0}")
+                              ?? "Téléchargement de MCEMonitor {0}", maj.Version),
+                (progression, annulation) =>
+                    GestionnaireMaj.TelechargerAsync(maj.InstalleurUrl, installeur, progression, annulation));
+
+            fenetre.Owner = this;
+            fenetre.ShowDialog();
+
+            if (!fenetre.Reussi)
+                return;
+
+            // L'installeur s'ouvre en silence ; l'interface se ferme pour libérer ses fichiers.
+            Process.Start(new ProcessStartInfo(installeur, "/SILENT /NORESTART")
+            {
+                UseShellExecute = true
+            });
+
+            Application.Current.Shutdown();
+        }
 
         private void ChargerAbout()
         {
