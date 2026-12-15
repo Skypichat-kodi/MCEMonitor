@@ -275,7 +275,8 @@ namespace NetMonitor.Service
                 }
 
                 CoreLog.Info($"[EMAIL-DIGEST] Envoi de {batch.Count} alerte(s) (raison: {reason})");
-                await SendDigestEmailAsync(cfg, batch, reason);
+                await SendDigestEmailAsync(cfg, batch, reason,
+                                           _settings.EmailDigestIntervalMinutes);
 
                 if (updateLastAutoFlush)
                 {
@@ -307,7 +308,8 @@ namespace NetMonitor.Service
         private static async Task SendDigestEmailAsync(
             EmailConfig cfg,
             List<IntrusionEvent> batch,
-            string reason)
+            string reason,
+            int intervalMinutes)
         {
             var ordered = batch
                 .OrderByDescending(e => e.Severity)
@@ -398,11 +400,26 @@ namespace NetMonitor.Service
                 sb.Append($"<p style='color:#888;font-style:italic'>... et {ordered.Count - 50} autre(s) alerte(s) (voir l'interface pour le détail complet).</p>");
 
             string subject = isAutoMode
-                ? $"[NetMonitor] Bilan auto (2h) : {batch.Count} alerte(s) - {critical} critique(s), {high} élevée(s) - {Environment.MachineName}"
+                ? $"[NetMonitor] Bilan auto ({DureeEnHeures(intervalMinutes)}) : {batch.Count} alerte(s) - {critical} critique(s), {high} élevée(s) - {Environment.MachineName}"
                 : $"[NetMonitor] {batch.Count} alerte(s) - {critical} critique(s), {high} élevée(s) - {Environment.MachineName}";
 
             await EmailSender.SendAsync(cfg, subject, sb.ToString(), isHtml: true);
             CoreLog.Write($"[EMAIL-DIGEST] Digest envoyé ({batch.Count} alertes, raison: {reason})");
+        }
+
+        /// <summary>
+        /// L'intervalle en heures, tel qu'on le lit dans un intitulé : 120 → « 2h »,
+        /// 30 → « 0h30 », 90 → « 1h30 ». Le réglage est en minutes ; l'en-tête du mail,
+        /// lui, s'annonce en heures.
+        /// </summary>
+        private static string DureeEnHeures(int minutes)
+        {
+            minutes = Math.Max(1, minutes);
+
+            int heures = minutes / 60;
+            int reste  = minutes % 60;
+
+            return reste == 0 ? $"{heures}h" : $"{heures}h{reste:00}";
         }
 
         private static string Truncate(string text, int max)
