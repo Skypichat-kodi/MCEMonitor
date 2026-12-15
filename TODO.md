@@ -124,6 +124,34 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-15 (soir, suite) — la mise à jour depuis l'interface, et la 3.6.0
+
+L'onglet « À propos » de MCEMonitor gagne une case **Recevoir les mises à jour automatiquement**,
+cochée par défaut, et un bouton **Vérifier les mises à jour**. Le réglage vit dans
+`maj-ui.config`, dans ProgramData, comme `theme-ui.config`.
+
+`GestionnaireMaj` interroge `releases/latest` sur GitHub — dépôt public, aucun jeton — et compare
+le numéro de version seul. Une requête par lancement, seulement si la case est cochée. Quand une
+version plus récente existe, une boîte demande si on veut la télécharger ; la fenêtre de
+progression existante télécharge l'installeur dans `%TEMP%\MCEMonitor`, puis `/SILENT /NORESTART`
+le lance et l'interface se ferme pour libérer ses fichiers. L'APK Android est signalé sans être
+installé.
+
+Chaque module annonce désormais sa version HTTP dans un en-tête `X-MCEMonitor-Version`, posé sur
+toutes les réponses — le 401 compris, celui que la fenêtre « Autres serveurs » lit pour identifier
+le module par son realm. Une classe `VersionHttp` par service (les modules sont indépendants) lit
+`AssemblyInformationalVersion` et n'en garde que le numéro. L'interface affiche une colonne
+Version entre le port et l'adresse publiée. Le texte à côté du bouton de rafraîchissement ne
+donne plus que le décompte : « 4 module(s) trouvé(s). »
+
+L'intitulé du bilan mail prend l'intervalle réglé, en heures — `(2h)`, `(0h30)`, `(0h14)` — au
+lieu du « (2h) » câblé en dur.
+
+**Commits** : `50ac511`, `0f7d93f`, `8268055`, `22c2df5`.
+
+**Le tag passe en 3.6.0** : la suite passe de l'installation manuelle à la mise à jour depuis
+l'interface — un changement de série, pas un simple correctif.
+
 ### Session 2026-12-15 (soir) — une rafale ne reconstruit plus le pare-feu
 
 Chaque blocage ou déblocage réécrivait toutes les règles — suppression puis recréation, quatre
