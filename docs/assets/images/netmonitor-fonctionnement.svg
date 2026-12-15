@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 1240" width="1360" height="1240" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4fc3f7"/>
+    </marker>
+    <marker id="flecheRouge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#e05252"/>
+    </marker>
+    <marker id="flecheVerte" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4caf50"/>
+    </marker>
+    <style>
+      .titre    { fill:#e8e8e8; font-size:26px; font-weight:700; }
+      .soustitre{ fill:#9aa0a6; font-size:13px; }
+      .section  { fill:#4fc3f7; font-size:15px; font-weight:700; letter-spacing:.5px; }
+      .boite    { fill:#1b1b1d; stroke:#2c2c30; stroke-width:1.5; }
+      .boite-accent { fill:#16222b; stroke:#4fc3f7; stroke-width:1.5; }
+      .boite-verte { fill:#14231a; stroke:#4caf50; stroke-width:1.5; }
+      .boite-rouge { fill:#2a1818; stroke:#e05252; stroke-width:1.5; }
+      .boite-ambre { fill:#2a2415; stroke:#ffc107; stroke-width:1.5; }
+      .nom      { fill:#e8e8e8; font-size:14px; font-weight:600; }
+      .texte    { fill:#b8bcc0; font-size:12.5px; }
+      .petit    { fill:#8a9096; font-size:11.5px; }
+      .accent   { fill:#4fc3f7; }
+      .vert     { fill:#66bb6a; }
+      .rouge    { fill:#e05252; }
+      .ambre    { fill:#ffc107; }
+      .lien     { stroke:#4fc3f7; stroke-width:1.8; fill:none; }
+      .lien-vert{ stroke:#4caf50; stroke-width:1.8; fill:none; }
+      .lien-rouge{ stroke:#e05252; stroke-width:1.8; fill:none; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1360" height="1240" fill="#111"/>
+
+  <!-- ═════════════════════════════ TITRE ═════════════════════════════ -->
+  <text x="40" y="48" class="titre">NetMonitor — d'un paquet à une règle de pare-feu</text>
+  <text x="40" y="72" class="soustitre">Le trajet d'une alerte, de la capture réseau à la décision de bloquer, puis au bilan par e-mail.</text>
+
+  <!-- ═════════════════════════════ 1. CAPTURES ═════════════════════════════ -->
+  <text x="40" y="118" class="section">1 · CAPTURES</text>
+
+  <rect x="40" y="130" width="560" height="84" rx="8" class="boite"/>
+  <text x="60" y="156" class="nom">ETW — NetworkTCPIP</text>
+  <text x="60" y="176" class="texte">Connexions ouvertes : processus connu (PID, nom, chemin)</text>
+  <text x="60" y="196" class="petit">Chaque connexion passe par les détecteurs de connexion.</text>
+
+  <rect x="760" y="130" width="560" height="84" rx="8" class="boite"/>
+  <text x="780" y="156" class="nom">WinDivert — filtre « ip »</text>
+  <text x="780" y="176" class="texte">Paquets bruts, sans processus (ProcessName = « Network Packet »)</text>
+  <text x="780" y="196" class="petit">Utile pour ce qu'une connexion ne dit pas : floods, DNS.</text>
+
+  <!-- flèches captures -> détecteurs -->
+  <path d="M320,214 L320,246" class="lien" marker-end="url(#fleche)"/>
+  <path d="M1040,214 L1040,246" class="lien" marker-end="url(#fleche)"/>
+
+  <!-- ═════════════════════════════ 2. DÉTECTEURS ═════════════════════════════ -->
+  <text x="40" y="264" class="section">2 · DÉTECTEURS</text>
+
+  <rect x="40" y="276" width="560" height="128" rx="8" class="boite"/>
+  <text x="60" y="300" class="nom">Sur les connexions (ETW)</text>
+  <text x="60" y="322" class="texte">• PortScan — un même expéditeur qui balaie les ports</text>
+  <text x="60" y="342" class="texte">• Beaconing — des appels réguliers vers une même adresse</text>
+  <text x="60" y="362" class="texte">• BlacklistIp — l'adresse figure dans IPsum</text>
+  <text x="60" y="382" class="texte">• SuspiciousOutbound — sortie vers un port habituellement suspect</text>
+  <text x="60" y="398" class="texte">• UntrustedProcess — processus ni whitelisté, ni signé</text>
+
+  <rect x="760" y="276" width="560" height="128" rx="8" class="boite"/>
+  <text x="780" y="300" class="nom">Sur les paquets bruts (WinDivert)</text>
+  <text x="780" y="322" class="texte">• SynFlood — tempête de SYN</text>
+  <text x="780" y="342" class="texte">• IcmpFlood — tempête d'ICMP</text>
+  <text x="780" y="362" class="texte">• DnsSpoof — réponse DNS falsifiée</text>
+  <text x="780" y="382" class="texte">• BlacklistIp — écoute aussi les paquets bruts</text>
+  <text x="780" y="398" class="petit">Le sens (sortant / entrant) vient de LocalIps.IsLocal(source).</text>
+
+  <!-- flèches détecteurs -> classement -->
+  <path d="M320,404 L320,446" class="lien" marker-end="url(#fleche)"/>
+  <path d="M1040,404 L1040,446" class="lien" marker-end="url(#fleche)"/>
+
+  <!-- ═════════════════════════════ 3. CLASSEMENT ═════════════════════════════ -->
+  <text x="40" y="464" class="section">3 · CLASSEMENT — AddIntrusion(evt)</text>
+
+  <rect x="40" y="476" width="1000" height="242" rx="8" class="boite-accent"/>
+
+  <text x="60" y="502" class="nom">SeverityScorer.Evaluate — dans cet ordre, le premier qui répond l'emporte</text>
+
+  <text x="60" y="524" class="texte"><tspan class="accent">1.</tspan> Whitelist (mes motifs) → <tspan class="vert">Whitelisted</tspan>    <tspan class="accent">2.</tspan> ToCheck demandé par le détecteur → <tspan class="ambre">ToCheck</tspan></text>
+  <text x="60" y="546" class="texte"><tspan class="accent">3.</tspan> Plage Microsoft officielle → <tspan class="vert">Safe</tspan> (origine Microsoft)    <tspan class="accent">4.</tspan> Plage Google officielle → <tspan class="accent">Bot</tspan></text>
+  <text x="60" y="568" class="texte"><tspan class="accent">5.</tspan> Cloudflare / réseau local → <tspan class="vert">Safe</tspan>    <tspan class="accent">6.</tspan> Motifs robots → <tspan class="accent">Crawler</tspan>    <tspan class="accent">7.</tspan> Motifs sûrs → <tspan class="vert">Safe</tspan></text>
+  <text x="60" y="590" class="texte"><tspan class="accent">8.</tspan> Motifs scanners → <tspan class="vert">Trusted</tspan> (domaine strict, ou nom du fournisseur : « ONYPHE SAS » pour onyphe.com)</text>
+  <text x="60" y="612" class="texte"><tspan class="accent">9.</tspan> Liste noire IPsum → <tspan class="rouge">Critical</tspan>    <tspan class="accent">10.</tspan> Motifs critiques → <tspan class="rouge">Critical</tspan>    <tspan class="accent">11.</tspan> Sinon la sévérité du détecteur</text>
+
+  <line x1="60" y1="626" x2="1020" y2="626" stroke="#2c2c30" stroke-width="1"/>
+
+  <text x="60" y="648" class="texte">Puis, sur le résultat :</text>
+  <text x="60" y="668" class="texte">• <tspan class="nom" style="font-size:12.5px">Scanner connu</tspan> (motifs sur le nom inverse, l'ISP, l'organisation ; cache) → <tspan class="vert">Trusted</tspan> — n'écrase jamais Safe ni Bot</text>
+  <text x="60" y="688" class="texte">• <tspan class="nom" style="font-size:12.5px">Override manuel « Safe ? »</tspan> → <tspan class="vert">Safe</tspan>    • <tspan class="nom" style="font-size:12.5px">Microsoft-like absent de la liste</tspan> → <tspan class="rouge">Critical [À VÉRIFIER]</tspan>, jamais bloqué</text>
+  <text x="60" y="706" class="petit">Rappel : l'en-tête « X-MCEMonitor-Version » est posé sur chaque réponse HTTP, 401 compris — c'est par lui que MCEMonitor reconnaît un module.</text>
+
+  <!-- sorties du classement -->
+  <rect x="1070" y="476" width="250" height="76" rx="8" class="boite-verte"/>
+  <text x="1090" y="502" class="nom vert">Safe · Whitelisted</text>
+  <text x="1090" y="522" class="texte">→ Alertes ignorées</text>
+  <text x="1090" y="540" class="petit">(sortie : aucune règle pare-feu)</text>
+
+  <rect x="1070" y="566" width="250" height="76" rx="8" class="boite"/>
+  <text x="1090" y="592" class="nom">Le reste</text>
+  <text x="1090" y="612" class="texte">→ Intrusions actives</text>
+  <text x="1090" y="630" class="petit">(Trusted, Bot, Crawler, Critical…)</text>
+
+  <rect x="1070" y="656" width="250" height="62" rx="8" class="boite"/>
+  <text x="1090" y="680" class="nom">Alerte e-mail</text>
+  <text x="1090" y="700" class="petit">Warning · High · Critical → file du bilan</text>
+
+  <path d="M1040,476 L1068,476" class="lien-vert" marker-end="url(#flecheVerte)"/>
+  <path d="M1040,530 L1068,570" class="lien"/>
+  <path d="M1040,600 L1068,690" class="lien"/>
+
+  <!-- ═════════════════════════════ 4. BLOCAGE ═════════════════════════════ -->
+  <path d="M540,718 L540,746" class="lien" marker-end="url(#fleche)"/>
+  <text x="40" y="764" class="section">4 · BLOCAGE AUTOMATIQUE</text>
+
+  <rect x="40" y="776" width="300" height="148" rx="8" class="boite"/>
+  <text x="60" y="800" class="nom">Faut-il bloquer ?</text>
+  <text x="60" y="822" class="texte">Critical / High → AutoBlockCritical</text>
+  <text x="60" y="842" class="texte">Warning / Info → AutoBlockWarning</text>
+  <text x="60" y="862" class="texte">Bot → BlockBots</text>
+  <text x="60" y="882" class="texte">Crawler → BlockCrawlers</text>
+  <text x="60" y="902" class="texte">Scanner → BlockKnownScanners</text>
+
+  <rect x="380" y="776" width="280" height="148" rx="8" class="boite-rouge"/>
+  <text x="400" y="800" class="nom rouge">Garde Microsoft</text>
+  <text x="400" y="822" class="texte">Une IP de la liste officielle</text>
+  <text x="400" y="842" class="texte">n'est jamais bloquée, quelle que</text>
+  <text x="400" y="862" class="texte">soit la sévérité — même si la case</text>
+  <text x="400" y="882" class="texte">« bloquer les scanners » est cochée.</text>
+
+  <rect x="700" y="776" width="320" height="148" rx="8" class="boite-ambre"/>
+  <text x="720" y="800" class="nom ambre">Identité inconnue ?</text>
+  <text x="720" y="822" class="texte">Le cache GeoIP ne sait encore rien</text>
+  <text x="720" y="842" class="texte">de cette adresse → la décision est</text>
+  <text x="720" y="862" class="texte">reportée de 30 s (IP en attente),</text>
+  <text x="720" y="882" class="texte">le temps que l'enrichissement arrive.</text>
+  <text x="720" y="902" class="petit">Puis DeciderBlocageReporte tranche,</text>
+  <text x="720" y="916" class="petit">sans attendre un autre paquet.</text>
+
+  <rect x="1060" y="776" width="260" height="148" rx="8" class="boite-accent"/>
+  <text x="1080" y="800" class="nom accent">BlockIp</text>
+  <text x="1080" y="822" class="texte">+ ajout à _blockedIps</text>
+  <text x="1080" y="842" class="texte">+ retrait des actives</text>
+  <text x="1080" y="862" class="texte">+ géolocalisation en fond</text>
+  <text x="1080" y="882" class="texte">+ enregistrement des fichiers</text>
+  <text x="1080" y="902" class="texte">+ demande de synchro pare-feu</text>
+
+  <path d="M340,850 L378,850" class="lien" marker-end="url(#fleche)"/>
+  <path d="M660,850 L698,850" class="lien" marker-end="url(#fleche)"/>
+  <path d="M1020,850 L1058,850" class="lien" marker-end="url(#fleche)"/>
+
+  <!-- ═════════════════════════════ 5. PARE-FEU ═════════════════════════════ -->
+  <text x="40" y="956" class="section">5 · PARE-FEU — une seule écriture par rafale</text>
+
+  <rect x="40" y="968" width="1280" height="108" rx="8" class="boite-accent"/>
+  <rect x="64" y="988" width="250" height="68" rx="6" class="boite"/>
+  <text x="84" y="1012" class="nom">DemanderSyncPareFus()</text>
+  <text x="84" y="1032" class="petit">repousse un minuteur de 500 ms</text>
+
+  <rect x="380" y="988" width="270" height="68" rx="6" class="boite"/>
+  <text x="400" y="1012" class="nom">AppliquerSyncPareFus()</text>
+  <text x="400" y="1032" class="petit">appelé au calme : la liste finale est écrite</text>
+
+  <rect x="716" y="988" width="270" height="68" rx="6" class="boite"/>
+  <text x="736" y="1012" class="nom">SyncFirewallRules(ips)</text>
+  <text x="736" y="1032" class="petit">supprime les anciens blocs, recrée par 200 IPs</text>
+
+  <rect x="1052" y="988" width="250" height="68" rx="6" class="boite"/>
+  <text x="1072" y="1012" class="nom">Règles NetMonitor-Block-XX</text>
+  <text x="1072" y="1032" class="petit">-In et -Out, en et sur profil</text>
+
+  <path d="M314,1022 L378,1022" class="lien" marker-end="url(#fleche)"/>
+  <path d="M650,1022 L714,1022" class="lien" marker-end="url(#fleche)"/>
+  <path d="M986,1022 L1050,1022" class="lien" marker-end="url(#fleche)"/>
+
+  <!-- ═════════════════════════════ 6. SUITES ═════════════════════════════ -->
+  <text x="40" y="1112" class="section">6 · AUTOUR</text>
+
+  <rect x="40" y="1124" width="300" height="84" rx="8" class="boite"/>
+  <text x="60" y="1148" class="nom">Page web · IPC · Interface</text>
+  <text x="60" y="1168" class="texte">port 14001 (HTTPS via Caddy),</text>
+  <text x="60" y="1186" class="texte">fenêtre WPF, Tray</text>
+
+  <rect x="360" y="1124" width="300" height="84" rx="8" class="boite"/>
+  <text x="380" y="1148" class="nom">Bilan par e-mail</text>
+  <text x="380" y="1168" class="texte">Warning · High · Critical, une fois</text>
+  <text x="380" y="1186" class="texte">par heure et par IP, anti-doublon 5 min</text>
+
+  <rect x="680" y="1124" width="300" height="84" rx="8" class="boite"/>
+  <text x="700" y="1148" class="nom">Réévaluation · Réévaluer</text>
+  <text x="700" y="1168" class="texte">reclasse les IP bloquées ; propose</text>
+  <text x="700" y="1186" class="texte">les blocages devenus obsolètes (→ relâcher)</text>
+
+  <rect x="1000" y="1124" width="300" height="84" rx="8" class="boite"/>
+  <text x="1020" y="1148" class="nom">Démarrage</text>
+  <text x="1020" y="1168" class="texte">fichiers → Start (plages officielles) →</text>
+  <text x="1020" y="1186" class="texte">ExaminerActives (écarte les blanches)</text>
+
+  <!-- ═════════════════════════════ LÉGENDE ═════════════════════════════ -->
+  <text x="40" y="1232" class="petit">En lecture rapide : un paquet ou une connexion entre par la gauche, les détecteurs lèvent des candidats, le calculateur pose la sévérité, le pare-feu ne touche à rien avant la garde Microsoft et la décision différée.</text>
+</svg>

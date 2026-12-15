@@ -13,6 +13,16 @@
 
     <p>Ce qui entre et sort du réseau, et ce qui n’aurait pas dû.</p>
 
+    <h3>D’un paquet à une règle de pare-feu</h3>
+    <figure class="sujet-capture">
+        <a href="./assets/images/netmonitor-fonctionnement.svg" target="_blank" rel="noopener">
+            <img src="./assets/images/netmonitor-fonctionnement.svg?v=1"
+                 alt="Schéma du fonctionnement de NetMonitor : captures ETW et WinDivert, détecteurs, classement de la sévérité, décision de blocage, pare-feu et suites.">
+        </a>
+        <figcaption>Le trajet d’une alerte : capture, détecteurs, classement, décision, pare-feu —
+        cliquez pour ouvrir le schéma en grand.</figcaption>
+    </figure>
+
     <h3>La capture</h3>
     <p>Le trafic est observé par le pilote <strong>WinDivert</strong>. Chaque adresse est géolocalisée,
     et confrontée aux listes noires : IPsum, plages Amazon.</p>
