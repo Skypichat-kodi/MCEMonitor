@@ -515,13 +515,12 @@ namespace MCEMonitor.UI
 
                 string detail = string.Join(", ", trouves.Select(t => $"{t.Module} ({t.Port})"));
 
+                // Le nom et le port de chaque module s'affichent déjà sur sa ligne, en
+                // dessous : ici, seul le décompte. Le journal, lui, garde le détail.
                 bloc.Etat.Foreground = Couleur(trouves.Count > 0 ? "Succes" : "Erreur", Brushes.Gray);
                 bloc.Etat.Text = trouves.Count == 0
                     ? L("Aucun module ne répond.")
-                    : string.Format(L("{0} module(s) trouvé(s) : {1}."), trouves.Count, detail);
-
-                if (nom == null && trouves.Count > 0)
-                    bloc.Etat.Text += " " + L("Nom introuvable : saisissez-le.");
+                    : string.Format(L("{0} module(s) trouvé(s)."), trouves.Count);
 
                 // Sans trace, impossible de comprendre ce que la détection a vu.
                 CoreLog.Info("HTTPS", trouves.Count == 0
