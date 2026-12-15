@@ -2030,6 +2030,8 @@ namespace NetMonitor.UI
                     lblBlacklistLastUpdate.Text             = LanguageManager.Get("Dernière MAJ : inconnue") ?? "Dernière MAJ : inconnue";
                     chkBlockBots.IsChecked                  = false;
                     chkBlockCrawlers.IsChecked              = true;
+                    chkEmailDigest.IsChecked                = true;
+                    txtEmailDigestMinutes.Text              = "120";
                     chkGoogleIpRange.IsChecked              = true;
                     txtGoogleIpRangeRefreshHours.Text       = "24";
                     chkMicrosoftIpRange.IsChecked           = true;
@@ -2059,6 +2061,8 @@ namespace NetMonitor.UI
                 chkBlockKnownScanners.IsChecked            = cfg.blockKnownScanners;
                 chkBlockBots.IsChecked                  = cfg.blockBots;
                 chkBlockCrawlers.IsChecked              = cfg.blockCrawlers;
+                chkEmailDigest.IsChecked                = cfg.emailDigestEnabled;
+                txtEmailDigestMinutes.Text              = cfg.emailDigestIntervalMinutes.ToString();
                 chkGoogleIpRange.IsChecked              = cfg.googleIpRangeEnabled;
                 txtGoogleIpRangeRefreshHours.Text       = cfg.googleIpRangeRefreshHours.ToString();
                 chkMicrosoftIpRange.IsChecked           = cfg.microsoftIpRangeEnabled;
@@ -2236,6 +2240,22 @@ namespace NetMonitor.UI
                 }
 
                 // ────────────────────────────────────────────────────────────
+                //  Intervalle du bilan : un nombre de minutes, au moins une.
+                //  Une saisie vide ou fantaisiste retomberait sinon sur la valeur
+                //  par défaut, sans que rien ne le dise.
+                // ────────────────────────────────────────────────────────────
+                if (!int.TryParse(txtEmailDigestMinutes.Text.Trim(), out int digestMinutes)
+                    || digestMinutes < 1)
+                {
+                    Boite.Show(this,
+                        LanguageManager.Get("Intervalle du bilan : indiquez un nombre de minutes, au moins 1.")
+                            ?? "Intervalle du bilan : indiquez un nombre de minutes, au moins 1.",
+                        LanguageManager.Get("NetMonitor") ?? "NetMonitor",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                // ────────────────────────────────────────────────────────────
                 //  Jitter : UI en % (0-100), fichier en fraction (0.0-1.0)
                 // ────────────────────────────────────────────────────────────
                 double jitterPct = 5;
@@ -2287,6 +2307,10 @@ namespace NetMonitor.UI
                     ["AwsIpRangeUrl"]             = _urlAws,
                     ["BlockBots"]                 = (chkBlockBots.IsChecked == true).ToString().ToLower(),
                     ["BlockCrawlers"]             = (chkBlockCrawlers.IsChecked == true).ToString().ToLower(),
+
+                    // --- Bilan par e-mail ---
+                    ["EmailDigestEnabled"]         = (chkEmailDigest.IsChecked == true).ToString().ToLower(),
+                    ["EmailDigestIntervalMinutes"] = txtEmailDigestMinutes.Text.Trim(),
 
                     // --- Filtres Microsoft ---
                     ["MicrosoftIpRangeEnabled"]      = (chkMicrosoftIpRange.IsChecked == true).ToString().ToLower(),

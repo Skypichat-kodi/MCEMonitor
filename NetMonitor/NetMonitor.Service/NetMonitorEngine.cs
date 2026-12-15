@@ -2361,6 +2361,8 @@ namespace NetMonitor.Service
             string oldGeoProvider    = _settings.GeoIpProvider;
             bool oldReverseDns       = _settings.ReverseDnsEnabled;
             bool oldWinDivert        = _settings.WinDivertEnabled;
+            bool oldDigestActif      = _settings.EmailDigestEnabled;
+            int  oldDigestMinutes    = _settings.EmailDigestIntervalMinutes;
 
             _settings.Reload();
             _processTrust?.Reload();
@@ -2369,6 +2371,16 @@ namespace NetMonitor.Service
             //  1. Patterns scanners (toujours propagés, pas cher)
             // ============================================================
             _trustedScanners?.UpdatePatterns(_settings.ScannerPatterns);
+
+            // Le bilan par e-mail se règle à chaud : sans cette ligne, passer de
+            // 120 à 1 minute ne laissait aucune trace dans le journal.
+            if (oldDigestActif != _settings.EmailDigestEnabled
+                || oldDigestMinutes != _settings.EmailDigestIntervalMinutes)
+            {
+                CoreLog.Info($"[EMAIL-DIGEST] Réglage changé : bilan " +
+                             $"{(_settings.EmailDigestEnabled ? "activé" : "désactivé")}, " +
+                             $"intervalle {oldDigestMinutes} → {_settings.EmailDigestIntervalMinutes} min");
+            }
 
             // ============================================================
             //  1 bis. Pilote de capture : coche modifiée depuis l'interface

@@ -27,7 +27,8 @@ namespace NetMonitor.Service
     /// </summary>
     public sealed class EmailDigestScheduler : IDisposable
     {
-        private static readonly TimeSpan AutoDigestInterval  = TimeSpan.FromHours(2);
+        // L'intervalle du bilan automatique se règle depuis l'interface :
+        // _settings.EmailDigestIntervalMinutes, 120 par défaut.
         private static readonly TimeSpan ManualDebounceDelay = TimeSpan.FromMinutes(10);
         private static readonly TimeSpan TickInterval        = TimeSpan.FromMinutes(1);
         private static readonly TimeSpan FirstTickDelay      = TimeSpan.FromSeconds(30);
@@ -83,8 +84,11 @@ namespace NetMonitor.Service
                 SaveLastAutoFlush(_lastAutoFlush);
             }
 
+            int minutes = Math.Max(1, _settings.EmailDigestIntervalMinutes);
+
             CoreLog.Info(
-                $"[EMAIL-DIGEST] Démarrage - mode = {(_settings.AutoBlock ? "AUTO (2h)" : "MANUEL (10min)")}, " +
+                $"[EMAIL-DIGEST] Démarrage - mode = {(_settings.AutoBlock ? $"AUTO ({minutes}min)" : "MANUEL (10min)")}, " +
+                $"bilan {(_settings.EmailDigestEnabled ? "activé" : "désactivé")}, " +
                 $"dernier flush AUTO = {_lastAutoFlush.ToLocalTime():yyyy-MM-dd HH:mm:ss}");
 
             _tickTimer = new Timer(_ => Tick(), null, FirstTickDelay, TickInterval);
@@ -114,6 +118,11 @@ namespace NetMonitor.Service
         public void Enqueue(IntrusionEvent evt)
         {
             if (_disposed) return;
+
+            // Bilan désactivé : on n'empile rien. La file n'aurait aucune raison
+            // de grossir pour des messages qui ne partiront jamais — l'historique
+            // et l'interface gardent les alertes.
+            if (!_settings.EmailDigestEnabled) return;
 
             string key = $"{evt.RemoteIp ?? ""}|{evt.Source}";
             var now = DateTime.UtcNow;
@@ -195,10 +204,15 @@ namespace NetMonitor.Service
                         _recentEnqueues.TryRemove(kv.Key, out _);
                 }
 
+                if (!_settings.EmailDigestEnabled) return;
+
                 if (_settings.AutoBlock)
                 {
-                    // Mode AUTO : flush si intervalle écoulé et file non vide
-                    if (DateTime.UtcNow - _lastAutoFlush >= AutoDigestInterval && !_pending.IsEmpty)
+                    // Mode AUTO : flush si l'intervalle écoulé et file non vide.
+                    // L'intervalle vient des réglages, borné à une minute au moins.
+                    var interval = TimeSpan.FromMinutes(Math.Max(1, _settings.EmailDigestIntervalMinutes));
+
+                    if (DateTime.UtcNow - _lastAutoFlush >= interval && !_pending.IsEmpty)
                     {
                         _ = FlushAsync("périodique-auto", updateLastAutoFlush: true);
                     }

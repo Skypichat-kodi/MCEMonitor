@@ -1294,5 +1294,10 @@
   "Common.Delete": "Supprimer",
   "Common.Close": "Fermer",
   "EmailTest.Body": "This is a test email sent from MCEMonitor.",
-  "Wake.MacHelp": "The machine list holds the MAC addresses that can be woken from this computer: open “Manage allowed MACs” and enter them as AA:BB:CC:DD:EE:FF. The scheduled wake-up sends a magic packet to all of them, every day at the chosen time, provided this computer is running at that moment."
+  "Wake.MacHelp": "The machine list holds the MAC addresses that can be woken from this computer: open “Manage allowed MACs” and enter them as AA:BB:CC:DD:EE:FF. The scheduled wake-up sends a magic packet to all of them, every day at the chosen time, provided this computer is running at that moment.",
+  "Bilan par e-mail": "Email digest",
+  "Regroupe les alertes et les envoie en un seul message. Le serveur SMTP se règle dans MCEMonitor, pour toute la suite.": "Groups alerts and sends them in a single message. The SMTP server is configured in MCEMonitor, for the whole suite.",
+  "Envoyer le bilan par e-mail": "Send the digest by email",
+  "Intervalle en minutes :": "Interval in minutes:",
+  "Intervalle du bilan : indiquez un nombre de minutes, au moins 1.": "Digest interval: give a number of minutes, at least 1."
 }

@@ -36,6 +36,17 @@ namespace NetMonitor.Service
         // blocage de plages entières. La clé du fichier suit le renommage,
         // l'ancienne reste lue pour les configurations déjà écrites.
         public bool BlockKnownScanners              { get; set; } = false;
+
+        // ============================================================
+        //  Bilan périodique par e-mail (NetMonitor seul)
+        //
+        //  L'envoi était câblé à deux heures en dur. Il se règle désormais,
+        //  et peut être coupé : les alertes restent dans l'historique, rien
+        //  ne part plus. Le serveur SMTP, lui, se règle toujours dans
+        //  MCEMonitor (email.config), commun à toute la suite.
+        // ============================================================
+        public bool EmailDigestEnabled              { get; set; } = true;
+        public int  EmailDigestIntervalMinutes      { get; set; } = 120;
         public bool MicrosoftIpRangeEnabled         { get; set; } = true;
         
         // ============================================================
@@ -204,6 +215,8 @@ namespace NetMonitor.Service
                             case "AutoBlockCritical"            : if (bool.TryParse(value, out bool abc)) settings.AutoBlockCritical = abc; break;
                             case "AutoBlockWarning"             : if (bool.TryParse(value, out bool abw)) settings.AutoBlockWarning = abw; break;
                             case "BlockKnownScanners"           : if (bool.TryParse(value, out bool bks)) { settings.BlockKnownScanners = bks; blockKnownScannersVu = true; } break;
+                            case "EmailDigestEnabled"           : if (bool.TryParse(value, out bool ede)) settings.EmailDigestEnabled = ede; break;
+                            case "EmailDigestIntervalMinutes"   : if (int.TryParse(value, out int edi)) settings.EmailDigestIntervalMinutes = edi; break;
                             case "AutoBlockSubnet"              : if (!blockKnownScannersVu && bool.TryParse(value, out bool abs)) settings.BlockKnownScanners = abs; break;
                             case "MicrosoftIpRangeEnabled"      : if (bool.TryParse(value, out bool mire)) settings.MicrosoftIpRangeEnabled = mire; break;
                             case "MicrosoftIpRangeRefreshHours" : if (int.TryParse(value, out int mirr)) settings.MicrosoftIpRangeRefreshHours = mirr; break;
@@ -336,6 +349,10 @@ namespace NetMonitor.Service
                     $"AutoBlockCritical={AutoBlockCritical.ToString().ToLower()}",
                     $"AutoBlockWarning={AutoBlockWarning.ToString().ToLower()}",
                     $"BlockKnownScanners={BlockKnownScanners.ToString().ToLower()}",
+
+                    "# --- Bilan par e-mail ---",
+                    $"EmailDigestEnabled={EmailDigestEnabled.ToString().ToLower()}",
+                    $"EmailDigestIntervalMinutes={EmailDigestIntervalMinutes}",
                     "",
                     "# --- Robots d'exploration (Google, Bing...) ---",
                     $"GoogleIpRangeEnabled={GoogleIpRangeEnabled.ToString().ToLower()}",
@@ -443,6 +460,8 @@ namespace NetMonitor.Service
                             case "AutoBlockCritical"            : if (bool.TryParse(value, out bool abc)) AutoBlockCritical = abc; break;
                             case "AutoBlockWarning"             : if (bool.TryParse(value, out bool abw)) AutoBlockWarning = abw; break;
                             case "BlockKnownScanners"           : if (bool.TryParse(value, out bool bks2)) { BlockKnownScanners = bks2; blockKnownScannersVu2 = true; } break;
+                            case "EmailDigestEnabled"           : if (bool.TryParse(value, out bool ede2)) EmailDigestEnabled = ede2; break;
+                            case "EmailDigestIntervalMinutes"   : if (int.TryParse(value, out int edi2)) EmailDigestIntervalMinutes = Math.Max(1, edi2); break;
                             case "AutoBlockSubnet"              : if (!blockKnownScannersVu2 && bool.TryParse(value, out bool abs2)) BlockKnownScanners = abs2; break;
                             case "MicrosoftIpRangeEnabled"      : if (bool.TryParse(value, out bool mire2)) MicrosoftIpRangeEnabled = mire2; break;
                             case "MicrosoftIpRangeRefreshHours" : if (int.TryParse(value, out int mirr2)) MicrosoftIpRangeRefreshHours = mirr2; break;

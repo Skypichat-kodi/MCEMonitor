@@ -83,6 +83,8 @@ namespace NetMonitor.UI
         public bool autoBlockCritical           { get; set; }
         public bool autoBlockWarning            { get; set; }
         public bool blockKnownScanners          { get; set; }
+        public bool emailDigestEnabled          { get; set; }
+        public int  emailDigestIntervalMinutes  { get; set; }
         public string[] ignoredNetworks         { get; set; } = Array.Empty<string>();
         public bool disableFilters              { get; set; }
         public int blacklistLevel               { get; set; }             

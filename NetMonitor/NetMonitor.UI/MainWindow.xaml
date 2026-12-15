@@ -3102,6 +3102,35 @@
                         <!-- ═══════════════════════════════════════════════════════ -->
                         <StackPanel Grid.Column="2">
 
+                            <!-- Bilan par e-mail -->
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,15">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                        <TextBlock Text="📧" FontSize="16" Margin="0,0,8,0"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text="{loc:Tr 'Bilan par e-mail'}" FontSize="14"
+                                                   FontWeight="Bold" Foreground="{StaticResource Accent}"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <TextBlock Style="{StaticResource DescriptionText}"
+                                               Text="{loc:Tr 'Regroupe les alertes et les envoie en un seul message. Le serveur SMTP se règle dans MCEMonitor, pour toute la suite.'}"/>
+
+                                    <CheckBox x:Name="chkEmailDigest"
+                                              Content="{loc:Tr 'Envoyer le bilan par e-mail'}"
+                                              Margin="0,0,0,8"/>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{loc:Tr 'Intervalle en minutes :'}"
+                                                   Width="220" VerticalAlignment="Center"/>
+                                        <TextBox x:Name="txtEmailDigestMinutes"
+                                                 Width="100"
+                                                 Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"
+                                                 VerticalContentAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
                             <!-- Filtres réseau -->
                             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,15">
                                 <StackPanel>

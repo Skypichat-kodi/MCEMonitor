@@ -543,6 +543,8 @@ namespace NetMonitor.Service.Ipc
                 autoBlockCritical        = _settings.AutoBlockCritical,
                 autoBlockWarning         = _settings.AutoBlockWarning,
                 blockKnownScanners       = _settings.BlockKnownScanners,
+                emailDigestEnabled       = _settings.EmailDigestEnabled,
+                emailDigestIntervalMinutes = _settings.EmailDigestIntervalMinutes,
                 ignoredNetworks          = _settings.IgnoredNetworks,
                 disableFilters           = _settings.DisableFilters,
                 blacklistLevel           = _settings.BlacklistLevel,

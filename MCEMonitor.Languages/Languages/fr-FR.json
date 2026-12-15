@@ -1293,5 +1293,10 @@
   "Ui.MacExample": "Exemple : AA:BB:CC:DD:EE:FF",
   "Rom.Info": "RomMonitor surveille l'espace disque et la santé SMART de vos disques. En cas de défaillance SMART critique, un email d'alerte est envoyé. Un log est tenu à jour pour chaque problème détecté.",
   "Wake.Info": "WakeMonitor peut vous remonter des informations qui ont provoqué le réveil de votre machine. Ces informations sont envoyées par mail. Vous pouvez créer une tâche planifiée qui réagira avec Power-Troubleshooter sur l'ID = 1.",
-  "Wake.MacHelp": "La liste des machines contient les adresses MAC réveillables depuis cette machine : ouvrez « Gérer MAC autorisées » et saisissez-les au format AA:BB:CC:DD:EE:FF. Le réveil programmé envoie un paquet magique à toutes ces adresses, chaque jour à l’heure choisie, à condition que cette machine soit allumée à ce moment-là."
+  "Wake.MacHelp": "La liste des machines contient les adresses MAC réveillables depuis cette machine : ouvrez « Gérer MAC autorisées » et saisissez-les au format AA:BB:CC:DD:EE:FF. Le réveil programmé envoie un paquet magique à toutes ces adresses, chaque jour à l’heure choisie, à condition que cette machine soit allumée à ce moment-là.",
+  "Bilan par e-mail": "Bilan par e-mail",
+  "Regroupe les alertes et les envoie en un seul message. Le serveur SMTP se règle dans MCEMonitor, pour toute la suite.": "Regroupe les alertes et les envoie en un seul message. Le serveur SMTP se règle dans MCEMonitor, pour toute la suite.",
+  "Envoyer le bilan par e-mail": "Envoyer le bilan par e-mail",
+  "Intervalle en minutes :": "Intervalle en minutes :",
+  "Intervalle du bilan : indiquez un nombre de minutes, au moins 1.": "Intervalle du bilan : indiquez un nombre de minutes, au moins 1."
 }
