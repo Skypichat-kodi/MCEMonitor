@@ -4340,7 +4340,9 @@ namespace MCEMonitor.UI
                 return;
 
             // L'installeur s'ouvre en silence ; l'interface se ferme pour libérer ses fichiers.
-            Process.Start(new ProcessStartInfo(installeur, "/SILENT /NORESTART")
+            // /RELAUNCH dit à l'installeur de rouvrir MCEMonitor une fois l'installation finie —
+            // sans lui, /SILENT ne relance rien.
+            Process.Start(new ProcessStartInfo(installeur, "/SILENT /NORESTART /RELAUNCH")
             {
                 UseShellExecute = true
             });
