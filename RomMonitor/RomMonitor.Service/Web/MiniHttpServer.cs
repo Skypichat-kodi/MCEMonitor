@@ -107,6 +107,10 @@ namespace RomMonitor.Service.Web
                 string path = (ctx.Request.Url?.AbsolutePath ?? "/").ToLowerInvariant();
                 string method = ctx.Request.HttpMethod;
                 string remoteIp = ctx.Request.RemoteEndPoint?.Address?.ToString() ?? "";
+
+                // Annoncée sur toutes les réponses, le 401 compris.
+                ctx.Response.AddHeader("X-MCEMonitor-Version", VersionHttp.Valeur);
+
                 bool isApiRoute = path == "/ping"
                                || path == "/api/summary"
                                || path == "/api/detail"

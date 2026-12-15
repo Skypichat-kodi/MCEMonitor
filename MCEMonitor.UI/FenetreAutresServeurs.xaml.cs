@@ -257,11 +257,12 @@ namespace MCEMonitor.UI
             entete.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(160) });
             entete.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(22) });
             entete.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(90) });
+            entete.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(70) });
             entete.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
             foreach (var (texte, colonne, span) in new[]
                      {
-                         (L("À publier"), 0, 2), (L("Port"), 2, 1), (L("Adresse publiée"), 3, 1)
+                         (L("À publier"), 0, 2), (L("Port"), 2, 1), (L("Version"), 3, 1), (L("Adresse publiée"), 4, 1)
                      })
             {
                 var titre = new TextBlock
@@ -287,6 +288,7 @@ namespace MCEMonitor.UI
                 ligne.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(160) });
                 ligne.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(22) });
                 ligne.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(90) });
+                ligne.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(70) });
                 ligne.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
                 var caseModule = new CheckBox
@@ -322,6 +324,17 @@ namespace MCEMonitor.UI
                 Grid.SetColumn(port, 2);
                 ligne.Children.Add(port);
 
+                // Version annoncée par le service au 401, à côté de sa marque :
+                // on voit d'un coup d'œil quelle machine retarde.
+                var version = new TextBlock
+                {
+                    FontSize = 11,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Foreground = Couleur("TexteSecondaire", Brushes.Gray)
+                };
+                Grid.SetColumn(version, 3);
+                ligne.Children.Add(version);
+
                 var apercu = new TextBlock
                 {
                     FontSize = 11,
@@ -329,7 +342,7 @@ namespace MCEMonitor.UI
                     Foreground = Couleur("TexteSecondaire", Brushes.Gray),
                     TextTrimming = TextTrimming.CharacterEllipsis
                 };
-                Grid.SetColumn(apercu, 3);
+                Grid.SetColumn(apercu, 4);
                 ligne.Children.Add(apercu);
 
                 bloc.Lignes[module] = new Ligne
@@ -337,6 +350,7 @@ namespace MCEMonitor.UI
                     Case = caseModule,
                     Marque = marque,
                     Port = port,
+                    Version = version,
                     Apercu = apercu
                 };
 
@@ -478,9 +492,12 @@ namespace MCEMonitor.UI
                 // Les marques repartent de zéro à chaque passage : une machine dont
                 // on vient d'arrêter un service ne doit pas garder sa coche verte.
                 foreach (var ligne in bloc.Lignes.Values)
+                {
                     ligne.Marque.Text = "";
+                    ligne.Version.Text = "";
+                }
 
-                foreach (var (module, port) in trouves)
+                foreach (var (module, port, version) in trouves)
                 {
                     if (!bloc.Lignes.TryGetValue(module, out var ligne))
                     {
@@ -493,6 +510,7 @@ namespace MCEMonitor.UI
                     ligne.Marque.Text = "✔";
                     ligne.Case.IsChecked = true;
                     ligne.Port.Text = port.ToString();
+                    ligne.Version.Text = version;
                 }
 
                 string detail = string.Join(", ", trouves.Select(t => $"{t.Module} ({t.Port})"));
@@ -551,9 +569,9 @@ namespace MCEMonitor.UI
         /// Interroge les ports des quatre plages, sans identifiant. Un module protégé
         /// répond « 401 » avec son nom : c'est ce realm qui l'identifie, pas le port.
         /// </summary>
-        private static async Task<List<(string Module, int Port)>> ChercherModulesAsync(string ip)
+        private static async Task<List<(string Module, int Port, string Version)>> ChercherModulesAsync(string ip)
         {
-            var trouves = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var trouves = new Dictionary<string, (int Port, string Version)>(StringComparer.OrdinalIgnoreCase);
 
             // 600 ms suffisent sur un réseau local : une réponse arrive en quelques
             // millisecondes. Le délai n'est là que pour les ports filtrés, que le
@@ -600,12 +618,18 @@ namespace MCEMonitor.UI
 
                     if (realm.Length == 0) return;
 
+                    // La version est facultative : un module plus ancien ne
+                    // l'annonce pas encore, et il répond quand même.
+                    string version = "";
+                    if (reponse.Headers.TryGetValues("X-MCEMonitor-Version", out var valeurs))
+                        version = valeurs.FirstOrDefault() ?? "";
+
                     lock (trouves)
                     {
                         // Premier port trouvé pour ce module : les suivants sont
                         // d'autres installations, on garde le plus courant.
                         if (!trouves.ContainsKey(realm))
-                            trouves[realm] = port;
+                            trouves[realm] = (port, version);
 
                         // Les quatre modules répondent : inutile de finir le balayage.
                         if (trouves.Count >= NomsModules.Length)
@@ -624,7 +648,7 @@ namespace MCEMonitor.UI
 
             await Task.WhenAll(essais);
 
-            return trouves.Select(kv => (kv.Key, kv.Value)).ToList();
+            return trouves.Select(kv => (kv.Key, kv.Value.Port, kv.Value.Version)).ToList();
         }
 
         // ============================================================
@@ -802,6 +826,7 @@ namespace MCEMonitor.UI
             public CheckBox Case = null!;
             public TextBlock Marque = null!;
             public TextBox Port = null!;
+            public TextBlock Version = null!;
             public TextBlock Apercu = null!;
         }
     }

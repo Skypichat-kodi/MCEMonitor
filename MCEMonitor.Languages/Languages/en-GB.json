@@ -1307,5 +1307,6 @@
   "Une nouvelle version est disponible : MCEMonitor {0} (vous avez {1}).": "A new version is available: MCEMonitor {0} (you have {1}).",
   "L'APK Android de cette version est aussi disponible.": "The Android APK for this version is also available.",
   "Voulez-vous la télécharger et l'installer ?": "Do you want to download and install it?",
-  "Téléchargement de MCEMonitor {0}": "Downloading MCEMonitor {0}"
+  "Téléchargement de MCEMonitor {0}": "Downloading MCEMonitor {0}",
+  "Version": "Version"
 }

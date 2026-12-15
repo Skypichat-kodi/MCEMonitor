@@ -123,6 +123,10 @@ namespace NetMonitor.Service.Web
                 string method = ctx.Request.HttpMethod;
                 string remoteIp = ctx.Request.RemoteEndPoint?.Address?.ToString() ?? "";
 
+                // Annoncée sur toutes les réponses, le 401 compris : c'est par lui
+                // que la fenêtre « Autres serveurs » identifie le module.
+                ctx.Response.AddHeader("X-MCEMonitor-Version", VersionHttp.Valeur);
+
                 // Derrière la passerelle, la connexion arrive de 127.0.0.1 : sans cette
                 // correction, toute requête relayée passait pour locale, et l OTP était
                 // contourné alors que le visiteur venait d Internet.

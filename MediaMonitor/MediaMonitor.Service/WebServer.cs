@@ -164,6 +164,9 @@ namespace MediaMonitor.Service
                 _lastRequestTime = DateTime.Now;
                 _lastRequestIp = ctx.Request.RemoteEndPoint?.ToString() ?? "N/A";
 
+                // Annoncée sur toutes les réponses, le 401 compris.
+                ctx.Response.AddHeader("X-MCEMonitor-Version", VersionHttp.Valeur);
+
                 string path = (ctx.Request.Url?.AbsolutePath ?? "/").ToLowerInvariant();
                 string method = ctx.Request.HttpMethod;
                 string remoteIp = ctx.Request.RemoteEndPoint?.Address?.ToString() ?? "";
