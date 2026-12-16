@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NetMonitor — schéma du fonctionnement</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <style>
+        :root { --fond: #111; --panneau: #1b1b1d; --bordure: #2c2c30; --texte: #e8e8e8; --accent: #4fc3f7; color-scheme: dark; }
+
+        * { box-sizing: border-box; }
+
+        html, body { margin: 0; height: 100%; }
+
+        body {
+            background: var(--fond);
+            color: var(--texte);
+            font-family: "Segoe UI", Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* La barre reste en haut pendant le défilement : on peut toujours
+           zoomer sans remonter. */
+        .barre {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--panneau);
+            border-bottom: 1px solid var(--bordure);
+        }
+
+        .retour {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 14px;
+            margin-right: auto;
+        }
+
+        .barre span {
+            font-size: 13px;
+            color: #9aa0a6;
+            min-width: 52px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .barre button {
+            background: #26262b;
+            color: var(--texte);
+            border: 1px solid var(--bordure);
+            border-radius: 6px;
+            width: 34px;
+            height: 30px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .barre button:hover { border-color: var(--accent); }
+
+        .barre button.texte { width: auto; padding: 0 12px; font-size: 13px; }
+
+        /* Le cadre défile dans les deux sens ; l'image prend sa largeur
+           native (1360 px) multipliée par le zoom. */
+        #cadre {
+            flex: 1;
+            overflow: auto;
+            padding: 16px;
+        }
+
+        #schema {
+            display: block;
+            margin: 0 auto;
+            width: 1360px;      /* la taille de lecture confortable */
+            height: auto;
+            cursor: zoom-in;
+        }
+
+        #schema.zoome { cursor: zoom-out; }
+
+        /* Barres de défilement sombres, au cas où le navigateur ignore color-scheme. */
+        ::-webkit-scrollbar { width: 12px; height: 12px; }
+        ::-webkit-scrollbar-track { background: #141416; }
+        ::-webkit-scrollbar-thumb { background: #2c2c30; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4fc3f7; }
+    </style>
+</head>
+<body>
+
+<div class="barre">
+    <a class="retour" href="./#sujet/netmonitor">← NetMonitor</a>
+    <button type="button" id="moins" title="Zoom arrière">−</button>
+    <span id="niveau">100 %</span>
+    <button type="button" id="plus" title="Zoom avant">+</button>
+    <button type="button" class="texte" id="ajuster" title="Ajuster à la largeur de la fenêtre">Ajuster</button>
+</div>
+
+<div id="cadre">
+    <img id="schema" src="./assets/images/netmonitor-fonctionnement.svg"
+         alt="Schéma du fonctionnement de NetMonitor : captures ETW et WinDivert, détecteurs, classement de la sévérité, décision de blocage, pare-feu et suites.">
+</div>
+
+<script>
+    "use strict";
+
+    const LARGEUR_NATIVE = 1360;
+    const ZOOM_INITIAL   = 1;
+    const ZOOM_MIN       = 0.5;
+    const ZOOM_MAX       = 3;
+
+    const image  = document.getElementById("schema");
+    const cadre  = document.getElementById("cadre");
+    const niveau = document.getElementById("niveau");
+
+    let zoom = ZOOM_INITIAL;
+
+    function appliquer() {
+        image.style.width = Math.round(LARGEUR_NATIVE * zoom) + "px";
+        niveau.textContent = Math.round(zoom * 100) + " %";
+        image.classList.toggle("zoome", zoom > 1);
+    }
+
+    function regler(nouveau) {
+        zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, nouveau));
+        appliquer();
+    }
+
+    document.getElementById("plus").addEventListener("click", () => regler(zoom * 1.25));
+    document.getElementById("moins").addEventListener("click", () => regler(zoom / 1.25));
+
+    // Ajuster : la largeur du cadre, moins les marges. Sur un écran étroit,
+    // cela descend en dessous de 100 %.
+    document.getElementById("ajuster").addEventListener("click", () => {
+        const dispo = cadre.clientWidth - 32;
+        regler(dispo / LARGEUR_NATIVE);
+    });
+
+    // Un clic sur l'image bascule entre « toute la largeur » et 2×.
+    image.addEventListener("click", () => regler(zoom > 1 ? 1 : 2));
+
+    appliquer();
+</script>
+</body>
+</html>
