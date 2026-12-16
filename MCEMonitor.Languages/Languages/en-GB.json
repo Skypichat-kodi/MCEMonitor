@@ -1308,5 +1308,9 @@
   "L'APK Android de cette version est aussi disponible.": "The Android APK for this version is also available.",
   "Voulez-vous la télécharger et l'installer ?": "Do you want to download and install it?",
   "Téléchargement de MCEMonitor {0}": "Downloading MCEMonitor {0}",
-  "Version": "Version"
+  "Version": "Version",
+  "Téléchargement terminé.": "Download complete.",
+  "Installer": "Install",
+  "Téléchargement…": "Downloading…",
+  "Le paquet d'installation de MCEMonitor {0} va être téléchargé. L'installeur prendra ensuite le relais : les services seront arrêtés le temps de la copie, et MCEMonitor se fermera pour libérer ses fichiers. Les services à relancer le seront depuis MCEMonitor, après l'installation.": "The MCEMonitor {0} setup package will be downloaded. The installer then takes over: services are stopped while files are copied, and MCEMonitor closes to release its files. Services to restart can be started again from MCEMonitor after installation."
 }

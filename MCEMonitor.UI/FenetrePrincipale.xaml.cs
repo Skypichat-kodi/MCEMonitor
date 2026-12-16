@@ -4327,22 +4327,34 @@ namespace MCEMonitor.UI
             Directory.CreateDirectory(dossier);
             string installeur = Path.Combine(dossier, $"MCEMonitorSetup-{maj.Version}.0.exe");
 
+            const string explicationModele = "Le paquet d'installation de MCEMonitor {0} va être téléchargé. L'installeur prendra ensuite le relais : les services seront arrêtés le temps de la copie, et MCEMonitor se fermera pour libérer ses fichiers. Les services à relancer le seront depuis MCEMonitor, après l'installation.";
+
+            string explication = string.Format(
+                LanguageManager.Get(explicationModele) ?? explicationModele,
+                maj.Version);
+
             var fenetre = new FenetreTelechargement(
                 string.Format(LanguageManager.Get("Téléchargement de MCEMonitor {0}")
                               ?? "Téléchargement de MCEMonitor {0}", maj.Version),
                 (progression, annulation) =>
-                    GestionnaireMaj.TelechargerAsync(maj.InstalleurUrl, installeur, progression, annulation));
+                    GestionnaireMaj.TelechargerAsync(maj.InstalleurUrl, installeur, progression, annulation),
+                explication,
+                LanguageManager.Get("Téléchargement terminé.") ?? "Téléchargement terminé.",
+                LanguageManager.Get("Installer") ?? "Installer",
+                LanguageManager.Get("Téléchargement…") ?? "Téléchargement…");
 
             fenetre.Owner = this;
             fenetre.ShowDialog();
 
-            if (!fenetre.Reussi)
+            // Rien n'est lancé sans un clic sur « Installer » : fermer la fenêtre
+            // autrement laisse la mise à jour en attente.
+            if (!fenetre.Reussi || !fenetre.BoutonFinalClique)
                 return;
 
-            // L'installeur s'ouvre en silence ; l'interface se ferme pour libérer ses fichiers.
-            // /RELAUNCH dit à l'installeur de rouvrir MCEMonitor une fois l'installation finie —
-            // sans lui, /SILENT ne relance rien.
-            Process.Start(new ProcessStartInfo(installeur, "/SILENT /NORESTART /RELAUNCH")
+            // L'installeur s'ouvre avec son assistant visible : l'utilisateur voit ce
+            // qu'il fait, et la dernière page propose de relancer MCEMonitor (case
+            // cochée par défaut). L'interface se ferme pour libérer ses fichiers.
+            Process.Start(new ProcessStartInfo(installeur)
             {
                 UseShellExecute = true
             });

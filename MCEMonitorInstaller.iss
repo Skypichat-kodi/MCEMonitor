@@ -307,13 +307,9 @@ Filename: "icacls.exe"; \
     Components: core
         
 ; Lancement AVEC UAC — MCEMonitor (core)
-; En mode silencieux, rien n'est relancé — sauf si la mise à jour de
-; l'interface le demande (/RELAUNCH) : c'est ce qui fait que la mise à jour
-; se termine toute seule, sans avoir à rouvrir MCEMonitor à la main.
 Filename: "{app}\MCEMonitor.exe"; \
     Description: "{cm:LaunchProgram,MCEMonitor}"; \
-    Flags: shellexec postinstall nowait; \
-    Check: (not WizardSilent) or DemandeRelance(); \
+    Flags: shellexec postinstall skipifsilent; \
     Components: core
 
 ; Lancement — MCEMonitor Client (Config)
@@ -397,24 +393,6 @@ fr.RAMError=MCEMonitor nécessite au moins 8 Go de RAM.%nRAM détectée : %1 Go.
 en.RAMError=MCEMonitor requires at least 8 GB of RAM.%nDetected RAM: %1 GB.%n%nSetup will now exit.
 
 [Code]
-// ============================================================
-//  Relance demandée par la mise à jour de MCEMonitor
-//  /SILENT ne relance rien d'habitude (skipifsilent). Ce paramètre dit
-//  d'ouvrir MCEMonitor à la fin, une fois l'installation terminée.
-// ============================================================
-function DemandeRelance(): Boolean;
-var
-  I: Integer;
-begin
-  Result := False;
-  for I := 1 to ParamCount do
-    if CompareText(ParamStr(I), '/RELAUNCH') = 0 then
-    begin
-      Result := True;
-      Exit;
-    end;
-end;
-
 // ============================================================
 //  Attend que la clé de registre WinDivert ait disparu
 //  (ou timeout après ~10 secondes)
