@@ -191,12 +191,27 @@ namespace MCEMonitor.UI
             StartActivationListener();
 
             // Langue : argument explicite, sinon celle de Windows (français ou anglais).
+            // -lang accepte le code complet (fr-FR, en-GB) ou son début (fr, en) ;
+            // -fr ou -en font le même office, sans valeur à donner.
             string selectedLang = "en-GB";
 
             int idx = Array.IndexOf(e.Args, "-lang");
-            if (idx >= 0 && idx < e.Args.Length - 1)
+            string? langueDemandee = (idx >= 0 && idx < e.Args.Length - 1) ? e.Args[idx + 1] : null;
+
+            if (langueDemandee == null)
             {
-                selectedLang = e.Args[idx + 1];
+                foreach (var arg in e.Args)
+                {
+                    if (arg.Equals("-fr", StringComparison.OrdinalIgnoreCase)) langueDemandee = "fr";
+                    else if (arg.Equals("-en", StringComparison.OrdinalIgnoreCase)) langueDemandee = "en";
+                    else if (arg.Equals("-de", StringComparison.OrdinalIgnoreCase)) langueDemandee = "de";
+                    else if (arg.Equals("-es", StringComparison.OrdinalIgnoreCase)) langueDemandee = "es";
+                }
+            }
+
+            if (langueDemandee != null)
+            {
+                selectedLang = NormaliserLangue(langueDemandee);
             }
             else
             {
@@ -234,6 +249,18 @@ namespace MCEMonitor.UI
             var fenetre = new FenetrePrincipale(forcerMaj);
             MainWindow  = fenetre;
             fenetre.Show();
+        }
+
+        private static string NormaliserLangue(string demande)
+        {
+            string d = demande.Trim().ToLowerInvariant();
+
+            if (d.StartsWith("fr")) return "fr-FR";
+            if (d.StartsWith("en")) return "en-GB";
+            if (d.StartsWith("de")) return "de-DE";
+            if (d.StartsWith("es")) return "es-ES";
+
+            return "en-GB";
         }
 
         private static void SignalExistingInstance()

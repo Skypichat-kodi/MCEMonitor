@@ -235,6 +235,30 @@ tâches** : MCEMonitor s'en charge quand on active un module.
 
 ---
 
+## Arguments de démarrage
+
+`MCEMonitor.exe` lit quelques arguments avant d'ouvrir sa fenêtre. Ceux qui exécutent une
+action la font puis se terminent aussitôt, même si l'interface est déjà ouverte — ce sont eux
+que lancent les tâches planifiées.
+
+| Argument | Effet |
+|---|---|
+| `--run-scheduled sleep` · `shutdown` | exécute l'action programmée : veille ou arrêt, à l'heure lue dans `Shutdown.config`, avec annonce par e-mail |
+| `--renew-cert` | renouvelle le certificat Let's Encrypt de l'accès distant (lego) |
+| `--update-ddns` | met à jour les enregistrements A des noms publiés quand l'IP publique change |
+| `--run-gateway` | démarre la passerelle Caddy — tâche `MCEMonitor_Caddy`, au démarrage de la machine |
+| `--force-update` | vérifie une mise à jour même si la case est décochée, et propose la dernière publication même quand c'est déjà la version installée — la boîte demande alors « La réinstaller ? ». Pour éprouver la chaîne sans publier un numéro de plus |
+| `-lang fr-FR` · `en-GB` (ou `fr` · `en`) | force la langue de l'interface au lieu de celle de Windows |
+| `-fr` · `-en` | même chose, sans valeur à donner |
+
+```bat
+MCEMonitor.exe --force-update
+MCEMonitor.exe -lang en-GB
+MCEMonitor.exe -fr
+```
+
+---
+
 ## Clients Windows et Android
 
 Le **client Windows** interroge les serveurs déclarés et affiche leurs notifications ; il
