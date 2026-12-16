@@ -108,7 +108,7 @@ namespace MCEMonitor.UI
         /// Dernière publication, si elle est plus récente que la version installée.
         /// Retourne null s'il n'y a rien de nouveau — ou si GitHub ne répond pas.
         /// </summary>
-        public static async Task<MajInfo?> ChercherAsync(string versionActuelle)
+        public static async Task<MajInfo?> ChercherAsync(string versionActuelle, bool forcer = false)
         {
             try
             {
@@ -124,7 +124,7 @@ namespace MCEMonitor.UI
                 string tag     = racine.TryGetProperty("tag_name", out var t) ? t.GetString() ?? "" : "";
                 string version = tag.TrimStart('v', 'V');
 
-                if (!EstPlusRecente(version, versionActuelle))
+                if (!forcer && !EstPlusRecente(version, versionActuelle))
                     return null;
 
                 var info = new MajInfo

@@ -226,7 +226,12 @@ namespace MCEMonitor.UI
             // pinceaux du thème en StaticResource.
             GestionnaireTheme.Appliquer(this);
 
-            var fenetre = new FenetrePrincipale();
+            // « --force-update » : rattraper la dernière version publiée même si
+            // c'est déjà celle qui est installée — pour éprouver la mise à jour
+            // sans avoir à publier un numéro de plus.
+            bool forcerMaj = e.Args.Contains("--force-update");
+
+            var fenetre = new FenetrePrincipale(forcerMaj);
             MainWindow  = fenetre;
             fenetre.Show();
         }

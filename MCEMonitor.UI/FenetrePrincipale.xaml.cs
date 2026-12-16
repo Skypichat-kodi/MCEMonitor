@@ -48,8 +48,15 @@ namespace MCEMonitor.UI
         private System.Windows.Threading.DispatcherTimer? _minuteurPasserelle;
 
         private bool _rafraichissementPasserelle;
-        public FenetrePrincipale()
+
+        // « --force-update » : la vérification au démarrage retente la dernière
+        // version publiée même si c'est celle qui est déjà installée.
+        private readonly bool _forcerMaj;
+
+        public FenetrePrincipale(bool forcerMaj = false)
         {
+            _forcerMaj = forcerMaj;
+
             InitializeComponent();
 
             // Journal : tous les clics sur des boutons et tous les changements
@@ -97,7 +104,10 @@ namespace MCEMonitor.UI
                 await VerifierSmtpAuDemarrageAsync();
 
                 // Une seule requête par lancement, et seulement si la case est cochée.
-                if (GestionnaireMaj.ReceptionAuto())
+                // Avec --force-update, on la fait même case décochée : c'est le test.
+                if (_forcerMaj)
+                    await VerifierMajAsync(silencieux: true, forcer: true);
+                else if (GestionnaireMaj.ReceptionAuto())
                     await VerifierMajAsync(silencieux: true);
             };
         }
@@ -4288,10 +4298,10 @@ namespace MCEMonitor.UI
         /// Interroge GitHub. En mode silencieux — au démarrage — on ne dit rien
         /// quand il n'y a rien de nouveau ; le bouton, lui, confirme qu'on est à jour.
         /// </summary>
-        private async Task VerifierMajAsync(bool silencieux)
+        private async Task VerifierMajAsync(bool silencieux, bool forcer = false)
         {
             string actuelle = GestionnaireMaj.VersionAffichable();
-            var    maj      = await GestionnaireMaj.ChercherAsync(actuelle);
+            var    maj      = await GestionnaireMaj.ChercherAsync(actuelle, forcer);
 
             if (maj == null)
             {
@@ -4306,15 +4316,28 @@ namespace MCEMonitor.UI
                 return;
             }
 
-            string message =
-                string.Format(LanguageManager.Get("Une nouvelle version est disponible : MCEMonitor {0} (vous avez {1}).")
-                              ?? "Une nouvelle version est disponible : MCEMonitor {0} (vous avez {1}).",
-                              maj.Version, actuelle)
-                + "\n\n"
-                + (maj.ApkDisponible
-                    ? (LanguageManager.Get("L'APK Android de cette version est aussi disponible.") ?? "L'APK Android de cette version est aussi disponible.") + "\n\n"
-                    : "")
-                + (LanguageManager.Get("Voulez-vous la télécharger et l'installer ?") ?? "Voulez-vous la télécharger et l'installer ?");
+            string message;
+
+            if (maj.Version == actuelle)
+            {
+                // Version forcée : la dernière publiée est celle qui est déjà là.
+                message = string.Format(LanguageManager.Get("MCEMonitor {0} est déjà la dernière version publiée. La réinstaller ?")
+                                        ?? "MCEMonitor {0} est déjà la dernière version publiée. La réinstaller ?", maj.Version)
+                        + "\n\n"
+                        + (LanguageManager.Get("Voulez-vous la télécharger et l'installer ?") ?? "Voulez-vous la télécharger et l'installer ?");
+            }
+            else
+            {
+                message =
+                    string.Format(LanguageManager.Get("Une nouvelle version est disponible : MCEMonitor {0} (vous avez {1}).")
+                                  ?? "Une nouvelle version est disponible : MCEMonitor {0} (vous avez {1}).",
+                                  maj.Version, actuelle)
+                    + "\n\n"
+                    + (maj.ApkDisponible
+                        ? (LanguageManager.Get("L'APK Android de cette version est aussi disponible.") ?? "L'APK Android de cette version est aussi disponible.") + "\n\n"
+                        : "")
+                    + (LanguageManager.Get("Voulez-vous la télécharger et l'installer ?") ?? "Voulez-vous la télécharger et l'installer ?");
+            }
 
             var choix = Boite.Show(this, message,
                                    LanguageManager.Get("Mises à jour") ?? "Mises à jour",
