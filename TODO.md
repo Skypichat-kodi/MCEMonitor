@@ -124,6 +124,46 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-16 — la mise à jour passe par l'assistant, et la 3.6.2
+
+Premier essai réel de la mise à jour de la 3.6.0 : le téléchargement se fait, l'installeur Inno
+s'ouvre en silence et installe — mais rien ne redémarre. Trois reproches, trois corrections.
+
+**La fenêtre de progression mentait** : « Installation terminée. » après un simple téléchargement.
+`FenetreTelechargement` accepte maintenant ses propres textes — « Téléchargement terminé. » et un
+bouton **Installer** pour la mise à jour, « Installation terminée. » et « Fermer » pour lego et
+Caddy, qui installent vraiment. Seul un clic sur « Installer » lance l'installateur.
+
+**Le mode silencieux est abandonné.** L'interface lance l'installeur sans arguments : l'assistant
+s'ouvre, la page des composants montre MCEMonitor Client coché par défaut, et la dernière page
+propose de rouvrir MCEMonitor. Le mécanisme `/RELAUNCH` de la veille est retiré avec lui.
+
+**Les services ne sont pas relancés automatiquement.** Première tentative : dix `schtasks /Run` en
+fin de `[Run]` — refusée par Christophe, on ne sait pas lesquels tournaient avant. L'installeur
+reste comme il était ; l'utilisateur relance ce qu'il veut dans MCEMonitor, et le texte de la
+fenêtre le dit.
+
+**`--force-update`** : la vérification au démarrage part même case décochée, et accepte la dernière
+publication même quand c'est la version installée — la popup demande « La réinstaller ? ». De quoi
+éprouver la chaîne sans publier un numéro de plus.
+
+**Les arguments de démarrage sont documentés** dans le README : `--run-scheduled`, `--renew-cert`,
+`--update-ddns`, `--run-gateway`, `--force-update`, `-lang`. Et `-fr` / `-en` remarchent : c'était
+une régression du portage WPF — le WinForms lisait `-EN` et `-FR`, remplacés par le seul `-lang` en
+3.0.0. Le drapeau accepte les formes courtes et `-lang fr` comme `-lang fr-FR`.
+
+**Versions** : tag `v3.6.1` posé puis jamais publié — GitVersion a donné 3.6.2 au commit suivant,
+et on a publié **3.6.2** (`MCEMonitorSetup-3.6.2.0.exe` + `MCEMonitorClient-3.6.2.apk`). La 3.6.0
+reste en ligne, à la demande de Christophe.
+
+**Le site** gagne le schéma du fonctionnement de NetMonitor (`docs/assets/images/netmonitor-fonctionnement.svg`),
+centré sur fond sombre en pleine page.
+
+**Commits** : `2f873fb`, `38a9702`, `bfef40e`, `b61ff6d`, `00e5b91`.
+
+**À vérifier** : relancer la compilation — le binaire installé date de 17 h 32, antérieur au commit
+de `-fr`/`-en` (18 h 01). Puis essayer `MCEMonitor.exe -en` : le journal doit dire « langue en-GB ».
+
 ### Session 2026-12-15 (fin) — la 3.6.0 publiée, puis reprise
 
 Premier essai de mise à jour depuis l'interface : le téléchargement se fait, l'installeur Inno
