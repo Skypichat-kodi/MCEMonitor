@@ -1085,6 +1085,179 @@ namespace NetMonitor.Service
                 .ToList();
         }
 
+        /// <summary>
+        /// Rassemble tout ce que le moteur sait d'une adresse, pour la fiche « + » :
+        /// blocage, tentatives, historique d'alertes, géolocalisation, listes.
+        /// </summary>
+        public IpDetails GetIpDetails(string? adresse)
+        {
+            string ip = (adresse ?? "").Trim();
+            var d = new IpDetails { Ip = ip };
+
+            if (ip.Length == 0) return d;
+
+            var comparaison = StringComparer.OrdinalIgnoreCase;
+
+            lock (_alertsLock)
+            {
+                var bloque = _blockedIps.FirstOrDefault(b =>
+                    !b.IsProcess && comparaison.Equals(b.Ip, ip));
+
+                if (bloque != null)
+                {
+                    d.EstBloquee          = true;
+                    d.BloqueeLe           = bloque.BlockedAt;
+                    d.BloquePar           = bloque.Source;
+                    d.SeveriteBloquee     = bloque.Severity;
+                    d.OrigineBloquee      = bloque.Origin.ToString();
+                    d.RaisonBlocage       = bloque.Message;
+                    d.DetailsBlocage      = bloque.Details;
+                    d.SeveriteManuelle    = bloque.ManualSeverity?.ToString();
+                    d.SeveriteManuelleLe  = bloque.ManualSeveritySetAt;
+                    d.EstScannerConnu     = bloque.IsKnownScanner;
+                    d.EstSortant          = bloque.IsOutbound;
+
+                    d.Pays         = bloque.Country;
+                    d.CodePays     = bloque.CountryCode;
+                    d.Ville        = bloque.City;
+                    d.Fai          = bloque.Isp;
+                    d.Organisation = bloque.Org;
+                    d.NomInverse   = bloque.ReverseDns;
+                    d.ResoluLe     = bloque.GeoResolvedAt;
+                }
+
+                var alertes = _alerts
+                    .Where(a => comparaison.Equals(a.RemoteIp, ip))
+                    .ToList();
+
+                // Les alertes ignorées (whitelist, Safe, liste de confiance) vivent
+                // dans _auditHistory, pas dans _alerts : sans les lire ici, une IP
+                // d’« Alertes ignorées » n’avait ni processus ni ports dans sa fiche.
+                var ignorees = _auditHistory
+                    .Where(a => comparaison.Equals(a.RemoteIp, ip))
+                    .ToList();
+
+                d.NombreAlertes  = alertes.Count;
+                d.NombreIgnorees = ignorees.Count;
+
+                var evenements = alertes.Concat(ignorees)
+                    .OrderByDescending(a => a.Timestamp)
+                    .ToList();
+
+                if (evenements.Count > 0)
+                {
+                    var derniere = evenements[0];
+
+                    d.PremiereVue      = evenements.Min(a => a.Timestamp);
+                    d.DerniereVue      = derniere.Timestamp;
+                    d.DerniereSeverite = derniere.Severity.ToString();
+                    d.DernierDetecteur = derniere.Source;
+                    d.DerniereRaison   = derniere.Message;
+                    d.EstSortant       = d.EstSortant || derniere.IsOutbound;
+                    d.EstScannerConnu  = d.EstScannerConnu || derniere.IsKnownScanner;
+
+                    d.Processus = evenements
+                        .Where(a => !string.IsNullOrWhiteSpace(a.ProcessName)
+                                 && a.ProcessName != "Network Packet")
+                        .Select(a => a.ProcessName!)
+                        .Distinct(comparaison)
+                        .ToList();
+
+                    // Ports observés : le dernier et la liste de ceux qu'on a vus.
+                    d.DernierPortDistant = derniere.RemotePort;
+                    d.DernierPortLocal   = derniere.LocalPort;
+
+                    d.PortsDistants = evenements.Select(a => a.RemotePort)
+                                                .Where(p => p > 0).Distinct().OrderBy(p => p).ToList();
+                    d.PortsLocaux   = evenements.Select(a => a.LocalPort)
+                                                .Where(p => p > 0).Distinct().OrderBy(p => p).ToList();
+
+                    // Le processus qui a ouvert la dernière connexion, s'il est connu.
+                    d.Pid             = derniere.Pid;
+                    d.CheminProcessus = derniere.ProcessPath
+                        ?? evenements.Select(a => a.ProcessPath)
+                                     .FirstOrDefault(p => !string.IsNullOrWhiteSpace(p));
+
+                    // Ce que l'alerte sait, quand l'IP n'est pas ou plus bloquée.
+                    if (string.IsNullOrWhiteSpace(d.Pays))         d.Pays         = derniere.Country;
+                    if (string.IsNullOrWhiteSpace(d.CodePays))     d.CodePays     = derniere.CountryCode;
+                    if (string.IsNullOrWhiteSpace(d.Fai))          d.Fai          = derniere.Isp;
+                    if (string.IsNullOrWhiteSpace(d.Organisation)) d.Organisation = derniere.Org;
+                    if (string.IsNullOrWhiteSpace(d.NomInverse))   d.NomInverse   = derniere.ReverseDns;
+                }
+
+                d.NombreActives  = _activeIntrusions.Count(a => comparaison.Equals(a.RemoteIp, ip));
+            }
+
+            if (_blockedIpRetries.TryGetValue(ip, out var tentatives))
+            {
+                d.Tentatives        = tentatives.RetryCount;
+                d.PremiereTentative = tentatives.FirstRetryAt;
+                d.DerniereTentative = tentatives.LastRetryAt;
+            }
+
+            // Sans alerte en mémoire, les ports se lisent encore dans le texte de
+            // détails enregistré avec le blocage — « Port source : 22 -> Port local :
+            // 2222 » ou « Port local : 3306 -> Port distant : 42840 ».
+            if (d.PortsDistants.Count == 0 && d.PortsLocaux.Count == 0
+                && !string.IsNullOrWhiteSpace(d.DetailsBlocage))
+            {
+                var entrant = System.Text.RegularExpressions.Regex.Match(
+                    d.DetailsBlocage, @"Port source\s*:\s*(\d+)\s*->\s*Port local\s*:\s*(\d+)");
+
+                if (entrant.Success)
+                {
+                    d.DernierPortDistant = int.Parse(entrant.Groups[1].Value);
+                    d.DernierPortLocal   = int.Parse(entrant.Groups[2].Value);
+                }
+                else
+                {
+                    var sortant = System.Text.RegularExpressions.Regex.Match(
+                        d.DetailsBlocage, @"Port local\s*:\s*(\d+)\s*->\s*Port distant\s*:\s*(\d+)");
+
+                    if (sortant.Success)
+                    {
+                        d.DernierPortLocal   = int.Parse(sortant.Groups[1].Value);
+                        d.DernierPortDistant = int.Parse(sortant.Groups[2].Value);
+                    }
+                }
+
+                if (d.DernierPortDistant > 0) d.PortsDistants.Add(d.DernierPortDistant);
+                if (d.DernierPortLocal   > 0) d.PortsLocaux.Add(d.DernierPortLocal);
+            }
+
+            // Le cache géographique complète ce que les enregistrements n'ont pas encore.
+            var geo = _geoIp?.TryGetCached(ip);
+            if (geo != null)
+            {
+                if (string.IsNullOrWhiteSpace(d.Pays))         d.Pays         = geo.Country;
+                if (string.IsNullOrWhiteSpace(d.CodePays))     d.CodePays     = geo.CountryCode;
+                if (string.IsNullOrWhiteSpace(d.Ville))        d.Ville        = geo.City;
+                if (string.IsNullOrWhiteSpace(d.Fai))          d.Fai          = geo.Isp;
+                if (string.IsNullOrWhiteSpace(d.Organisation)) d.Organisation = geo.Org;
+                if (string.IsNullOrWhiteSpace(d.NomInverse))   d.NomInverse   = geo.ReverseDns;
+                d.ResoluLe ??= geo.ResolvedAt;
+            }
+
+            d.SafeManuel = _manualSafeIps.ContainsKey(ip);
+
+            bool scannerConnu = _trustedScanners?.TryGetCached(ip) == true
+                || PatternMatcher.MatchesAny(new[] { d.Fai, d.Organisation, d.NomInverse },
+                                             _settings.ScannerPatterns,
+                                             accepterNomDeFournisseur: true);
+            d.EstScannerConnu = d.EstScannerConnu || scannerConnu;
+
+            d.Listes = new List<AppartenanceListe>
+            {
+                new() { Nom = "IPsum",              Presente = _threatIntel?.IsBlacklisted(ip) == true },
+                new() { Nom = "Microsoft",          Presente = _msRanges?.IsMicrosoftIp(ip) == true },
+                new() { Nom = "Google",             Presente = _googleRanges?.IsGoogleIp(ip) == true },
+                new() { Nom = "Amazon",             Presente = _awsRanges?.IsAwsIp(ip) == true },
+            };
+
+            return d;
+        }
+
         public void ClearBlockedIpRetries()
         {
             _blockedIpRetries.Clear();

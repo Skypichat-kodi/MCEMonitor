@@ -1,0 +1,75 @@
+using System;
+using System.Collections.Generic;
+
+namespace NetMonitor.Service.Models
+{
+    /// <summary>
+    /// Tout ce que NetMonitor sait d'une adresse IP, rassemblé pour la fiche « + ».
+    ///
+    /// Ces informations vivent éparpillées : intrusions actives, IP bloquées,
+    /// historique des alertes, alertes ignorées, tentatives sur IP bloquée, cache
+    /// géographique, listes officielles. GetIpDetails les réunit en un seul objet,
+    /// pour que l'interface et la page web n'aient pas à recouper cinq tableaux.
+    /// </summary>
+    public sealed class IpDetails
+    {
+        public string Ip { get; set; } = "";
+
+        // ─── Blocage ───
+        public bool      EstBloquee         { get; set; }
+        public DateTime? BloqueeLe          { get; set; }
+        public string?   BloquePar          { get; set; }
+        public string?   SeveriteBloquee    { get; set; }
+        public string?   OrigineBloquee     { get; set; }
+        public string?   RaisonBlocage      { get; set; }
+        public string?   DetailsBlocage     { get; set; }
+        public string?   SeveriteManuelle   { get; set; }
+        public DateTime? SeveriteManuelleLe { get; set; }
+
+        // ─── Tentatives après blocage ───
+        public int       Tentatives         { get; set; }
+        public DateTime? PremiereTentative  { get; set; }
+        public DateTime? DerniereTentative  { get; set; }
+
+        // ─── Activité ───
+        public int       NombreAlertes      { get; set; }
+        public int       NombreActives      { get; set; }
+        public int       NombreIgnorees     { get; set; }
+        public DateTime? PremiereVue        { get; set; }
+        public DateTime? DerniereVue        { get; set; }
+        public string?   DerniereSeverite   { get; set; }
+        public string?   DernierDetecteur   { get; set; }
+        public string?   DerniereRaison     { get; set; }
+        public bool      EstSortant         { get; set; }
+        public List<string> Processus       { get; set; } = new();
+
+        // ─── Connexion observée ───
+        public int       DernierPortDistant { get; set; }
+        public int       DernierPortLocal   { get; set; }
+        public List<int> PortsDistants      { get; set; } = new();
+        public List<int> PortsLocaux        { get; set; } = new();
+        public int       Pid                { get; set; }
+        public string?   CheminProcessus    { get; set; }
+
+        // ─── Géolocalisation ───
+        public string?   Pays               { get; set; }
+        public string?   CodePays           { get; set; }
+        public string?   Ville              { get; set; }
+        public string?   Fai                { get; set; }
+        public string?   Organisation       { get; set; }
+        public string?   NomInverse         { get; set; }
+        public DateTime? ResoluLe           { get; set; }
+
+        // ─── Confiance ───
+        public bool      EstScannerConnu    { get; set; }
+        public bool      SafeManuel         { get; set; }
+        public List<AppartenanceListe> Listes { get; set; } = new();
+    }
+
+    /// <summary>L'IP figure-t-elle dans cette liste ?</summary>
+    public sealed class AppartenanceListe
+    {
+        public string Nom      { get; set; } = "";
+        public bool   Presente { get; set; }
+    }
+}

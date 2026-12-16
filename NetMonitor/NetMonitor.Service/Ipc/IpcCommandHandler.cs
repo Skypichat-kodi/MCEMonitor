@@ -237,6 +237,7 @@ namespace NetMonitor.Service.Ipc
                 case "get-active":                  HandleGetActiveIntrusions(server); break;
                 case "clear-active":                HandleClearActiveIntrusions(server); break;
                 case string s when s.StartsWith("ignore-ip "): HandleIgnoreIp(s, server); break;
+                case string s when s.StartsWith("get-ip-details "): HandleGetIpDetails(s, server); break;
                 case "get-blocked":                 HandleGetBlockedIps(server); break;
                 case "get-audit":                   HandleGetAudit(server); break;
                 case "clear-audit":                 HandleClearAudit(server); break;
@@ -801,6 +802,21 @@ namespace NetMonitor.Service.Ipc
 
                 _engine.IgnoreIp(ip);
                 IpcResponse.Ok(server);
+            }
+            catch (Exception ex) { IpcResponse.Error(server, ex.Message); }
+        }
+
+        /// <summary>
+        /// Tout ce que NetMonitor sait d'une adresse, pour la fiche « + ».
+        /// </summary>
+        private void HandleGetIpDetails(string command, NamedPipeServerStream server)
+        {
+            try
+            {
+                string ip = command.Substring("get-ip-details ".Length).Trim();
+                var d = _engine.GetIpDetails(ip);
+
+                IpcResponse.Json(server, d);
             }
             catch (Exception ex) { IpcResponse.Error(server, ex.Message); }
         }

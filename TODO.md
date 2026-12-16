@@ -96,6 +96,12 @@ _(rien)_
 
 ### 🟡 Planifié
 
+- [ ] **Page web : globe et fond coloré sur la fiche d'IP**
+  - La popup WPF affiche le globe (pays cible en rouge) et un dégradé selon la sévérité
+  - La modale web `modalIpDetails` n'a ni l'un ni l'autre
+  - **À faire** : porter le globe (SVG/canvas + geojson déjà servi) et le dégradé de sévérité côté JS
+  - **Priorité** : 🟢 basse
+
 - [ ] **Convertir les 124 fichiers Windows-1252 en UTF-8 avec BOM**
   - Relevé du 2026-11-25 : 116 `.cs`, 4 `.csproj`, 1 `.config`, 1 `.css`, 1 `.ps1`, 1 `.txt` ; 51 ont des
     accents **dans des chaînes** (messages de journal, textes d interface)
@@ -123,6 +129,40 @@ _(rien)_
 ---
 
 ## ✅ Terminé récent
+
+### Session 2026-12-16 (soir) — la fiche d'IP, et son globe
+
+Un bouton **+** à côté du **i** dans les cinq tableaux WPF et dans les six tableaux de la page web :
+il ouvre la fiche complète de l'adresse. Le service rassemble tout [ce] qu'il sait dans
+`NetMonitorEngine.GetIpDetails(ip)` — bloquage, tentatives, historique, alertes ignorées, ports,
+processus, géolocalisation, listes — servi par la commande IPC `get-ip-details` et la route web
+`GET /ip-details?ip=`.
+
+**La fiche WPF** (`FenetreDetailsIp`), cinq sections à icônes Segoe MDL2 : Blocage, Activité,
+Connexion (sens, ports, processus, chemin, PID), Géolocalisation, Listes et confiance. Boutons
+Copier et Fermer, séparateurs entre sections, barre de défilement au thème du module. Le fond
+entier prend un dégradé vertical selon la sévérité la plus grave : vert (safe), orange
+(avertissement), rouge (critique). L'en-tête est devenu translucide pour le laisser passer.
+
+**Le globe** (`GlobePays.cs`, FrameworkElement) : en haut de la fiche, le pays en 26 px gras à
+gauche, la sphère à droite — projection orthographique des 177 pays de `countries.geojson` (déjà
+dans ProgramData), pays cible rempli en rouge, rotation de 900 ms vers son centre, fond dégradé
+bleu nuit → noir. Centre calculé sur le plus grand anneau (la métropole, pas l'île lointaine).
+Code ISO : `ISO_A2_EH` d'abord, `ISO_A2` vaut `-99` pour la France.
+
+**La page web** : la modale `modalIpDetails`, chargée par `fetch('/ip-details?ip=')`. Les deux
+icônes sont des SVG en ligne (cercle + i, cercle + +), colonne Info élargie de 32 à 64 px dans les
+six tableaux, scrollbar de modale aux couleurs des tableaux, séparateurs CSS entre sections.
+
+**Corrections** : colonne du processus de « Processus en attente » revenue de 80 à 45 px ; colonne
+d'« IP bloquées » passée à 80 (elle était restée à 45) ; piles de boutons centrées ; `+` redessiné
+en `Path`/`Viewbox` (WPF) et en SVG (web) car le glyphe penchait ; les alertes ignorées (`_auditHistory`)
+sont désormais lues par `GetIpDetails` pour le processus et les ports des lignes d'audit.
+
+**Commits** : à poser avec le présent commit.
+
+**À faire** : la page web n'a ni globe ni fond coloré selon la sévérité — l'UI WPF seule les porte.
+À ajouter si l'on veut la parité.
 
 ### Session 2026-12-16 — la mise à jour passe par l'assistant, et la 3.6.2
 

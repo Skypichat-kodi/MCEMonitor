@@ -1312,5 +1312,10 @@
   "Installer": "Installer",
   "Téléchargement…": "Téléchargement…",
   "Le paquet d'installation de MCEMonitor {0} va être téléchargé. L'installeur prendra ensuite le relais : les services seront arrêtés le temps de la copie, et MCEMonitor se fermera pour libérer ses fichiers. Les services à relancer le seront depuis MCEMonitor, après l'installation.": "Le paquet d'installation de MCEMonitor {0} va être téléchargé. L'installeur prendra ensuite le relais : les services seront arrêtés le temps de la copie, et MCEMonitor se fermera pour libérer ses fichiers. Les services à relancer le seront depuis MCEMonitor, après l'installation.",
-  "MCEMonitor {0} est déjà la dernière version publiée. La réinstaller ?": "MCEMonitor {0} est déjà la dernière version publiée. La réinstaller ?"
+  "MCEMonitor {0} est déjà la dernière version publiée. La réinstaller ?": "MCEMonitor {0} est déjà la dernière version publiée. La réinstaller ?",
+  "Copier": "Copier",
+  "Détail de l’adresse": "Détail de l’adresse",
+  "Détail de l'adresse {0}": "Détail de l'adresse {0}",
+  "Tout ce que NetMonitor sait de cette adresse": "Tout ce que NetMonitor sait de cette adresse",
+  "Aucun détail disponible pour cette adresse.": "Aucun détail disponible pour cette adresse."
 }

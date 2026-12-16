@@ -376,6 +376,23 @@ namespace NetMonitor.Service.Web
                         new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase });
                     SendJson(ctx, json);
                 }
+                else if (path == "/ip-details" && ctx.Request.HttpMethod == "GET")
+                {
+                    // La fiche « + » de la page web : tout ce que le moteur sait
+                    // de l'adresse demandée, en un seul JSON.
+                    string? ip = ctx.Request.QueryString["ip"];
+                    if (string.IsNullOrWhiteSpace(ip))
+                    {
+                        ctx.Response.StatusCode = 400;
+                        ctx.Response.Close();
+                        return;
+                    }
+
+                    var details = _engine.GetIpDetails(ip);
+                    string json = System.Text.Json.JsonSerializer.Serialize(details,
+                        new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase });
+                    SendJson(ctx, json);
+                }
                 // ─── Routes destructives : POST obligatoire (pas de GET) ───
                 else if (path == "/clear-active" && ctx.Request.HttpMethod == "POST")
                 {

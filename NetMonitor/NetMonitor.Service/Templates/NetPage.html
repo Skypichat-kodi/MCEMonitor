@@ -390,27 +390,64 @@
     /* ============================================================ */
     /*  Badge ℹ de lookup IP (AbuseIPDB)                            */
     /* ============================================================ */
-    .ip-info {
-        display: inline-block;
-        margin-left: 4px;
-        padding: 1px 5px;
-        font-size: 11px;
-        font-weight: bold;
+    /* Les deux icônes sont des SVG de 16 px : « i » pour la fiche AbuseIPDB, « + » pour
+       la fiche complète. Le cercle est tracé dans le SVG (currentColor), la règle CSS
+       ne fait que cadrer et colorer le lien. */
+    .ip-info, .ip-details {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        margin-left: 3px;
         color: #4CC2FF;
         text-decoration: none;
-        border: 1px solid #4CC2FF;
-        border-radius: 8px;
-        line-height: 1;
+        border-radius: 50%;
         transition: background 0.15s ease, color 0.15s ease;
         vertical-align: middle;
     }
 
-    .ip-info:hover {
+    .ip-info:hover, .ip-details:hover {
         background: #4CC2FF;
         color: #1e1e1e;
         text-decoration: none;
     }
-    
+
+    .ip-info svg, .ip-details svg { display: block; }
+
+    /* Scrollbar sombre de la modale, même palette que les tableaux */
+    .modal-window::-webkit-scrollbar { width: 10px; }
+    .modal-window::-webkit-scrollbar-track { background: #1e1e1e; border-radius: 6px; }
+    .modal-window::-webkit-scrollbar-thumb {
+        background: #4a4a4d;
+        border-radius: 5px;
+        border: 2px solid #1e1e1e;
+    }
+    .modal-window::-webkit-scrollbar-thumb:hover { background: #5a5a5e; }
+    .modal-window::-webkit-scrollbar-thumb:active { background: #4cc2ff; }
+
+    /* La fiche d'IP a besoin d'un peu plus de large que les autres modales */
+    #modalIpDetails .modal-window { width: 620px; }
+
+    /* Fiche d'IP (modale « + ») */
+    .fiche-section { margin-bottom: 14px; }
+    .fiche-section + .fiche-section {
+        border-top: 1px solid #3C3C3C;
+        padding-top: 14px;
+    }
+    .fiche-section h4 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: #4CC2FF;
+        margin: 0 0 6px 0;
+    }
+    .fiche-ligne { display: flex; gap: 10px; font-size: 12.5px; padding: 2px 0; }
+    .fiche-libelle { width: 170px; flex: none; color: #9aa0a6; }
+    .fiche-valeur  { flex: 1; word-break: break-word; }
+    .fiche-oui     { color: #4CAF50; }
+    .fiche-non     { color: #888; }
+
     /* ============================================================ */
     /*  Thème ROUGE : IP bloquées au pare-feu                       */
     /* ============================================================ */
@@ -939,7 +976,7 @@
                 <th>{{tr:Pays}}</th>
                 <th>{{tr:FAI (ASN)}}</th>
                 <th>{{tr:Organisation}}</th>
-                <th style="width:32px">{{tr:Info}}</th>
+                <th style="width:64px">{{tr:Info}}</th>
                 <th>{{tr:Message}}</th>
             </tr>
         </thead>
@@ -980,7 +1017,7 @@
                 <th>{{tr:Détecteur}}</th>
                 <th>{{tr:PID}}</th>
                 <th>{{tr:Processus}}</th>
-                <th style="width:32px">{{tr:Info}}</th>
+                <th style="width:64px">{{tr:Info}}</th>
                 <th>{{tr:Chemin}}</th>
                 <th>{{tr:Raison}}</th>
                 <th>{{tr:IP distante}}</th>
@@ -1063,7 +1100,7 @@
                 <th>{{tr:FAI (ASN)}}</th>
                 <th>{{tr:Organisation}}</th>
                 <th>{{tr:Reverse DNS}}</th>
-                <th style="width:32px">{{tr:Info}}</th>
+                <th style="width:64px">{{tr:Info}}</th>
                 <th>{{tr:Sévérité}}</th>
                 <th>{{tr:Origine}}</th>
                 <th>{{tr:Détecteur}}</th>
@@ -1106,7 +1143,7 @@
                 <th>{{tr:FAI (ASN)}}</th>
                 <th>{{tr:Organisation}}</th>
                 <th>{{tr:Reverse DNS}}</th>
-                <th style="width:32px">{{tr:Info}}</th>
+                <th style="width:64px">{{tr:Info}}</th>
                 <th class="text-center">{{tr:Sévérité}}</th>
                 <th>{{tr:Origine}}</th>
                 <th style="width:150px">{{tr:Détecteur initial}}</th>
@@ -1143,7 +1180,7 @@
                 <th style="width:95px">{{tr:Pays}}</th>
                 <th style="width:120px">{{tr:FAI (ASN)}}</th>
                 <th style="width:140px">{{tr:Organisation}}</th>
-                <th style="width:32px">{{tr:Info}}</th>
+                <th style="width:64px">{{tr:Info}}</th>
                 <th style="width:56px">{{tr:Port dst}}</th>
                 <th style="width:56px">{{tr:Port loc}}</th>
                 <th style="width:110px">{{tr:Processus}}</th>
@@ -1181,7 +1218,7 @@
                 <th>{{tr:Pays}}</th>    
                 <th>{{tr:FAI (ASN)}}</th>
                 <th>{{tr:Organisation}}</th>
-                <th style="width:32px">{{tr:Info}}</th>
+                <th style="width:64px">{{tr:Info}}</th>
                 <th>{{tr:Port dst}}</th>
                 <th>{{tr:Port loc}}</th>
                 <th>{{tr:PID}}</th>
@@ -1954,6 +1991,19 @@ document.getElementById('btnReanalyzeBlocked').addEventListener('click', functio
     </div>
 </div>
 
+<div class="modal-overlay" id="modalIpDetails">
+    <div class="modal-window">
+        <div class="modal-header">
+            <h3 class="modal-title" id="ipDetailsTitre">{{tr:Détail de l’adresse}}</h3>
+            <button type="button" class="modal-close" onclick="closeModal('modalIpDetails')">✖</button>
+        </div>
+        <div class="modal-body" id="ipDetailsCorps"></div>
+        <div class="modal-footer">
+            <button type="button" class="modal-btn cancel" onclick="closeModal('modalIpDetails')">{{tr:Fermer}}</button>
+        </div>
+    </div>
+</div>
+
 <script>
 // ============================================================
 //  Gestion générique des modales
@@ -2306,6 +2356,129 @@ document.getElementById('pdfValider').addEventListener('click', function () {
     closeModal('modalPdf');
     window.location.href = '/export-pdf?sections=' + encodeURIComponent(sections.join(','));
 });
+
+// ============================================================
+//  Fiche d'IP : le bouton « + » à côté du « i »
+// ============================================================
+function escHtmlIp(v) {
+    return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function dateFicheIp(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    return isNaN(d.getTime()) ? '' : d.toLocaleString('fr-FR');
+}
+
+function voirDetailsIp(el) {
+    var ip = el.getAttribute('data-ip');
+    if (!ip) return false;
+
+    fetch('/ip-details?ip=' + encodeURIComponent(ip))
+        .then(function (r) { return r.json(); })
+        .then(function (d) { afficherDetailsIp(d); })
+        .catch(function (e) { alert('Impossible de charger la fiche : ' + e.message); });
+
+    return false;
+}
+
+function afficherDetailsIp(d) {
+    document.getElementById('ipDetailsTitre').textContent = 'Détail de ' + (d.ip || '');
+
+    var html = '';
+    var sections = [];
+
+    // Blocage
+    var blocage = [];
+    blocage.push(['État', d.estBloquee ? 'Bloquée' : 'Non bloquée']);
+    blocage.push(['Bloquée le', dateFicheIp(d.bloqueeLe)]);
+    blocage.push(['Par', d.bloquePar]);
+    blocage.push(['Sévérité', d.severiteBloquee]);
+    blocage.push(['Origine', d.origineBloquee]);
+    blocage.push(['Raison', d.raisonBlocage]);
+    blocage.push(['Détails', d.detailsBlocage]);
+    blocage.push(['Sévérité manuelle', d.severiteManuelle]);
+    sections.push(['Blocage', blocage]);
+
+    // Tentatives
+    if (d.tentatives > 0) {
+        sections.push(['Tentatives sur l’IP bloquée', [
+            ['Nombre', d.tentatives],
+            ['Première', dateFicheIp(d.premiereTentative)],
+            ['Dernière', dateFicheIp(d.derniereTentative)]
+        ]]);
+    }
+
+    // Activité
+    sections.push(['Activité', [
+        ['Alertes dans l’historique', d.nombreAlertes],
+        ['Encore actives', d.nombreActives],
+        ['Alertes ignorées', d.nombreIgnorees],
+        ['Première vue', dateFicheIp(d.premiereVue)],
+        ['Dernière vue', dateFicheIp(d.derniereVue)],
+        ['Dernière sévérité', d.derniereSeverite],
+        ['Dernier détecteur', d.dernierDetecteur],
+        ['Dernière raison', d.derniereRaison]
+    ]]);
+
+    // Connexion observée : ports et processus
+    sections.push(['Connexion', [
+        ['Sens', (d.derniereVue || d.estBloquee) ? (d.estSortant ? 'Sortant' : 'Entrant') : ''],
+        ['Port distant', d.dernierPortDistant > 0 ? d.dernierPortDistant : ''],
+        ['Port local', d.dernierPortLocal > 0 ? d.dernierPortLocal : ''],
+        ['Ports distants vus', (d.portsDistants || []).join(', ')],
+        ['Ports locaux vus', (d.portsLocaux || []).join(', ')],
+        ['Processus', (d.processus || []).join(', ')],
+        ['Chemin', d.cheminProcessus],
+        ['PID', d.pid > 0 ? d.pid : '']
+    ]]);
+
+    // Géolocalisation
+    var pays = d.pays
+        ? (d.codePays ? d.pays + ' (' + d.codePays + ')' : d.pays)
+        : '';
+    sections.push(['Géolocalisation', [
+        ['Pays', pays],
+        ['Ville', d.ville],
+        ['FAI', d.fai],
+        ['Organisation', d.organisation],
+        ['Nom inverse', d.nomInverse],
+        ['Résolu le', dateFicheIp(d.resoluLe)]
+    ]]);
+
+    // Listes
+    var listes = [];
+    (d.listes || []).forEach(function (l) {
+        listes.push([l.nom, l.presente ? 'oui' : 'non', l.presente]);
+    });
+    listes.push(['Scanner connu', d.estScannerConnu ? 'oui' : 'non', d.estScannerConnu]);
+    listes.push(['Marquée Safe manuellement', d.safeManuel ? 'oui' : 'non', d.safeManuel]);
+    sections.push(['Listes et confiance', listes]);
+
+    sections.forEach(function (sec) {
+        // On garde les zéros des compteurs, on jette les vides.
+        var lignes = sec[1].filter(function (l) {
+            return l[1] !== null && l[1] !== undefined && l[1] !== '';
+        });
+        if (!lignes.length) return;
+
+        html += '<div class="fiche-section"><h4>' + escHtmlIp(sec[0]) + '</h4>';
+        lignes.forEach(function (l) {
+            var valeur = escHtmlIp(l[1]);
+            if (l.length > 2) valeur = '<span class="' + (l[2] ? 'fiche-oui' : 'fiche-non') + '">' + valeur + '</span>';
+
+            html += '<div class="fiche-ligne"><div class="fiche-libelle">' + escHtmlIp(l[0]) + '</div>'
+                  + '<div class="fiche-valeur">' + valeur + '</div></div>';
+        });
+        html += '</div>';
+    });
+
+    document.getElementById('ipDetailsCorps').innerHTML = html;
+    openModal('modalIpDetails');
+}
+
 </script>
 
 </body>

@@ -2783,6 +2783,40 @@ namespace NetMonitor.UI
             }
         }
 
+        /// <summary>
+        /// Le bouton « + » : ouvre la fiche complète de l'IP.
+        /// Le service rassemble tout ce qu'il sait (blocage, tentatives,
+        /// historique, géoloc, listes) et la fenêtre le met en page.
+        /// </summary>
+        private async void DetailsIp_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button btn) return;
+            string? ip = btn.Tag as string;
+            if (string.IsNullOrWhiteSpace(ip)) return;
+
+            try
+            {
+                var details = await NetMonitorIpcClient.GetIpDetailsAsync(ip);
+
+                if (details == null)
+                {
+                    Boite.Show(this,
+                        LanguageManager.Get("Aucun détail disponible pour cette adresse.")
+                            ?? "Aucun détail disponible pour cette adresse.",
+                        LanguageManager.Get("NetMonitor") ?? "NetMonitor",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                new FenetreDetailsIp(details) { Owner = this }.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                Boite.Show(this, (LanguageManager.Get("Erreur :") ?? "Erreur :") + " " + ex.Message,
+                    LanguageManager.Get("Erreur") ?? "Erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         private void LookupProcess_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button btn) return;

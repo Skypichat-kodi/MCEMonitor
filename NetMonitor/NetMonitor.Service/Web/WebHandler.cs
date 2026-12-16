@@ -433,10 +433,28 @@ namespace NetMonitor.Service.Web
             if (string.IsNullOrWhiteSpace(ip)) return "";
 
             string url = lookupUrlTemplate.Replace("{ip}", Uri.EscapeDataString(ip));
-            string urlEnc = WebUtility.HtmlEncode(url);
+            string urlEnc  = WebUtility.HtmlEncode(url);
+            string ipEnc   = WebUtility.HtmlEncode(ip);
+
+            // Deux icônes vectorielles, tracées en SVG : le « i » ouvre AbuseIPDB,
+            // le « + » ouvre la fiche complète servie par /ip-details. Le tracé suit
+            // currentColor — la couleur du lien gère le survol, rien à dupliquer.
+            const string cercle = "<circle cx='8' cy='8' r='6.6' fill='none' stroke='currentColor' stroke-width='1.3'/>";
+
+            string iconeInfo =
+                "<svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true'>" + cercle +
+                "<circle cx='8' cy='4.9' r='1' fill='currentColor'/>" +
+                "<path d='M8,7.3 V11.4' stroke='currentColor' stroke-width='1.6' stroke-linecap='round'/></svg>";
+
+            string iconePlus =
+                "<svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true'>" + cercle +
+                "<path d='M8,4.8 V11.2 M4.8,8 H11.2' stroke='currentColor' stroke-width='1.6' stroke-linecap='round'/></svg>";
 
             return $"<a href='{urlEnc}' target='_blank' rel='noopener noreferrer' " +
-                   $"class='ip-info' title='Voir les informations sur cette IP (AbuseIPDB)'>i</a>";
+                   $"class='ip-info' title='Voir les informations sur cette IP (AbuseIPDB)'>{iconeInfo}</a>" +
+                   $"<a href='#' class='ip-details' data-ip='{ipEnc}' " +
+                   $"title='Tout ce que NetMonitor sait de cette adresse' " +
+                   $"onclick='return voirDetailsIp(this)'>{iconePlus}</a>";
         }
 
         /// <summary>

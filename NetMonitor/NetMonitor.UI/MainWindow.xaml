@@ -943,6 +943,34 @@
             </Style.Triggers>
         </Style>
 
+        <!-- Le jumeau « + » : même pastille, mais le glyphe vient de Segoe MDL2
+             (E710, « Add »), dont le trait est centré dans son carré. Le « + » de la
+             police de texte penchait vers le haut et paraissait plus petit. -->
+        <!-- Le jumeau « + » : une vraie icône vectorielle, pas un glyphe. Le signe est
+             dessiné par deux traits à bouts ronds dans une Viewbox — centré dans le
+             disque par construction, quelle que soit la colonne ou le thème. -->
+        <Style x:Key="PlusButtonStyle" TargetType="Button" BasedOn="{StaticResource InfoButtonStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="11">
+                            <Viewbox Width="10" Height="10"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path Data="M8,2 V14 M2,8 H14"
+                                      Stroke="{TemplateBinding Foreground}"
+                                      StrokeThickness="2.2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"/>
+                            </Viewbox>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <DataTemplate x:Key="TrafficDirectionTemplate">
             <TextBlock FontSize="16" FontWeight="Bold"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -1254,10 +1282,10 @@
                                 <DataGridTextColumn Header="{loc:Tr 'Pays'}" Binding="{Binding CountryDisplay}" SortMemberPath="Country" Width="130" ElementStyle="{StaticResource TexteCellule}"/>
                                 <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="150" ElementStyle="{StaticResource TexteCellule}"/>
                                 <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="150" ElementStyle="{StaticResource TexteCellule}"/>
-                                <DataGridTemplateColumn Width="45" CanUserResize="False">
+                                <DataGridTemplateColumn Width="80" CanUserResize="False" MinWidth="80">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Button Click="LookupIp_Click" Tag="{Binding RemoteIp}"
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><Button Click="LookupIp_Click" Tag="{Binding RemoteIp}"
                                                     Width="22" Height="22"
                                                     ToolTip="{loc:Tr 'Voir les informations sur cette IP'}"
                                                     Content="i">
@@ -1274,6 +1302,24 @@
                                                     </Style>
                                                 </Button.Style>
                                             </Button>
+                                            <Button Click="DetailsIp_Click" Tag="{Binding RemoteIp}"
+                                                    Width="22" Height="22" Margin="4,0,0,0"
+                                                    ToolTip="{loc:Tr 'Tout ce que NetMonitor sait de cette adresse'}"
+                                                    Content="&#xE710;">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource PlusButtonStyle}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding RemoteIp}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding RemoteIp}" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                            </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -1726,10 +1772,10 @@
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>                     
-                                <DataGridTemplateColumn Width="45" MinWidth="45" CanUserResize="False">
+                                <DataGridTemplateColumn Width="80" MinWidth="80" CanUserResize="False">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Button Click="LookupIp_Click" Tag="{Binding Ip}"
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><Button Click="LookupIp_Click" Tag="{Binding Ip}"
                                                     Width="22" Height="22"
                                                     ToolTip="{loc:Tr 'Voir les informations sur cette IP (AbuseIPDB)'}"
                                                     Content="i">
@@ -1744,6 +1790,22 @@
                                                     </Style>
                                                 </Button.Style>
                                             </Button>
+                                            <Button Click="DetailsIp_Click" Tag="{Binding Ip}"
+                                                    Width="22" Height="22" Margin="4,0,0,0"
+                                                    ToolTip="{loc:Tr 'Tout ce que NetMonitor sait de cette adresse'}"
+                                                    Content="&#xE710;">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource PlusButtonStyle}">
+                                                        <Style.Triggers>
+                                                            <!-- Masqué pour les processus (pas d'AbuseIPDB sur un nom de processus) -->
+                                                            <DataTrigger Binding="{Binding IsProcess}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                            </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>                                
@@ -1977,15 +2039,22 @@
                             <DataGridTextColumn Header="{loc:Tr 'Dernière tentative'}" Binding="{Binding LastRetryAtText}" SortMemberPath="LastRetryAt" Width="150" ElementStyle="{StaticResource TexteCellule}"/>
 
                             <!-- Colonne Info (bouton ℹ par ligne) -->
-                            <DataGridTemplateColumn Width="45" CanUserResize="False">
+                            <DataGridTemplateColumn Width="80" CanUserResize="False" MinWidth="80">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Button Click="LookupIp_Click"
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><Button Click="LookupIp_Click"
                                                 Tag="{Binding Ip}"
                                                 Width="22" Height="22"
                                                 Style="{StaticResource InfoButtonStyle}"
                                                 ToolTip="{loc:Tr 'Voir les informations sur cette IP'}"
                                                 Content="i"/>
+                                        <Button Click="DetailsIp_Click"
+                                                Tag="{Binding Ip}"
+                                                Width="22" Height="22" Margin="4,0,0,0"
+                                                Style="{StaticResource PlusButtonStyle}"
+                                                ToolTip="{loc:Tr 'Tout ce que NetMonitor sait de cette adresse'}"
+                                                Content="&#xE710;"/>
+                                        </StackPanel>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
@@ -2114,10 +2183,10 @@
                                 <DataGridTextColumn Header="{loc:Tr 'Pays'}" Binding="{Binding CountryDisplay}" SortMemberPath="Country" Width="*" MinWidth="130" ElementStyle="{StaticResource TexteCellule}"/>
                                 <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="*" MinWidth="150" ElementStyle="{StaticResource TexteCellule}"/>
                                 <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="*" MinWidth="150" ElementStyle="{StaticResource TexteCellule}"/>                             
-                                <DataGridTemplateColumn Width="45" CanUserResize="False">
+                                <DataGridTemplateColumn Width="80" CanUserResize="False" MinWidth="80">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Button Click="LookupIp_Click" Tag="{Binding RemoteIp}"
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><Button Click="LookupIp_Click" Tag="{Binding RemoteIp}"
                                                     Width="22" Height="22"
                                                     ToolTip="{loc:Tr 'Voir les informations sur cette IP'}"
                                                     Content="i">
@@ -2134,6 +2203,24 @@
                                                     </Style>
                                                 </Button.Style>
                                             </Button>
+                                            <Button Click="DetailsIp_Click" Tag="{Binding RemoteIp}"
+                                                    Width="22" Height="22" Margin="4,0,0,0"
+                                                    ToolTip="{loc:Tr 'Tout ce que NetMonitor sait de cette adresse'}"
+                                                    Content="&#xE710;">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource PlusButtonStyle}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding RemoteIp}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding RemoteIp}" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                            </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -2329,10 +2416,10 @@
                                 <DataGridTextColumn Header="{loc:Tr 'Pays'}" Binding="{Binding CountryDisplay}" SortMemberPath="Country" Width="130" ElementStyle="{StaticResource TexteCellule}" MinWidth="80"/>
                                 <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="150" ElementStyle="{StaticResource TexteCellule}" MinWidth="100"/>
                                 <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="150" ElementStyle="{StaticResource TexteCellule}" MinWidth="120"/>                               
-                                <DataGridTemplateColumn Width="45" CanUserResize="False" MinWidth="45">
+                                <DataGridTemplateColumn Width="80" CanUserResize="False" MinWidth="80">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Button Click="LookupIp_Click" Tag="{Binding RemoteIp}"
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><Button Click="LookupIp_Click" Tag="{Binding RemoteIp}"
                                                     Width="22" Height="22"
                                                     ToolTip="{loc:Tr 'Voir les informations sur cette IP'}"
                                                     Content="i">
@@ -2349,6 +2436,24 @@
                                                     </Style>
                                                 </Button.Style>
                                             </Button>
+                                            <Button Click="DetailsIp_Click" Tag="{Binding RemoteIp}"
+                                                    Width="22" Height="22" Margin="4,0,0,0"
+                                                    ToolTip="{loc:Tr 'Tout ce que NetMonitor sait de cette adresse'}"
+                                                    Content="&#xE710;">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource PlusButtonStyle}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding RemoteIp}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding RemoteIp}" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                            </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>

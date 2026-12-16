@@ -127,6 +127,68 @@ namespace NetMonitor.UI
         public string? password     { get; set; }
     }
 
+    public class AppartenanceListeDto
+    {
+        public string Nom      { get; set; } = "";
+        public bool   Presente { get; set; }
+    }
+
+    /// <summary>Tout ce que le service sait d'une adresse — fiche « + ».</summary>
+    public class IpDetailsDto
+    {
+        public string   Ip                  { get; set; } = "";
+
+        // Blocage
+        public bool     EstBloquee          { get; set; }
+        public DateTime? BloqueeLe          { get; set; }
+        public string?  BloquePar           { get; set; }
+        public string?  SeveriteBloquee     { get; set; }
+        public string?  OrigineBloquee      { get; set; }
+        public string?  RaisonBlocage       { get; set; }
+        public string?  DetailsBlocage      { get; set; }
+        public string?  SeveriteManuelle    { get; set; }
+        public DateTime? SeveriteManuelleLe { get; set; }
+
+        // Tentatives
+        public int      Tentatives          { get; set; }
+        public DateTime? PremiereTentative  { get; set; }
+        public DateTime? DerniereTentative  { get; set; }
+
+        // Activité
+        public int      NombreAlertes       { get; set; }
+        public int      NombreActives       { get; set; }
+        public int      NombreIgnorees      { get; set; }
+        public DateTime? PremiereVue        { get; set; }
+        public DateTime? DerniereVue        { get; set; }
+        public string?  DerniereSeverite    { get; set; }
+        public string?  DernierDetecteur    { get; set; }
+        public string?  DerniereRaison      { get; set; }
+        public bool     EstSortant          { get; set; }
+        public List<string>? Processus      { get; set; }
+
+        // Connexion observée
+        public int      DernierPortDistant  { get; set; }
+        public int      DernierPortLocal    { get; set; }
+        public List<int>? PortsDistants     { get; set; }
+        public List<int>? PortsLocaux       { get; set; }
+        public int      Pid                 { get; set; }
+        public string?  CheminProcessus     { get; set; }
+
+        // Géolocalisation
+        public string?  Pays                { get; set; }
+        public string?  CodePays            { get; set; }
+        public string?  Ville               { get; set; }
+        public string?  Fai                 { get; set; }
+        public string?  Organisation        { get; set; }
+        public string?  NomInverse          { get; set; }
+        public DateTime? ResoluLe           { get; set; }
+
+        // Confiance
+        public bool     EstScannerConnu     { get; set; }
+        public bool     SafeManuel          { get; set; }
+        public List<AppartenanceListeDto>? Listes { get; set; }
+    }
+
     public class BlockedIpDto
     {
         public string Ip                        { get; set; } = "";
@@ -503,6 +565,9 @@ namespace NetMonitor.UI
 
         public static async Task<List<BlockedIpDto>?> GetBlockedIps()
             => Deserialize<List<BlockedIpDto>>(await SendCommand("get-blocked"));
+
+        public static async Task<IpDetailsDto?> GetIpDetailsAsync(string ip)
+            => Deserialize<IpDetailsDto>(await SendCommand("get-ip-details " + ip));
 
         public static async Task<List<NetConnection>?> GetConnections()
             => Deserialize<List<NetConnection>>(await SendCommand("get-connections"));
