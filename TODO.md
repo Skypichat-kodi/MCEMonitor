@@ -96,12 +96,6 @@ _(rien)_
 
 ### 🟡 Planifié
 
-- [ ] **Page web : globe et fond coloré sur la fiche d'IP**
-  - La popup WPF affiche le globe (pays cible en rouge) et un dégradé selon la sévérité
-  - La modale web `modalIpDetails` n'a ni l'un ni l'autre
-  - **À faire** : porter le globe (SVG/canvas + geojson déjà servi) et le dégradé de sévérité côté JS
-  - **Priorité** : 🟢 basse
-
 - [ ] **Convertir les 124 fichiers Windows-1252 en UTF-8 avec BOM**
   - Relevé du 2026-11-25 : 116 `.cs`, 4 `.csproj`, 1 `.config`, 1 `.css`, 1 `.ps1`, 1 `.txt` ; 51 ont des
     accents **dans des chaînes** (messages de journal, textes d interface)
@@ -130,11 +124,29 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-17 — le globe et les couleurs sur la page web
+
+La modale **« Détail de l’adresse »** de la page web rattrape la popup WPF : en haut, le pays en
+26 px gras à gauche et un globe (canvas 190 px, rendu 380 px) à droite ; en fond, un dégradé
+vertical selon la sévérité la plus grave — rouge sombre (Critical, High), orange (Warning), ambre
+(Info, ToCheck), vert (Safe, Whitelisted, Trusted, Bot, Crawler). Le globe tourne en 900 ms vers
+le pays, tour le plus court, avec un ease-in-out.
+
+Le globe web lit `countries.geojson` (déjà servi par `/Data/`), projette en orthographique et ne
+dessine que la face visible. Un défaut attrapé au rendu de contrôle : la fin visible d’un anneau
+se reliait au début du suivant (`trace` jamais remis à zéro), ce qui traçait un long triangle rouge
+de la Guyane vers la métropole. Corrigé par un `trace = false` en tête de chaque anneau.
+
+**Le pays prend la couleur du niveau**, en WPF comme sur le web : rouge pour du critique, orange
+pour un avertissement, vert pour du sûr. Sévérité inconnue → on garde la couleur précédente plutôt
+que d’inventer un vert. En WPF, `GlobePays.CentrerSur` prend un troisième paramètre (la sévérité) ;
+côté web, `severitePlusGraveIp(d)` est partagée entre le fond et le globe.
+
 ### Session 2026-12-16 (soir) — la fiche d'IP, et son globe
 
 Un bouton **+** à côté du **i** dans les cinq tableaux WPF et dans les six tableaux de la page web :
-il ouvre la fiche complète de l'adresse. Le service rassemble tout [ce] qu'il sait dans
-`NetMonitorEngine.GetIpDetails(ip)` — bloquage, tentatives, historique, alertes ignorées, ports,
+il ouvre la fiche complète de l'adresse. Le service rassemble tout ce qu'il sait dans
+`NetMonitorEngine.GetIpDetails(ip)` — blocage, tentatives, historique, alertes ignorées, ports,
 processus, géolocalisation, listes — servi par la commande IPC `get-ip-details` et la route web
 `GET /ip-details?ip=`.
 

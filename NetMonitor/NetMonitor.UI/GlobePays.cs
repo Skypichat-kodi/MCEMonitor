@@ -27,6 +27,12 @@ namespace NetMonitor.UI
         private static string _codeCible = "";
         private static string _nomCible  = "";
 
+        // Couleurs du pays cible, selon la sévérité — les mêmes tons que le fond
+        // de la fiche : rouge pour du critique, orange pour un avertissement, vert
+        // pour du sûr.
+        private static Color _fondCible  = Color.FromRgb(0xc0, 0x39, 0x2b);
+        private static Color _traitCible = Color.FromRgb(0xff, 0x7b, 0x6b);
+
         // ─── Vue courante ───
         private double _lon0, _lat0;
         private double _lonDepart, _latDepart, _lonArrivee, _latArrivee;
@@ -49,10 +55,38 @@ namespace NetMonitor.UI
         /// Oriente la sphère vers un pays. Code ISO à deux lettres en priorité,
         /// nom du pays en secours si le code manque.
         /// </summary>
-        public void CentrerSur(string? code, string? nom)
+        public void CentrerSur(string? code, string? nom, string? severite = null)
         {
             _codeCible = (code ?? "").Trim().ToUpperInvariant();
             _nomCible  = (nom ?? "").Trim();
+
+            switch (severite)
+            {
+                // Rien de connu : on garde la couleur précédente plutôt que d'inventer
+                // un vert qui laisserait croire à une adresse sûre.
+                case null:
+                case "":
+                    break;
+
+                case "Critical":
+                case "High":
+                    _fondCible  = Color.FromRgb(0xc0, 0x39, 0x2b);
+                    _traitCible = Color.FromRgb(0xff, 0x7b, 0x6b);
+                    break;
+
+                case "Warning":
+                case "Info":
+                case "ToCheck":
+                    _fondCible  = Color.FromRgb(0xc8, 0x7a, 0x1a);
+                    _traitCible = Color.FromRgb(0xff, 0xc1, 0x4d);
+                    break;
+
+                default:
+                    // Safe, Whitelisted, Trusted, Bot, Crawler — ou rien de connu.
+                    _fondCible  = Color.FromRgb(0x2e, 0x7d, 0x32);
+                    _traitCible = Color.FromRgb(0x6c, 0xcb, 0x5f);
+                    break;
+            }
 
             var cible = _monde?.FirstOrDefault(p => Correspond(p, _codeCible, _nomCible));
 
@@ -139,9 +173,9 @@ namespace NetMonitor.UI
             }
 
             var crayonPays   = new Pen(new SolidColorBrush(Color.FromRgb(0x3a, 0x41, 0x49)), 0.6);
-            var crayonCible  = new Pen(new SolidColorBrush(Color.FromRgb(0xff, 0x7b, 0x6b)), 1.0);
+            var crayonCible  = new Pen(new SolidColorBrush(_traitCible), 1.0);
             var pinceauPays  = new SolidColorBrush(Color.FromRgb(0x24, 0x2b, 0x34));
-            var pinceauCible = new SolidColorBrush(Color.FromRgb(0xc0, 0x39, 0x2b));
+            var pinceauCible = new SolidColorBrush(_fondCible);
 
             crayonPays.Freeze();
             crayonCible.Freeze();

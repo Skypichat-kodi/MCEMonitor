@@ -40,7 +40,7 @@ namespace NetMonitor.UI
                 ? (d.CodePays ?? "")
                 : $"{d.Ville} ({d.CodePays})";
 
-            Globe.CentrerSur(d.CodePays, d.Pays);
+            Globe.CentrerSur(d.CodePays, d.Pays, PlusGrave(_d.SeveriteBloquee, _d.DerniereSeverite));
 
             AppliquerFond();
 

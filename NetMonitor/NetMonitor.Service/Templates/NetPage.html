@@ -429,6 +429,31 @@
     /* La fiche d'IP a besoin d'un peu plus de large que les autres modales */
     #modalIpDetails .modal-window { width: 620px; }
 
+    /* Haut de la fiche : le pays en grand à gauche, le globe à droite */
+    .fiche-haut {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+    .fiche-pays { flex: 1; min-width: 0; }
+    .fiche-pays .nom {
+        font-size: 26px;
+        font-weight: bold;
+        line-height: 1.15;
+    }
+    .fiche-pays .ville {
+        font-size: 13px;
+        color: #9aa0a6;
+        margin-top: 4px;
+    }
+    #globeIp {
+        width: 190px;
+        height: 190px;
+        flex: none;
+        display: block;
+    }
+
     /* Fiche d'IP (modale « + ») */
     .fiche-section { margin-bottom: 14px; }
     .fiche-section + .fiche-section {
@@ -2475,8 +2500,298 @@ function afficherDetailsIp(d) {
         html += '</div>';
     });
 
-    document.getElementById('ipDetailsCorps').innerHTML = html;
+    // Le pays en grand à gauche, le globe à droite.
+    var ville = d.ville
+        ? (d.codePays ? d.ville + ' (' + d.codePays + ')' : d.ville)
+        : (d.codePays || '');
+
+    var haut = '<div class="fiche-haut">'
+        + '<div class="fiche-pays">'
+        + '<div class="nom">' + escHtmlIp(d.pays || 'Pays inconnu') + '</div>'
+        + '<div class="ville">' + escHtmlIp(ville) + '</div>'
+        + '</div>'
+        + '<canvas id="globeIp" width="380" height="380"></canvas>'
+        + '</div>';
+
+    document.getElementById('ipDetailsCorps').innerHTML = haut + html;
+
+    appliquerFondFicheIp(d);
     openModal('modalIpDetails');
+
+    var severiteMax = severitePlusGraveIp(d);
+
+    var globe = document.getElementById('globeIp');
+    if (globe) centrerGlobeIp(globe, d.codePays, d.pays, severiteMax);
+}
+
+// ============================================================
+//  Le fond de la fiche selon la sévérité — même logique que l'UI WPF
+// ============================================================
+function rangSeveriteIp(s) {
+    switch (s) {
+        case 'Critical':    return 6;
+        case 'High':        return 5;
+        case 'Warning':     return 4;
+        case 'Info':        return 3;
+        case 'ToCheck':     return 2;
+        case 'Safe': case 'Whitelisted': case 'Trusted': case 'Bot': case 'Crawler': return 1;
+        default:            return 0;
+    }
+}
+
+function severitePlusGraveIp(d) {
+    var a = d.severiteBloquee || '';
+    var b = d.derniereSeverite || '';
+    return rangSeveriteIp(a) >= rangSeveriteIp(b) ? a : b;
+}
+
+function appliquerFondFicheIp(d) {
+    var sev = severitePlusGraveIp(d);
+
+    var fenetre = document.querySelector('#modalIpDetails .modal-window');
+    if (!fenetre) return;
+
+    if (!sev) { fenetre.style.background = ''; return; }
+
+    var hautCouleur;
+    switch (sev) {
+        case 'Critical': hautCouleur = '#4A161B'; break;
+        case 'High':     hautCouleur = '#4A2216'; break;
+        case 'Warning':  hautCouleur = '#4A3512'; break;
+        case 'Info':
+        case 'ToCheck':  hautCouleur = '#3A351A'; break;
+        default:         hautCouleur = '#143A25'; break;
+    }
+
+    fenetre.style.background = 'linear-gradient(180deg, ' + hautCouleur + ' 0%, #1E1E1E 100%)';
+}
+
+// ============================================================
+//  Le globe : projection orthographique des pays (countries.geojson)
+// ============================================================
+var _mondeGlobeIp = null;
+var _mondeGlobeIpPromesse = null;
+var _globeLonIp = 0;
+var _globeLatIp = 15;
+var _globeAnimIp = null;
+var _globeFondCibleIp  = '#c0392b';
+var _globeTraitCibleIp = '#ff7b6b';
+
+// Rouge (critique), orange (avertissement), vert (sûr) — les teintes du fond.
+function appliquerCouleurGlobeIp(severite) {
+    // Rien de connu : on garde la couleur precedente.
+    if (!severite) return;
+
+    switch (severite) {
+        case 'Critical':
+        case 'High':
+            _globeFondCibleIp  = '#c0392b';
+            _globeTraitCibleIp = '#ff7b6b';
+            break;
+        case 'Warning':
+        case 'Info':
+        case 'ToCheck':
+            _globeFondCibleIp  = '#c87a1a';
+            _globeTraitCibleIp = '#ffc14d';
+            break;
+        default:
+            _globeFondCibleIp  = '#2e7d32';
+            _globeTraitCibleIp = '#6ccb5f';
+            break;
+    }
+}
+
+function chargerMondeGlobeIp() {
+    if (_mondeGlobeIpPromesse) return _mondeGlobeIpPromesse;
+
+    _mondeGlobeIpPromesse = fetch('/Data/countries.geojson')
+        .then(function (r) { return r.json(); })
+        .then(function (g) {
+            var liste = [];
+
+            (g.features || []).forEach(function (f) {
+                var prop = f.properties || {};
+
+                var code = (prop.ISO_A2_EH && prop.ISO_A2_EH !== '-99') ? prop.ISO_A2_EH
+                         : ((prop.ISO_A2 && prop.ISO_A2 !== '-99') ? prop.ISO_A2 : '');
+                var nom  = prop.ADMIN || prop.NAME || '';
+
+                var geo = f.geometry || {};
+                var rings = [];
+
+                function ajouterAnneau(ring) {
+                    if (!ring || ring.length < 3) return;
+                    var pts = [];
+                    for (var i = 0; i < ring.length; i++) pts.push([ring[i][0], ring[i][1]]);
+                    rings.push(pts);
+                }
+
+                if (geo.type === 'Polygon') {
+                    (geo.coordinates || []).forEach(ajouterAnneau);
+                } else if (geo.type === 'MultiPolygon') {
+                    (geo.coordinates || []).forEach(function (poly) { poly.forEach(ajouterAnneau); });
+                }
+
+                if (!rings.length) return;
+
+                // Centre : moyenne du plus grand anneau (la métropole, pas l'île lointaine).
+                var meilleur = null, aireMax = -1;
+                rings.forEach(function (r) {
+                    var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+                    for (var i = 0; i < r.length; i++) {
+                        if (r[i][0] < minX) minX = r[i][0];
+                        if (r[i][0] > maxX) maxX = r[i][0];
+                        if (r[i][1] < minY) minY = r[i][1];
+                        if (r[i][1] > maxY) maxY = r[i][1];
+                    }
+                    var aire = (maxX - minX) * (maxY - minY);
+                    if (aire > aireMax) { aireMax = aire; meilleur = r; }
+                });
+
+                var sx = 0, sy = 0;
+                for (var i = 0; i < meilleur.length; i++) { sx += meilleur[i][0]; sy += meilleur[i][1]; }
+
+                liste.push({
+                    code: code,
+                    nom: nom,
+                    rings: rings,
+                    lon: sx / meilleur.length,
+                    lat: sy / meilleur.length
+                });
+            });
+
+            _mondeGlobeIp = liste;
+            return liste;
+        });
+
+    return _mondeGlobeIpPromesse;
+}
+
+function projeterGlobeIp(lon, lat, lon0, lat0, cx, cy, r) {
+    var d2r = Math.PI / 180;
+    var l = (lon - lon0) * d2r;
+    var p = lat * d2r;
+    var p0 = lat0 * d2r;
+
+    var z = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l);
+    var x = cx + r * Math.cos(p) * Math.sin(l);
+    var y = cy - r * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l));
+
+    return { x: x, y: y, z: z };
+}
+
+function dessinerGlobeIp(canvas, lon0, lat0, codeCible, nomCible) {
+    var ctx = canvas.getContext('2d');
+    var w = canvas.width, h = canvas.height;
+    var cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2 - 4;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // La sphère : bleu nuit → noir.
+    var fond = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+    fond.addColorStop(0, '#1a3366');
+    fond.addColorStop(0.55, '#0c1a38');
+    fond.addColorStop(1, '#000000');
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = fond;
+    ctx.fill();
+
+    if (!_mondeGlobeIp || !_mondeGlobeIp.length) return;
+
+    var code = (codeCible || '').toUpperCase();
+    var nom  = (nomCible || '').toLowerCase();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.clip();
+
+    _mondeGlobeIp.forEach(function (pays) {
+        var estCible = (code && pays.code.toUpperCase() === code)
+                    || (nom && pays.nom.toLowerCase() === nom);
+
+        ctx.beginPath();
+
+        var trace = false;
+
+        pays.rings.forEach(function (ring) {
+            // Chaque anneau repart a zero : sinon la fin visible d un anneau (la Guyane)
+            // se reliait par un trait au debut du suivant, et tracait un long triangle
+            // rouge a travers le globe.
+            trace = false;
+
+            for (var i = 0; i < ring.length; i++) {
+                var pt = projeterGlobeIp(ring[i][0], ring[i][1], lon0, lat0, cx, cy, r);
+
+                if (pt.z > 0) {
+                    if (!trace) { ctx.moveTo(pt.x, pt.y); trace = true; }
+                    else ctx.lineTo(pt.x, pt.y);
+                } else {
+                    trace = false;
+                }
+            }
+        });
+
+        ctx.fillStyle = estCible ? _globeFondCibleIp : '#242b34';
+        ctx.fill('evenodd');
+
+        ctx.strokeStyle = estCible ? _globeTraitCibleIp : '#3a4149';
+        ctx.lineWidth = estCible ? 2 : 1;
+        ctx.stroke();
+    });
+
+    ctx.restore();
+
+    // Le limbe.
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = '#394048';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+}
+
+function centrerGlobeIp(canvas, codeCible, nomCible, severite) {
+    appliquerCouleurGlobeIp(severite);
+    chargerMondeGlobeIp().then(function (monde) {
+        var code = (codeCible || '').toUpperCase();
+        var nom  = (nomCible || '').toLowerCase();
+
+        var cible = monde.find(function (p) {
+            return (code && p.code.toUpperCase() === code) || (nom && p.nom.toLowerCase() === nom);
+        });
+
+        var lonDepart = _globeLonIp, latDepart = _globeLatIp;
+        var lonArrivee = cible ? cible.lon : 0;
+        var latArrivee = cible ? Math.max(-65, Math.min(65, cible.lat)) : 15;
+
+        // Le tour le plus court.
+        var delta = lonArrivee - lonDepart;
+        while (delta > 180) delta -= 360;
+        while (delta < -180) delta += 360;
+        lonArrivee = lonDepart + delta;
+
+        if (_globeAnimIp) cancelAnimationFrame(_globeAnimIp);
+
+        var debut = performance.now();
+        var DUREE = 900;
+
+        function image(maintenant) {
+            var t = Math.min(1, (maintenant - debut) / DUREE);
+            var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+            _globeLonIp = lonDepart + (lonArrivee - lonDepart) * e;
+            _globeLatIp = latDepart + (latArrivee - latDepart) * e;
+
+            dessinerGlobeIp(canvas, _globeLonIp, _globeLatIp, codeCible, nomCible);
+
+            if (t < 1) _globeAnimIp = requestAnimationFrame(image);
+            else _globeAnimIp = null;
+        }
+
+        _globeAnimIp = requestAnimationFrame(image);
+    });
 }
 
 </script>
