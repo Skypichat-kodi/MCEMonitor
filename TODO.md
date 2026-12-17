@@ -124,6 +124,19 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-17 (suite) — la release 3.7.0, et la question de l'audit
+
+**La 3.7.0 est publiée** : la fiche d'IP, le globe, les couleurs de niveau, les icônes SVG, la
+page de lecture du schéma. Tag `v3.7.0` sur `29d8b8f`, `MCEMonitorSetup-3.7.0.0.exe` (110 Mo) et
+`MCEMonitorClient-3.7.0.apk` (37 Mo), marquée Latest.
+
+**Question de l'audit — une limite à 10 accès ?** Non, aucune dans le code. Le compteur d'une
+ligne est `g.Count()` sur un groupe `Pid | RemoteIp | LocalPort | RemotePort | ProcessName` :
+c'est le nombre de paquets d'**une connexion**, et chaque connexion ouvre un port local différent,
+donc une ligne par connexion. Un échange TLS court fait une dizaine de paquets — d'où ces 10
+partout. Seuil 10+ = changement de couleur du badge (`c10`), rien de plus. Christophe a
+choisi de laisser le découpage tel quel.
+
 ### Session 2026-12-17 — le globe et les couleurs sur la page web
 
 La modale **« Détail de l’adresse »** de la page web rattrape la popup WPF : en haut, le pays en
