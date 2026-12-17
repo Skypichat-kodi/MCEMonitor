@@ -117,15 +117,18 @@ namespace NetMonitor.Service
         }
 
         /// <summary>
-        /// L'IP est-elle critique (Microsoft + Google + Cloudflare + privé) ?
-        /// Comportement inchangé côté API, mais basé sur deux tableaux séparés.
+        /// L'IP est-elle critique au sens « ne jamais bloquer » : Cloudflare, réseau
+        /// local, lien-local ?
+        ///
+        /// Microsoft n'y figure plus : la liste de préfixes MicrosoftNetworks est
+        /// volontairement large (20/8, 40/8, 52/8) et couvre aussi des plages
+        /// d'Amazon — une IP AWS de 52/8 s'y trouvait « critique » et ne pouvait
+        /// donc jamais être bloquée, même blacklistée. La vraie liste Microsoft est
+        /// celle du JSON officiel (_msRanges), vérifiée séparément par le moteur.
         /// </summary>
         public static bool IsCriticalIp(string ip)
         {
             if (!IPAddress.TryParse(ip, out var addr)) return false;
-
-            foreach (var cidr in MicrosoftNetworks)
-                if (IsInCidr(addr, cidr)) return true;
 
             foreach (var cidr in OtherCriticalNetworks)
                 if (IsInCidr(addr, cidr)) return true;

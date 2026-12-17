@@ -1305,14 +1305,20 @@ namespace NetMonitor.Service
                 return false;
             }
 
-            if (FirewallHelper.IsCriticalIp(ip) && !forceManual)
+            // Jamais une plage critique (Cloudflare, réseau local) ni une IP de la
+            // liste Microsoft officielle : réunir les deux puisque IsCriticalIp ne
+            // porte plus Microsoft.
+            bool plageProtegee = FirewallHelper.IsCriticalIp(ip)
+                              || _msRanges?.IsMicrosoftIp(ip) == true;
+
+            if (plageProtegee && !forceManual)
             {
                 errorMessage = $"L'adresse {ip} fait partie d'une plage critique et ne peut pas être bloquée.";
                 CoreLog.Warn($"Blocage refusé : {ip} (IP critique, non forcé)");
                 return false;
             }
 
-            if (FirewallHelper.IsCriticalIp(ip) && forceManual)
+            if (plageProtegee && forceManual)
             {
                 CoreLog.Warn($"[FORCE] Blocage manuel d'une IP critique : {ip}");
             }
@@ -2763,7 +2769,9 @@ namespace NetMonitor.Service
             // l'historique avec une sévérité Info inutile.
             if (r.IsPendingProcess)
             {
-                bool isWhitelisted = !string.IsNullOrWhiteSpace(ci.RemoteIp) && FirewallHelper.IsCriticalIp(ci.RemoteIp);
+                bool isWhitelisted = !string.IsNullOrWhiteSpace(ci.RemoteIp)
+                                  && (FirewallHelper.IsCriticalIp(ci.RemoteIp)
+                                      || _msRanges?.IsMicrosoftIp(ci.RemoteIp) == true);
 
                 if (!isWhitelisted)
                 {
@@ -3964,11 +3972,15 @@ namespace NetMonitor.Service
             {
                 if (_msRanges?.IsMicrosoftIp(remoteIp) == true)
                     return Severity.Safe;
-                return Severity.ToCheck;
-            }
 
-            // 3. Autres IP critiques (Google / Cloudflare / privé) → Safe
-            if (FirewallHelper.IsCriticalIp(remoteIp))
+                // 52.0.0.0/8 est aussi une des plages d'Amazon : une IP AWS qui y
+                // tombe n'est pas un doute Microsoft, elle suit le classement
+                // commun — et redevient Critique si elle est dans la liste noire.
+                if (_awsRanges?.IsAwsIp(remoteIp) != true)
+                    return Severity.ToCheck;
+            }
+            // 3. Autres IP critiques (Cloudflare / réseau local) → Safe
+            else if (FirewallHelper.IsCriticalIp(remoteIp))
                 return Severity.Safe;
 
             // 4. Google officiel → Bot
@@ -3991,6 +4003,12 @@ namespace NetMonitor.Service
                                           _settings.ScannerPatterns,
                                           accepterNomDeFournisseur: true))
                 return Severity.Trusted;
+
+            // 6 bis. Liste noire IPsum → Critical. Une sévérité enregistrée
+            // indéterminée (ToCheck d'un ancien classement) ne doit pas empêcher
+            // le verdict de la liste.
+            if (_threatIntel?.IsBlacklisted(remoteIp) == true)
+                return Severity.Critical;
 
             // 7. Détecteur critique → conserver
             if (currentSeverity == Severity.Critical || currentSeverity == Severity.High)
