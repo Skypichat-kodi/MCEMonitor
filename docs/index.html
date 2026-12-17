@@ -7,10 +7,33 @@
     <!-- Le numéro change quand la feuille change : sans lui, le navigateur
          continue d'appliquer l'ancienne version, et les encadrés cliquables
          redeviennent de simples liens bleus. -->
-    <!-- Icone de l onglet : vectorielle d abord, PNG pour les appareils qui l exigent -->
+    <!-- Icone de l onglet : vectorielle d abord, PNG pour les appareils qui l exigent.
+         Google ne retient comme favicon que les carres dont le cote est un multiple
+         de 48 px : d ou les 96, 144, 192 et 512. -->
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="icon" href="./assets/images/icone-32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="./assets/images/icone-48.png" sizes="48x48" type="image/png">
+    <link rel="icon" href="./assets/images/icone-96.png" sizes="96x96" type="image/png">
+    <link rel="icon" href="./assets/images/icone-144.png" sizes="144x144" type="image/png">
+    <link rel="icon" href="./assets/images/icone-192.png" sizes="192x192" type="image/png">
     <link rel="apple-touch-icon" href="./assets/images/icone-180.png">
+
+    <!-- Le logo de l organisation, pour Google (resultat de recherche, panneau de
+         connaissance). Le carre est declare avec ses dimensions : Google l exige. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "MCEMonitor",
+      "url": "https://mcemonitor.org/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://mcemonitor.org/assets/images/icone-512.png",
+        "width": 512,
+        "height": 512
+      }
+    }
+    </script>
 
     <link rel="stylesheet" href="./assets/style.css?v=37">
 </head>
