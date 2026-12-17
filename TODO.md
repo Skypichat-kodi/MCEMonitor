@@ -96,6 +96,13 @@ _(rien)_
 
 ### 🟡 Planifié
 
+- [ ] **Site : des adresses propres par page, pour les sitelinks**
+  - Le site est une page unique à ancres JS (`#home`, `#docs`, `#sujet/…`) : Google n'y voit qu'une
+    page, et les onglets sous le résultat (sitelinks) ne peuvent pas apparaître
+  - **À faire** : générer de vraies pages statiques `/documentation/`, `/telechargements/`,
+    `/captures/`, `/sujets/<nom>/`, chacune avec son titre, sa description et son canonique
+  - **Priorité** : 🟢 basse
+
 - [ ] **Convertir les 124 fichiers Windows-1252 en UTF-8 avec BOM**
   - Relevé du 2026-11-25 : 116 `.cs`, 4 `.csproj`, 1 `.config`, 1 `.css`, 1 `.ps1`, 1 `.txt` ; 51 ont des
     accents **dans des chaînes** (messages de journal, textes d interface)
@@ -123,6 +130,30 @@ _(rien)_
 ---
 
 ## ✅ Terminé récent
+
+### Session 2026-12-17 (soir) — le site, vu par Google
+
+Le site mcemonitor.org est inscrit dans Google Search Console. **L'icône n'était pas prise** :
+le favicon SVG est ignoré pour les résultats de recherche, et les deux PNG déclarés (32 et
+180 px) ne sont pas des multiples de 48 — la seule dimension qu'il accepte. Et aucun logo n'était
+déclaré dans le `<head>`.
+
+**Corrigé** : cinq PNG dérivés de `favicon.svg` — 48, 96, 144, 192 et 512 px — déclarés un par un
+avec leur taille ; un bloc **JSON-LD `Organization`** qui nomme le logo et ses dimensions ; et un
+**`favicon.ico`** multi-tailles (16/32/48) à la racine, ce que Google et les navigateurs consultent
+par défaut. L'icône 192 était sortie tronquée de la première génération — refaite.
+
+**Le reste du `<head>`** : `<meta name="description">`, `<link rel="canonical">`, balises
+**Open Graph** et **Twitter Card** (image de partage : la capture NetMonitor, 1500 × 851).
+`docs/robots.txt` autorise tout et pointe vers un **`docs/sitemap.xml`** qui déclare la racine et
+`netmonitor-schema.html` — les ancres `#…` ne sont pas des adresses distinctes pour un moteur.
+
+**Les sitelinks** (les onglets sous le résultat) sont automatiques et demandent des **adresses
+propres par page** : le site est une page unique à ancres JS, donc Google n'y voit qu'une page.
+Chantier possible : générer de vraies pages statiques `/documentation/`, `/telechargements/`,
+`/captures/`, `/sujets/netmonitor/`, chacune avec son titre et sa description.
+
+**Délai** : quelques jours à deux semaines pour l'icône dans les résultats.
 
 ### Session 2026-12-17 (suite) — la release 3.7.0, et la question de l'audit
 
