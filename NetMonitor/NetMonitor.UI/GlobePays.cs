@@ -38,6 +38,7 @@ namespace NetMonitor.UI
         private double _lonDepart, _latDepart, _lonArrivee, _latArrivee;
         private DispatcherTimer? _minuteur;
         private readonly Stopwatch _chrono = new();
+        private readonly bool _clair = GestionnaireTheme.ThemeChoisi() == GestionnaireTheme.Clair;
         private const double DureeMs = 900;
 
         static GlobePays()
@@ -151,8 +152,8 @@ namespace NetMonitor.UI
             double cx = w / 2, cy = h / 2;
             double r  = Math.Min(w, h) / 2 - 2;
 
-            // La sphère : un dégradé du bleu nuit au noir, éclairé légèrement vers le
-            // haut à gauche — comme une planète sombre vue du côté de la lumière.
+            // La sphère : un dégradé du bleu nuit au noir en thème sombre, du bleu
+            // clair au blanc en thème clair — toujours éclairée vers le haut à gauche.
             var fond = new RadialGradientBrush
             {
                 GradientOrigin = new Point(0.35, 0.35),
@@ -160,9 +161,18 @@ namespace NetMonitor.UI
                 RadiusX        = 0.65,
                 RadiusY        = 0.65
             };
-            fond.GradientStops.Add(new GradientStop(Color.FromRgb(0x1a, 0x33, 0x66), 0));
-            fond.GradientStops.Add(new GradientStop(Color.FromRgb(0x0c, 0x1a, 0x38), 0.55));
-            fond.GradientStops.Add(new GradientStop(Color.FromRgb(0x00, 0x00, 0x00), 1));
+            if (_clair)
+            {
+                fond.GradientStops.Add(new GradientStop(Color.FromRgb(0xE8, 0xF1, 0xFA), 0));
+                fond.GradientStops.Add(new GradientStop(Color.FromRgb(0xD3, 0xE2, 0xF2), 0.55));
+                fond.GradientStops.Add(new GradientStop(Color.FromRgb(0xB8, 0xCC, 0xE0), 1));
+            }
+            else
+            {
+                fond.GradientStops.Add(new GradientStop(Color.FromRgb(0x1a, 0x33, 0x66), 0));
+                fond.GradientStops.Add(new GradientStop(Color.FromRgb(0x0c, 0x1a, 0x38), 0.55));
+                fond.GradientStops.Add(new GradientStop(Color.FromRgb(0x00, 0x00, 0x00), 1));
+            }
 
             dc.DrawEllipse(fond, null, new Point(cx, cy), r, r);
 
@@ -172,9 +182,9 @@ namespace NetMonitor.UI
                 return;
             }
 
-            var crayonPays   = new Pen(new SolidColorBrush(Color.FromRgb(0x3a, 0x41, 0x49)), 0.6);
+            var crayonPays   = new Pen(new SolidColorBrush(_clair ? Color.FromRgb(0x8E, 0x99, 0xA6) : Color.FromRgb(0x3a, 0x41, 0x49)), 0.6);
             var crayonCible  = new Pen(new SolidColorBrush(_traitCible), 1.0);
-            var pinceauPays  = new SolidColorBrush(Color.FromRgb(0x24, 0x2b, 0x34));
+            var pinceauPays  = new SolidColorBrush(_clair ? Color.FromRgb(0xC2, 0xCB, 0xD6) : Color.FromRgb(0x24, 0x2b, 0x34));
             var pinceauCible = new SolidColorBrush(_fondCible);
 
             crayonPays.Freeze();
@@ -193,7 +203,7 @@ namespace NetMonitor.UI
             }
 
             // Le limbe : un liséré discret qui détache la sphère du fond.
-            dc.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromRgb(0x39, 0x40, 0x48)), 1),
+            dc.DrawEllipse(null, new Pen(new SolidColorBrush(_clair ? Color.FromRgb(0xA8, 0xB4, 0xC2) : Color.FromRgb(0x39, 0x40, 0x48)), 1),
                            new Point(cx, cy), r, r);
         }
 

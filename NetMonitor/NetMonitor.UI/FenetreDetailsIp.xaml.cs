@@ -90,6 +90,7 @@ namespace NetMonitor.UI
             IconeEntete.Foreground  = pinceauEncre;
             TexteOrigine.Foreground = pinceauEncre;
             TexteOrigine.Text       = libelle.ToUpperInvariant();
+            BoutonCroix.Foreground  = pinceauEncre;
         }
 
         // ─── Fond de la popup selon la sévérité ───
@@ -107,14 +108,18 @@ namespace NetMonitor.UI
             // avec un vert qui laisserait croire à une adresse sûre.
             if (severite.Length == 0) return;
 
+            // En thème clair, les teintes sombres du fond faisaient un voile noir sur
+            // la fiche : on passe sur des teintes pastel.
+            bool themeClair = GestionnaireTheme.ThemeChoisi() == GestionnaireTheme.Clair;
+
             Color haut = severite switch
             {
-                "Critical" => Color.FromRgb(0x4A, 0x16, 0x1B),
-                "High"     => Color.FromRgb(0x4A, 0x22, 0x16),
-                "Warning"  => Color.FromRgb(0x4A, 0x35, 0x12),
-                "Info"     => Color.FromRgb(0x3A, 0x35, 0x1A),
-                "ToCheck"  => Color.FromRgb(0x3A, 0x35, 0x1A),
-                _          => Color.FromRgb(0x14, 0x3A, 0x25),
+                "Critical" => themeClair ? Color.FromRgb(0xF5, 0xD3, 0xD3) : Color.FromRgb(0x4A, 0x16, 0x1B),
+                "High"     => themeClair ? Color.FromRgb(0xF7, 0xDD, 0xCC) : Color.FromRgb(0x4A, 0x22, 0x16),
+                "Warning"  => themeClair ? Color.FromRgb(0xF7, 0xE8, 0xC8) : Color.FromRgb(0x4A, 0x35, 0x12),
+                "Info"     => themeClair ? Color.FromRgb(0xF0, 0xEC, 0xCB) : Color.FromRgb(0x3A, 0x35, 0x1A),
+                "ToCheck"  => themeClair ? Color.FromRgb(0xF0, 0xEC, 0xCB) : Color.FromRgb(0x3A, 0x35, 0x1A),
+                _          => themeClair ? Color.FromRgb(0xD6, 0xEA, 0xD6) : Color.FromRgb(0x14, 0x3A, 0x25),
             };
 
             Color bas = (Ressource("Fond", Brushes.Black) as SolidColorBrush)?.Color
@@ -128,7 +133,7 @@ namespace NetMonitor.UI
             degrade.GradientStops.Add(new GradientStop(haut, 0));
             degrade.GradientStops.Add(new GradientStop(bas, 1));
 
-            CadreFond.Background = degrade;
+            FondDegrade.Background = degrade;
         }
 
         private static string PlusGrave(string? a, string? b)
