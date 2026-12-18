@@ -250,7 +250,8 @@ namespace NetMonitor.Service
             if (!scanner && !WouldBlockNow(sev)) return;
 
             if (BlockIp(ip, out string erreur, evt.Source, evt.Message, evt.Details,
-                        sev.ToString(), isAutomatic: true, origin: evt.Origin))
+                        sev.ToString(), isAutomatic: true, origin: evt.Origin,
+                        isOutbound: evt.IsOutbound))
             {
                 CoreLog.Write($"[AUTO-BLOCK] {ip} bloquée après enrichissement (sévérité : {sev})");
             }
@@ -1307,7 +1308,8 @@ namespace NetMonitor.Service
                             string? details = null, string? severity = null,
                             bool isAutomatic = false,
                             bool forceManual = false,
-                            IpOrigin origin = IpOrigin.Unknown)
+                            IpOrigin origin = IpOrigin.Unknown,
+                            bool isOutbound = false)
         {
                     errorMessage = "";
 
@@ -1360,7 +1362,7 @@ namespace NetMonitor.Service
                         Details         = details,
                         Severity        = severity ?? "-",
                         IsKnownScanner  = isKnownScanner,
-                        IsOutbound      = false,
+                        IsOutbound      = isOutbound,
 
                         // L'origine était perdue au blocage : le tableau des IP bloquées
                         // affichait « — » alors que la ligne des intrusions l'indiquait.
@@ -3477,7 +3479,8 @@ namespace NetMonitor.Service
                 {
                     if (BlockIp(evt.RemoteIp, out string fwError,
                                 evt.Source, evt.Message, evt.Details, evt.Severity.ToString(),
-                                isAutomatic: true, origin: evt.Origin))
+                                isAutomatic: true, origin: evt.Origin,
+                                isOutbound: evt.IsOutbound))
                     {
                         CoreLog.Write($"[AUTO-BLOCK] IP {evt.RemoteIp} bloquée automatiquement " +
                                       $"(détecteur: {evt.Source}, sévérité: {evt.Severity})");
