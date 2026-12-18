@@ -454,6 +454,15 @@
         display: block;
     }
 
+    /* Le type d'origine, à droite dans la barre de la modale */
+    .modal-origine {
+        margin-left: auto;
+        margin-right: 12px;
+        font-size: 13px;
+        font-weight: bold;
+        color: #E8E8E8;
+    }
+
     /* Fiche d'IP (modale « + ») */
     .fiche-section { margin-bottom: 14px; }
     .fiche-section + .fiche-section {
@@ -2018,9 +2027,10 @@ document.getElementById('btnReanalyzeBlocked').addEventListener('click', functio
 
 <div class="modal-overlay" id="modalIpDetails">
     <div class="modal-window">
-        <div class="modal-header">
+        <div class="modal-header" id="ipDetailsEntete">
             <h3 class="modal-title" id="ipDetailsTitre">{{tr:Détail de l’adresse}}</h3>
-            <button type="button" class="modal-close" onclick="closeModal('modalIpDetails')">✖</button>
+            <span class="modal-origine" id="ipDetailsOrigine"></span>
+            <button type="button" class="modal-close" id="ipDetailsCroix" onclick="closeModal('modalIpDetails')">✖</button>
         </div>
         <div class="modal-body" id="ipDetailsCorps"></div>
         <div class="modal-footer">
@@ -2516,6 +2526,7 @@ function afficherDetailsIp(d) {
     document.getElementById('ipDetailsCorps').innerHTML = haut + html;
 
     appliquerFondFicheIp(d);
+    appliquerOrigineFicheIp(d);
     openModal('modalIpDetails');
 
     var severiteMax = severitePlusGraveIp(d);
@@ -2543,6 +2554,37 @@ function severitePlusGraveIp(d) {
     var a = d.severiteBloquee || '';
     var b = d.derniereSeverite || '';
     return rangSeveriteIp(a) >= rangSeveriteIp(b) ? a : b;
+}
+
+// La barre de la modale prend la couleur du badge « Origine » du tableau, et
+// écrit le type en gras à droite — violet pour un scanner, rouge pour la liste
+// noire, bleu Microsoft…
+function appliquerOrigineFicheIp(d) {
+    var origine = (d.origine || '').trim();
+
+    var couleur, encre, libelle;
+    switch (origine) {
+        case 'Scanner':    couleur = '#A855F7'; encre = '#fff';    libelle = 'Scanner';    break;
+        case 'Crawler':    couleur = '#1E88E5'; encre = '#fff';    libelle = 'Crawler';    break;
+        case 'Bot':        couleur = '#5BC0EB'; encre = '#000';    libelle = 'Bot';        break;
+        case 'Microsoft':  couleur = '#0078D4'; encre = '#fff';    libelle = 'Microsoft';  break;
+        case 'Blacklist':  couleur = '#8B0000'; encre = '#fff';    libelle = 'Blacklist';  break;
+        case 'Whitelist':  couleur = '#FFFFFF'; encre = '#000';    libelle = 'Whitelist';  break;
+        case 'Cloudflare': couleur = '#F6821F'; encre = '#fff';    libelle = 'Cloudflare'; break;
+        case 'Local':      couleur = '#607D8B'; encre = '#fff';    libelle = 'Local';      break;
+        default:           couleur = '#5A5A5E'; encre = '#F0F0F0'; libelle = 'Inconnu';    break;
+    }
+
+    var entete = document.getElementById('ipDetailsEntete');
+    var titre  = document.getElementById('ipDetailsTitre');
+    var lib    = document.getElementById('ipDetailsOrigine');
+    var croix  = document.getElementById('ipDetailsCroix');
+
+    entete.style.background = couleur;
+    titre.style.color  = encre;
+    lib.style.color    = encre;
+    lib.textContent    = libelle.toUpperCase();
+    croix.style.color  = encre;
 }
 
 function appliquerFondFicheIp(d) {

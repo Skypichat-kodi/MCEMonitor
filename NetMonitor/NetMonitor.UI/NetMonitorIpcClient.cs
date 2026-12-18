@@ -138,6 +138,9 @@ namespace NetMonitor.UI
     {
         public string   Ip                  { get; set; } = "";
 
+        /// <summary>Origine de l'adresse (Scanner, Blacklist, Microsoft…) — colore le bandeau.</summary>
+        public string   Origine             { get; set; } = "";
+
         // Blocage
         public bool     EstBloquee          { get; set; }
         public DateTime? BloqueeLe          { get; set; }

@@ -15,6 +15,10 @@ namespace NetMonitor.Service.Models
     {
         public string Ip { get; set; } = "";
 
+        /// <summary>Origine de l'adresse (Scanner, Blacklist, Microsoft…) — la même
+        /// qui colore le badge « Origine » du tableau. Sert au bandeau de la fiche.</summary>
+        public string Origine { get; set; } = "";
+
         // ─── Blocage ───
         public bool      EstBloquee         { get; set; }
         public DateTime? BloqueeLe          { get; set; }

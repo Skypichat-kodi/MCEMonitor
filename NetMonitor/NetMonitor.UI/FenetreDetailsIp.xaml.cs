@@ -43,9 +43,53 @@ namespace NetMonitor.UI
             Globe.CentrerSur(d.CodePays, d.Pays, PlusGrave(_d.SeveriteBloquee, _d.DerniereSeverite));
 
             AppliquerFond();
+            AppliquerOrigine();
 
             Construire();
             _resume = Resume();
+        }
+
+        // ─── Bandeau d'origine ───
+
+        /// <summary>
+        /// L'en-tête prend la couleur du badge « Origine » du tableau — violet pour
+        /// un scanner, rouge sombre pour la liste noire, bleu Microsoft… — et écrit
+        /// le type d'origine en gras à droite, avant la croix.
+        /// </summary>
+        private void AppliquerOrigine()
+        {
+            string origine = (_d.Origine ?? "").Trim();
+
+            Color couleur;
+            Color encre;
+            string libelle;
+
+            switch (origine)
+            {
+                case "Scanner":    couleur = Color.FromRgb(0xA8, 0x55, 0xF7); encre = Colors.White; libelle = "Scanner";    break;
+                case "Crawler":    couleur = Color.FromRgb(0x1E, 0x88, 0xE5); encre = Colors.White; libelle = "Crawler";    break;
+                case "Bot":        couleur = Color.FromRgb(0x5B, 0xC0, 0xEB); encre = Colors.Black; libelle = "Bot";        break;
+                case "Microsoft":  couleur = Color.FromRgb(0x00, 0x78, 0xD4); encre = Colors.White; libelle = "Microsoft";  break;
+                case "Blacklist":  couleur = Color.FromRgb(0x8B, 0x00, 0x00); encre = Colors.White; libelle = "Blacklist";  break;
+                case "Whitelist":  couleur = Colors.White;                    encre = Colors.Black; libelle = "Whitelist";  break;
+                case "Cloudflare": couleur = Color.FromRgb(0xF6, 0x82, 0x1F); encre = Colors.White; libelle = "Cloudflare"; break;
+                case "Local":      couleur = Color.FromRgb(0x60, 0x7D, 0x8B); encre = Colors.White; libelle = "Local";      break;
+                default:
+                    couleur = Color.FromRgb(0x5A, 0x5A, 0x5E);
+                    encre   = Color.FromRgb(0xF0, 0xF0, 0xF0);
+                    libelle = LanguageManager.Get("Inconnu") ?? "Inconnu";
+                    break;
+            }
+
+            BandeauEntete.Background = new SolidColorBrush(couleur);
+
+            // Texte et icône du titre : blancs sur fond sombre, noirs sur fond clair
+            // (le bleu clair de Bot et le blanc de Whitelist).
+            var pinceauEncre = new SolidColorBrush(encre);
+            TexteTitre.Foreground   = pinceauEncre;
+            IconeEntete.Foreground  = pinceauEncre;
+            TexteOrigine.Foreground = pinceauEncre;
+            TexteOrigine.Text       = libelle.ToUpperInvariant();
         }
 
         // ─── Fond de la popup selon la sévérité ───

@@ -912,22 +912,24 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="11">
-                            <!-- Un ContentPresenter centre la ligne de texte, pas le glyphe :
-                                 avec une bordure de 3 px la zone utile tombe à 16 px et le
-                                 « i » paraissait décalé. Le TextBlock avec une hauteur de
-                                 ligne égale à la taille de police centre le glyphe lui-même. -->
-                            <TextBlock Text="{TemplateBinding Content}"
-                                       FontSize="{TemplateBinding FontSize}"
-                                       FontWeight="{TemplateBinding FontWeight}"
-                                       Foreground="{TemplateBinding Foreground}"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       TextAlignment="Center"
-                                       LineStackingStrategy="BlockLineHeight"
-                                       LineHeight="{TemplateBinding FontSize}"
-                                       Margin="1,2,0,0"
-                                       TextOptions.TextRenderingMode="Grayscale"
-                                       TextOptions.TextFormattingMode="Display"/>
+                            <!-- Le « i » est dessiné, plus un glyphe de texte : un point et un
+                                 trait à bouts ronds, centrés dans le disque par la Viewbox.
+                                 Un Path qui ne portait qu'une ligne verticale n'avait aucune
+                                 largeur : la Viewbox le tirait à droite au lieu de le centrer.
+                                 Le Grid 16×16 lui donne un cadre carré. -->
+                            <Viewbox Width="13" Height="13"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Grid Width="16" Height="16">
+                                    <Ellipse Width="2.8" Height="2.8"
+                                             HorizontalAlignment="Center" VerticalAlignment="Top"
+                                             Margin="0,1.8,0,0"
+                                             Fill="{TemplateBinding Foreground}"/>
+                                    <Rectangle Width="2.8" Height="7.4" RadiusX="1.4" RadiusY="1.4"
+                                               HorizontalAlignment="Center" VerticalAlignment="Top"
+                                               Margin="0,5.8,0,0"
+                                               Fill="{TemplateBinding Foreground}"/>
+                                </Grid>
+                            </Viewbox>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>

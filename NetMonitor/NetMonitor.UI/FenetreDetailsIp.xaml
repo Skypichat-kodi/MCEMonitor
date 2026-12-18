@@ -175,8 +175,9 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- En-tête -->
-            <Border Grid.Row="0"
+            <!-- En-tête : porte la couleur du badge d origine -->
+            <Border x:Name="BandeauEntete"
+                    Grid.Row="0"
                     Background="#33000000"
                     BorderBrush="{StaticResource Bordure}"
                     BorderThickness="0,0,0,1"
@@ -184,7 +185,8 @@
                     MouseLeftButtonDown="EnTete_MouseLeftButtonDown">
                 <Grid Margin="20,12,10,12">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="&#xE774;"
+                        <TextBlock x:Name="IconeEntete"
+                                   Text="&#xE774;"
                                    FontFamily="Segoe MDL2 Assets"
                                    FontSize="15"
                                    Foreground="{StaticResource Accent}"
@@ -195,6 +197,14 @@
                                    FontWeight="SemiBold"
                                    VerticalAlignment="Center" />
                     </StackPanel>
+
+                    <!-- Le type d origine, en gras, à droite avant la croix -->
+                    <TextBlock x:Name="TexteOrigine"
+                               FontSize="13"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"
+                               Margin="0,0,40,0" />
 
                     <Button Content="✕"
                             Style="{StaticResource BoutonFicheFermer}"

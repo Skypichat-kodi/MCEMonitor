@@ -1110,6 +1110,7 @@ namespace NetMonitor.Service
                     d.BloquePar           = bloque.Source;
                     d.SeveriteBloquee     = bloque.Severity;
                     d.OrigineBloquee      = bloque.Origin.ToString();
+                    d.Origine             = bloque.Origin.ToString();
                     d.RaisonBlocage       = bloque.Message;
                     d.DetailsBlocage      = bloque.Details;
                     d.SeveriteManuelle    = bloque.ManualSeverity?.ToString();
@@ -1151,6 +1152,15 @@ namespace NetMonitor.Service
                     d.PremiereVue      = evenements.Min(a => a.Timestamp);
                     d.DerniereVue      = derniere.Timestamp;
                     d.DerniereSeverite = derniere.Severity.ToString();
+
+                    // L'origine de l'événement le plus récent ne sert que si l'IP n'est
+                    // pas bloquée : pour une IP bloquée, celle du blocage est la
+                    // classification à jour — une réévaluation a pu la corriger.
+                    if (string.IsNullOrWhiteSpace(d.Origine) || d.Origine == IpOrigin.Unknown.ToString())
+                    {
+                        if (derniere.Origin != IpOrigin.Unknown)
+                            d.Origine = derniere.Origin.ToString();
+                    }
                     d.DernierDetecteur = derniere.Source;
                     d.DerniereRaison   = derniere.Message;
                     d.EstSortant       = d.EstSortant || derniere.IsOutbound;

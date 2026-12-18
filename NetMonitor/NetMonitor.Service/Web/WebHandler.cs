@@ -439,16 +439,16 @@ namespace NetMonitor.Service.Web
             // Deux icônes vectorielles, tracées en SVG : le « i » ouvre AbuseIPDB,
             // le « + » ouvre la fiche complète servie par /ip-details. Le tracé suit
             // currentColor — la couleur du lien gère le survol, rien à dupliquer.
-            const string cercle = "<circle cx='8' cy='8' r='6.6' fill='none' stroke='currentColor' stroke-width='1.3'/>";
+            const string cercle = "<circle cx='8' cy='8' r='6.4' fill='none' stroke='currentColor' stroke-width='1.5'/>";
 
             string iconeInfo =
-                "<svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true'>" + cercle +
-                "<circle cx='8' cy='4.9' r='1' fill='currentColor'/>" +
-                "<path d='M8,7.3 V11.4' stroke='currentColor' stroke-width='1.6' stroke-linecap='round'/></svg>";
+                "<svg viewBox='0 0 16 16' width='18' height='18' aria-hidden='true'>" + cercle +
+                "<circle cx='8' cy='4.7' r='1.25' fill='currentColor'/>" +
+                "<path d='M8,7.2 V11.8' stroke='currentColor' stroke-width='1.9' stroke-linecap='round'/></svg>";
 
             string iconePlus =
-                "<svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true'>" + cercle +
-                "<path d='M8,4.8 V11.2 M4.8,8 H11.2' stroke='currentColor' stroke-width='1.6' stroke-linecap='round'/></svg>";
+                "<svg viewBox='0 0 16 16' width='18' height='18' aria-hidden='true'>" + cercle +
+                "<path d='M8,4.5 V11.5 M4.5,8 H11.5' stroke='currentColor' stroke-width='1.9' stroke-linecap='round'/></svg>";
 
             return $"<a href='{urlEnc}' target='_blank' rel='noopener noreferrer' " +
                    $"class='ip-info' title='Voir les informations sur cette IP (AbuseIPDB)'>{iconeInfo}</a>" +
