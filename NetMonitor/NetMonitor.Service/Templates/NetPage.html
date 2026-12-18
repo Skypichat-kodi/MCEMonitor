@@ -429,12 +429,23 @@
     /* La fiche d'IP a besoin d'un peu plus de large que les autres modales */
     #modalIpDetails .modal-window { width: 620px; }
 
+    /* La modale de la fiche : pas de bordure basse sur l'en-tête (un filet
+       pleine largeur le remplace), le globe sur le fond du thème et le
+       dégradé de sévérité seulement sur la fiche, à partir de Blocage. */
+    #modalIpDetails .modal-header { border-bottom: none; }
+    .fiche-separateur {
+        height: 1px;
+        background: #3C3C3C;
+    }
+    #ipDetailsHaut {
+        padding: 20px 20px 14px;
+    }
+
     /* Haut de la fiche : le pays en grand à gauche, le globe à droite */
     .fiche-haut {
         display: flex;
         align-items: center;
         gap: 14px;
-        margin-bottom: 16px;
     }
     .fiche-pays { flex: 1; min-width: 0; }
     .fiche-pays .nom {
@@ -2032,9 +2043,14 @@ document.getElementById('btnReanalyzeBlocked').addEventListener('click', functio
             <span class="modal-origine" id="ipDetailsOrigine"></span>
             <button type="button" class="modal-close" id="ipDetailsCroix" onclick="closeModal('modalIpDetails')">✖</button>
         </div>
-        <div class="modal-body" id="ipDetailsCorps"></div>
-        <div class="modal-footer">
-            <button type="button" class="modal-btn cancel" onclick="closeModal('modalIpDetails')">{{tr:Fermer}}</button>
+        <div class="fiche-separateur"></div>
+        <div id="ipDetailsHaut"></div>
+        <div class="fiche-separateur"></div>
+        <div id="ipDetailsFond">
+            <div class="modal-body" id="ipDetailsCorps"></div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn cancel" onclick="closeModal('modalIpDetails')">{{tr:Fermer}}</button>
+            </div>
         </div>
     </div>
 </div>
@@ -2523,7 +2539,8 @@ function afficherDetailsIp(d) {
         + '<canvas id="globeIp" width="380" height="380"></canvas>'
         + '</div>';
 
-    document.getElementById('ipDetailsCorps').innerHTML = haut + html;
+    document.getElementById('ipDetailsHaut').innerHTML = haut;
+    document.getElementById('ipDetailsCorps').innerHTML = html;
 
     appliquerFondFicheIp(d);
     appliquerOrigineFicheIp(d);
@@ -2590,10 +2607,10 @@ function appliquerOrigineFicheIp(d) {
 function appliquerFondFicheIp(d) {
     var sev = severitePlusGraveIp(d);
 
-    var fenetre = document.querySelector('#modalIpDetails .modal-window');
-    if (!fenetre) return;
+    var zone = document.getElementById('ipDetailsFond');
+    if (!zone) return;
 
-    if (!sev) { fenetre.style.background = ''; return; }
+    if (!sev) { zone.style.background = ''; return; }
 
     var hautCouleur;
     switch (sev) {
@@ -2605,7 +2622,7 @@ function appliquerFondFicheIp(d) {
         default:         hautCouleur = '#143A25'; break;
     }
 
-    fenetre.style.background = 'linear-gradient(180deg, ' + hautCouleur + ' 0%, #1E1E1E 100%)';
+    zone.style.background = 'linear-gradient(180deg, ' + hautCouleur + ' 0%, #1E1E1E 100%)';
 }
 
 // ============================================================

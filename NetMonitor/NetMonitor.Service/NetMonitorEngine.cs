@@ -1153,10 +1153,12 @@ namespace NetMonitor.Service
                     d.DerniereVue      = derniere.Timestamp;
                     d.DerniereSeverite = derniere.Severity.ToString();
 
-                    // L'origine de l'événement le plus récent ne sert que si l'IP n'est
-                    // pas bloquée : pour une IP bloquée, celle du blocage est la
-                    // classification à jour — une réévaluation a pu la corriger.
-                    if (string.IsNullOrWhiteSpace(d.Origine) || d.Origine == IpOrigin.Unknown.ToString())
+                    // L'origine du dernier événement ne sert QUE si l'IP n'est pas
+                    // bloquée : pour une IP bloquée, seule l'origine du blocage fait foi
+                    // — les événements anciens gardent l'origine qu'ils avaient à leur
+                    // date (un Blacklist retiré de la liste depuis, par exemple).
+                    if (!d.EstBloquee
+                        && (string.IsNullOrWhiteSpace(d.Origine) || d.Origine == IpOrigin.Unknown.ToString()))
                     {
                         if (derniere.Origin != IpOrigin.Unknown)
                             d.Origine = derniere.Origin.ToString();
