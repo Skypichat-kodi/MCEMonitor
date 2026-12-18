@@ -131,6 +131,70 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-18 (suite) — l'origine du blocage fait foi, et le sens du trafic
+
+**Le bandeau se contredisait avec la fiche.** Sur une IP bloquée dont l'origine du blocage
+était Unknown, le bandeau affichait BLACKLIST en rouge sombre pendant que la section Blocage
+disait « Origine : Unknown ». Deux causes :
+
+- l'origine du bandeau empruntait celle du **dernier événement** quand celle du blocage était
+  Unknown — or un événement est un instantané daté, et celui-ci gardait Blacklist alors que
+  l'IP était sortie de la liste depuis. Le blocage, lui, avait été réévalué à Unknown.
+  Corrigé : le repli sur le dernier événement ne s'applique plus **qu'aux IP non bloquées** ;
+  pour une IP bloquée, seule l'origine du blocage fait foi (bandeau gris INCONNU, comme la
+  ligne Origine).
+
+**Le sens du trafic était toujours entrant.** `BlockIp` créait l'entrée bloquée avec
+`IsOutbound = false` en dur : le tableau des IP bloquées affichait ▼ même quand la raison
+disait « Trafic sortant vers une IP blacklistée ». La popup, elle, affichait juste « Sortant »
+parce qu'elle fait `bloque.IsOutbound || derniere.IsOutbound`. `BlockIp` accepte maintenant
+`isOutbound`, copié depuis l'événement aux deux appels automatiques (`AddIntrusion`,
+`DeciderBlocageReportee`) ; les blocages manuels gardent false. Les entrées déjà bloquées
+ne sont pas corrigées (Christophe : « c'est bon »).
+
+**Contrôle des badges sur 509 IP bloquées** : 332 Blacklist, 123 Scanner, 12 Crawler,
+42 Unknown, **0 Bot**. Aucune IP dans les plages Google officielles de robots (common,
+special, user) — les IP Google Cloud bloquées (35.210.x, 35.206.x…) sont des VMs de clients,
+pas des robots : Blacklist est correct. 466 IP sur 509 correspondent exactement au scorer ;
+les 43 écarts sont tous Blacklist ↔ Unknown, dus à la liste IPsum qui bouge (27 sorties de
+la liste, 16 entrées depuis). Laissé tel quel.
+
+### Session 2026-12-18 — la fiche d'IP au propre : le « i » voyant, le bandeau d'origine
+
+**Le « i » des tableaux WPF** était centré mais discret. Le premier essai (un Path dans une
+Viewbox) était mal centré — un Path sans largeur se fait tirer d'un côté par la Viewbox.
+Remplacé par un Grid 16×16 avec une Ellipse et un Rectangle centrés. Puis agrandi : la
+Viewbox passe de 10 à **13 px**, le point de 2,2 à 2,8, le trait à 2,8 × 7,4. Sur la page
+web, les icônes SVG « i » et « + » passent de 16 à **18 px**, cercle et traits épaissis.
+
+**Le bandeau d'origine** (WPF et web) : l'en-tête de la fiche prend la couleur du badge
+« Origine » du tableau — violet Scanner, rouge sombre Blacklist, bleu Microsoft, orange
+Cloudflare… — et écrit le type en **gras à droite**, avant la croix. Titre, icône et croix
+suivent l'encre (blanc sur fond sombre, noir sur Bot et Whitelist). Nouveau champ `Origine`
+dans `IpDetails`, le DTO et la réponse `/ip-details`.
+
+**La popup a été séparée en zones**, pareil sur la page web : deux filets pleine largeur
+(sous l'en-tête, sous le globe — écarté de 14 px), le globe sur le **fond du thème**, et le
+dégradé de sévérité seulement à partir de **Blocage**. En thème clair, les teintes sombres
+du dégradé faisaient un **voile noir** : passé en teintes pastel (rosé, orangé, jaune pâle,
+vert pâle). Le globe prend un rendu clair (océan bleu pâle, terres gris-bleu, limbe gris).
+La croix de fermeture recevait le gris du style : elle suit maintenant l'encre du bandeau.
+
+### Session 2026-12-17 (fin) — une IP Amazon dans 52/8 n'est plus protégée comme Microsoft
+
+IP 52.36.5.236 (Amazon) restait bloquée en **ToCheck** sans jamais pouvoir être bloquée :
+`MicrosoftNetworks` porte des préfixes volontairement larges (20/8, 40/8, 52/8) que le JSON
+officiel filtre ensuite, mais 52.0.0.0/8 est aussi une plage d'Amazon. Une IP AWS qui y tombe
+arrivait donc en « Microsoft-like » au reclassement — et, parce que `IsCriticalIp` s'appuyait
+sur la même liste, restait en attente de décision.
+
+Corrigé : `ReclassifySeverity` laisse les IP Amazon suivre le classement commun
+(`_awsRanges?.IsAwsIp(remoteIp) != true` pour ToCheck), et une IP de la liste noire rend
+Critical même si sa sévérité enregistrée était ToCheck (6 bis). `IsCriticalIp` ne couvre
+plus que Cloudflare, le réseau local et 1.1.1.1 ; la protection Microsoft est portée par
+la liste officielle (`_msRanges`), que `BlockIp` et le filtre des processus en attente
+consultent maintenant séparément. Commit `2b028cb`, pas encore publié — 3.7.1 en attente.
+
 ### Session 2026-12-17 (soir) — le site, vu par Google
 
 Le site mcemonitor.org est inscrit dans Google Search Console. **L'icône n'était pas prise** :
