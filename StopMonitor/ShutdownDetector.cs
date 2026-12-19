@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Diagnostics.Eventing.Reader;
 using System.Text;
 
@@ -25,7 +25,7 @@ namespace StopMonitor
     public class ShutdownDetector
     {
         // ------------------------------------------------------------
-        //  DÉTECTION DES ARRÊTS (1074 / 6006)
+        //  DÃ‰TECTION DES ARRÃŠTS (1074 / 6006)
         // ------------------------------------------------------------
         public ShutdownResult DetectShutdown()
         {
@@ -38,7 +38,7 @@ namespace StopMonitor
 
             EventRecord? latest = null;
 
-            // On lit les 20 derniers événements pertinents
+            // On lit les 20 derniers Ã©vÃ©nements pertinents
             for (EventRecord rec = reader.ReadEvent(); rec != null; rec = reader.ReadEvent())
             {
                 if (latest == null || rec.TimeCreated > latest.TimeCreated)
@@ -49,7 +49,7 @@ namespace StopMonitor
             {
                 result.ShouldSendEmail = false;
                 result.Type = ShutdownType.None;
-                result.Description = "Aucun événement d'arrêt trouvé.";
+                result.Description = "Aucun Ã©vÃ©nement d'arrÃªt trouvÃ©.";
                 return result;
             }
 
@@ -59,7 +59,7 @@ namespace StopMonitor
             var sb = new StringBuilder();
 
             // ------------------------------------------------------------
-            //  EVENT 1074 — arrêt initié par utilisateur ou Windows Update
+            //  EVENT 1074 â€” arrÃªt initiÃ© par utilisateur ou Windows Update
             // ------------------------------------------------------------
             if (latest.Id == 1074)
             {
@@ -78,18 +78,18 @@ namespace StopMonitor
                     if (reason.Contains("restart", StringComparison.OrdinalIgnoreCase))
                     {
                         result.Type = ShutdownType.WindowsUpdateRestart;
-                        result.Description = "Redémarrage Windows Update détecté.";
+                        result.Description = "RedÃ©marrage Windows Update dÃ©tectÃ©.";
                     }
                     else
                     {
                         result.Type = ShutdownType.WindowsUpdate;
-                        result.Description = "Arrêt Windows Update détecté.";
+                        result.Description = "ArrÃªt Windows Update dÃ©tectÃ©.";
                     }
                 }
                 else
                 {
                     result.Type = ShutdownType.User;
-                    result.Description = "Arrêt utilisateur détecté.";
+                    result.Description = "ArrÃªt utilisateur dÃ©tectÃ©.";
                 }
 
                 result.ShouldSendEmail = true;
@@ -97,23 +97,23 @@ namespace StopMonitor
             }
 
             // ------------------------------------------------------------
-            //  EVENT 6006 — arrêt propre (ne déclenche pas d'email)
+            //  EVENT 6006 â€” arrÃªt propre (ne dÃ©clenche pas d'email)
             // ------------------------------------------------------------
             if (latest.Id == 6006)
             {
                 result.Type = ShutdownType.None;
                 result.ShouldSendEmail = false;
-                result.Description = "Arrêt propre détecté (6006). Aucun email envoyé.";
+                result.Description = "ArrÃªt propre dÃ©tectÃ© (6006). Aucun email envoyÃ©.";
                 result.Details = "Event Log Service stopped.";
                 return result;
             }
 
             // ------------------------------------------------------------
-            //  Cas par défaut
+            //  Cas par dÃ©faut
             // ------------------------------------------------------------
             result.Type = ShutdownType.None;
             result.ShouldSendEmail = false;
-            result.Description = "Aucun arrêt nécessitant un email.";
+            result.Description = "Aucun arrÃªt nÃ©cessitant un email.";
             result.Details = sb.ToString();
 
             return result;

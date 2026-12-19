@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -34,7 +34,7 @@ namespace StopMonitor
             }
 
             LogHelper.Clear();
-            LogHelper.Write($"StopMonitor démarré. Mode = {mode}");
+            LogHelper.Write($"StopMonitor dÃ©marrÃ©. Mode = {mode}");
 
             try
             {
@@ -51,7 +51,7 @@ namespace StopMonitor
                         break;
 
                     default:
-                        LogHelper.Write("Aucun mode spécifié.");
+                        LogHelper.Write("Aucun mode spÃ©cifiÃ©.");
                         break;
                 }
             }
@@ -60,7 +60,7 @@ namespace StopMonitor
                 LogHelper.Write("ERREUR : " + ex.Message);
             }
 
-            LogHelper.Write("StopMonitor terminé.");
+            LogHelper.Write("StopMonitor terminÃ©.");
         }
     }
 }

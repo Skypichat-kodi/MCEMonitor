@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Threading.Tasks;
 
 namespace StopMonitor
@@ -29,10 +29,10 @@ namespace StopMonitor
 
             string subject = result.Type switch
             {
-                ShutdownType.User => "StopMonitor – Arret utilisateur detecte",
-                ShutdownType.WindowsUpdate => "StopMonitor – Arret Windows Update detecte",
-                ShutdownType.WindowsUpdateRestart => "StopMonitor – Redemarrage Windows Update detecte",
-                _ => "StopMonitor – Arret detecte"
+                ShutdownType.User => "StopMonitor â€“ Arret utilisateur detecte",
+                ShutdownType.WindowsUpdate => "StopMonitor â€“ Arret Windows Update detecte",
+                ShutdownType.WindowsUpdateRestart => "StopMonitor â€“ Redemarrage Windows Update detecte",
+                _ => "StopMonitor â€“ Arret detecte"
             };
 
             string body =
@@ -76,10 +76,10 @@ namespace StopMonitor
 
             string subject = result.Type switch
             {
-                BootType.Crash => "StopMonitor – Crash detecte",
-                BootType.PowerLoss => "StopMonitor – Coupure electrique detectee",
-                BootType.Normal => "StopMonitor – Demarrage normal",
-                _ => "StopMonitor – Demarrage de la machine"
+                BootType.Crash => "StopMonitor â€“ Crash detecte",
+                BootType.PowerLoss => "StopMonitor â€“ Coupure electrique detectee",
+                BootType.Normal => "StopMonitor â€“ Demarrage normal",
+                _ => "StopMonitor â€“ Demarrage de la machine"
             };
 
             EmailStyle style = result.Type switch

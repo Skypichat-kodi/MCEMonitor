@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.IO;
 using System.Text;
 
@@ -9,7 +9,7 @@ namespace StopMonitor
         private static string _logFile = "";
 
         // ------------------------------------------------------------
-        //  DÉFINIR LE FICHIER DE LOG
+        //  DÃ‰FINIR LE FICHIER DE LOG
         // ------------------------------------------------------------
         public static void SetLogFile(string fileName)
         {
@@ -25,7 +25,7 @@ namespace StopMonitor
         }
 
         // ------------------------------------------------------------
-        //  EFFACER LE LOG AU DÉMARRAGE
+        //  EFFACER LE LOG AU DÃ‰MARRAGE
         // ------------------------------------------------------------
         public static void Clear()
         {
@@ -34,7 +34,7 @@ namespace StopMonitor
         }
 
         // ------------------------------------------------------------
-        //  ÉCRITURE SIMPLE
+        //  Ã‰CRITURE SIMPLE
         // ------------------------------------------------------------
         public static void Write(string text)
         {
@@ -46,7 +46,7 @@ namespace StopMonitor
         }
 
         // ------------------------------------------------------------
-        //  ÉCRITURE D’UN BLOC MULTI-LIGNES
+        //  Ã‰CRITURE Dâ€™UN BLOC MULTI-LIGNES
         // ------------------------------------------------------------
         public static void WriteBlock(string title, string content)
         {
