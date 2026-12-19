@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Net.Sockets;
 using System.Threading.Tasks;
 using MailKit.Net.Smtp;
@@ -10,7 +10,7 @@ namespace MCEMonitor.Utils
     {
         NotConfigured,     // Champs manquants dans email.config
         Unreachable,       // Serveur/port injoignable
-        AuthFailed,        // Login/mot de passe refusés
+        AuthFailed,        // Login/mot de passe refusÃ©s
         Ready,             // Tout est bon
         Unknown            // Erreur inattendue
     }
@@ -25,7 +25,7 @@ namespace MCEMonitor.Utils
         public static DateTime LastCheck => _lastCheck;
 
         /// <summary>
-        /// Vérifie la config SMTP. Cache le résultat pendant N minutes (0 = pas de cache).
+        /// VÃ©rifie la config SMTP. Cache le rÃ©sultat pendant N minutes (0 = pas de cache).
         /// </summary>
         public static async Task<SmtpStatus> CheckAsync(int cacheMinutes = 10)
         {
@@ -119,7 +119,7 @@ namespace MCEMonitor.Utils
         }
 
         /// <summary>
-        /// Force le statut à « Ready » (utile après un test SMTP réussi depuis l'UI).
+        /// Force le statut Ã  Â« Ready Â» (utile aprÃ¨s un test SMTP rÃ©ussi depuis l'UI).
         /// </summary>
         public static void MarkAsReady()
         {

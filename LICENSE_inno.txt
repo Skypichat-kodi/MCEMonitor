@@ -1,4 +1,4 @@
-MCEMonitor
+ï»¿MCEMonitor
 Outil de supervision et d'automatisation pour Media Server
 
 ================
@@ -27,28 +27,28 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==================
-VERSION FRANÇAISE
+VERSION FRANÃ‡AISE
 ==================
 
 Licence MIT
 Copyright (c) 2026 Skypichat-kodi
 
-Par la présente, la permission est accordée, gratuitement, à toute personne
-obtenant une copie de ce logiciel et des fichiers de documentation associés
-(le « Logiciel »), d'utiliser le Logiciel sans restriction, y compris, sans
+Par la prÃ©sente, la permission est accordÃ©e, gratuitement, Ã  toute personne
+obtenant une copie de ce logiciel et des fichiers de documentation associÃ©s
+(le Â« Logiciel Â»), d'utiliser le Logiciel sans restriction, y compris, sans
 s'y limiter, les droits d'utiliser, copier, modifier, fusionner, publier,
-distribuer, concéder en sous-licence et/ou vendre des copies du Logiciel, et
-d'autoriser les personnes auxquelles le Logiciel est fourni à le faire, sous
-réserve des conditions suivantes :
+distribuer, concÃ©der en sous-licence et/ou vendre des copies du Logiciel, et
+d'autoriser les personnes auxquelles le Logiciel est fourni Ã  le faire, sous
+rÃ©serve des conditions suivantes :
 
-L'avis de copyright ci-dessus et le présent avis d'autorisation doivent être
+L'avis de copyright ci-dessus et le prÃ©sent avis d'autorisation doivent Ãªtre
 inclus dans toutes les copies ou parties substantielles du Logiciel.
 
-LE LOGICIEL EST FOURNI « EN L'ÉTAT », SANS GARANTIE D'AUCUNE SORTE, EXPRESSE
-OU IMPLICITE, Y COMPRIS, MAIS SANS S'Y LIMITER, LES GARANTIES DE QUALITÉ
-MARCHANDE, D'ADÉQUATION À UN USAGE PARTICULIER ET D'ABSENCE DE CONTREFAÇON.
-EN AUCUN CAS LES AUTEURS OU TITULAIRES DU COPYRIGHT NE SAURAIENT ÊTRE TENUS
-RESPONSABLES DE TOUTE RÉCLAMATION, DOMMAGE OU AUTRE RESPONSABILITÉ, QUE CE
-SOIT DANS LE CADRE D'UN CONTRAT, D'UN DÉLIT OU AUTRE, DÉCOULANT DE, OU EN
+LE LOGICIEL EST FOURNI Â« EN L'Ã‰TAT Â», SANS GARANTIE D'AUCUNE SORTE, EXPRESSE
+OU IMPLICITE, Y COMPRIS, MAIS SANS S'Y LIMITER, LES GARANTIES DE QUALITÃ‰
+MARCHANDE, D'ADÃ‰QUATION Ã€ UN USAGE PARTICULIER ET D'ABSENCE DE CONTREFAÃ‡ON.
+EN AUCUN CAS LES AUTEURS OU TITULAIRES DU COPYRIGHT NE SAURAIENT ÃŠTRE TENUS
+RESPONSABLES DE TOUTE RÃ‰CLAMATION, DOMMAGE OU AUTRE RESPONSABILITÃ‰, QUE CE
+SOIT DANS LE CADRE D'UN CONTRAT, D'UN DÃ‰LIT OU AUTRE, DÃ‰COULANT DE, OU EN
 RELATION AVEC LE LOGICIEL OU L'UTILISATION OU D'AUTRES INTERACTIONS AVEC LE
 LOGICIEL.

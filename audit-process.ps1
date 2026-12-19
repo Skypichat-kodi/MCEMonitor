@@ -1,4 +1,4 @@
-# ============================================================
+ï»¿# ============================================================
 #  Audit de robustesse des appels aux processus externes
 #  - Standard(Output|Error).ReadToEnd() synchrone (deadlock)
 #  - WaitForExit() sans timeout (blocage infini)
@@ -6,7 +6,7 @@
 #
 #  Code retour :
 #    0 = OK
-#    1 = au moins une violation détectée
+#    1 = au moins une violation dÃ©tectÃ©e
 # ============================================================
 
 $ErrorActionPreference = 'Stop'

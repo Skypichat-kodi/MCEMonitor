@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
@@ -11,7 +11,7 @@ namespace MCEMonitor.Languages
         private static Dictionary<string, string> _translations =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        // Dictionnaire normalisé (fallback tolérant)
+        // Dictionnaire normalisÃ© (fallback tolÃ©rant)
         private static Dictionary<string, string> _normalizedTranslations =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -39,7 +39,7 @@ namespace MCEMonitor.Languages
                 _translations = JsonSerializer.Deserialize<Dictionary<string, string>>(json)
                     ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-                // Construction du dictionnaire normalisé
+                // Construction du dictionnaire normalisÃ©
                 _normalizedTranslations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
                 foreach (var kv in _translations)
@@ -60,9 +60,9 @@ namespace MCEMonitor.Languages
         }
 
         /// <summary>
-        /// Retourne la traduction d'une clé.
-        /// Essaie d'abord en exact, puis en normalisé (tolérant aux espaces).
-        /// Retourne <c>null</c> si la clé n'est trouvée dans aucune des deux formes.
+        /// Retourne la traduction d'une clÃ©.
+        /// Essaie d'abord en exact, puis en normalisÃ© (tolÃ©rant aux espaces).
+        /// Retourne <c>null</c> si la clÃ© n'est trouvÃ©e dans aucune des deux formes.
         /// </summary>
         public static string? Get(string key)
         {
@@ -73,7 +73,7 @@ namespace MCEMonitor.Languages
             if (_translations.TryGetValue(key, out string? exact))
                 return exact;
 
-            // 2) Lookup normalisé (trim, espaces multiples, espaces insécables)
+            // 2) Lookup normalisÃ© (trim, espaces multiples, espaces insÃ©cables)
             string normalized = NormalizeKey(key);
             if (_normalizedTranslations.TryGetValue(normalized, out string? tolerant))
                 return tolerant;
@@ -82,9 +82,9 @@ namespace MCEMonitor.Languages
         }
 
         /// <summary>
-        /// Normalise une clé pour comparaison :
-        ///  - Remplace les espaces insécables (U+00A0) par des espaces normaux
-        ///  - Réduit les espaces multiples à un seul
+        /// Normalise une clÃ© pour comparaison :
+        ///  - Remplace les espaces insÃ©cables (U+00A0) par des espaces normaux
+        ///  - RÃ©duit les espaces multiples Ã  un seul
         ///  - Trim
         /// </summary>
         private static string NormalizeKey(string key)
@@ -94,12 +94,12 @@ namespace MCEMonitor.Languages
 
             // Remplace tous types d'espaces par un espace normal
             string result = key
-                .Replace('\u00A0', ' ')   // espace insécable
-                .Replace('\u202F', ' ')   // espace fine insécable
+                .Replace('\u00A0', ' ')   // espace insÃ©cable
+                .Replace('\u202F', ' ')   // espace fine insÃ©cable
                 .Replace('\u2009', ' ')   // espace fine
                 .Replace('\t', ' ');
 
-            // Réduit les espaces multiples
+            // RÃ©duit les espaces multiples
             while (result.Contains("  "))
                 result = result.Replace("  ", " ");
 

@@ -1,4 +1,4 @@
-using System.Management;
+﻿using System.Management;
 
 public static class NetworkCardInfo
 {
@@ -13,7 +13,7 @@ public static class NetworkCardInfo
             {
                 string name = obj["Name"]?.ToString() ?? "";
 
-                // Les cartes modernes exposent plusieurs capacit�s WOL
+                // Les cartes modernes exposent plusieurs capacités WOL
                 if (name.Contains("Intel") || name.Contains("Realtek"))
                     return true;
 
