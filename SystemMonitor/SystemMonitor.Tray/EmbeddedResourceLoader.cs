@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
@@ -6,14 +6,14 @@ using System.Reflection;
 namespace SystemMonitor.Tray
 {
     /// <summary>
-    /// Charge les ressources embarquées dans l'assembly.
+    /// Charge les ressources embarquÃ©es dans l'assembly.
     /// Avantage : plus jamais de chemin, plus jamais de fichier manquant.
     /// </summary>
     internal static class EmbeddedResourceLoader
     {
         private static Assembly Asm => typeof(EmbeddedResourceLoader).Assembly;
 
-        /// <summary>Charge un .ico embarqué en tant qu'Icon.</summary>
+        /// <summary>Charge un .ico embarquÃ© en tant qu'Icon.</summary>
         public static Icon? LoadIcon(string name)
         {
             try
@@ -25,7 +25,7 @@ namespace SystemMonitor.Tray
             catch { return null; }
         }
 
-        /// <summary>Charge un .png embarqué et le convertit en Icon.</summary>
+        /// <summary>Charge un .png embarquÃ© et le convertit en Icon.</summary>
         public static Icon? LoadPngAsIcon(string name)
         {
             try
@@ -41,7 +41,7 @@ namespace SystemMonitor.Tray
             catch { return null; }
         }
 
-        /// <summary>Charge un .png embarqué en tant qu'Image (pour popup).</summary>
+        /// <summary>Charge un .png embarquÃ© en tant qu'Image (pour popup).</summary>
         public static Image? LoadPngAsImage(string name)
         {
             try
@@ -56,8 +56,8 @@ namespace SystemMonitor.Tray
         }
 
         /// <summary>
-        /// Charge un .wav embarqué et le copie dans un MemoryStream
-        /// (nécessaire car SoundPlayer garde le Stream ouvert pendant la lecture).
+        /// Charge un .wav embarquÃ© et le copie dans un MemoryStream
+        /// (nÃ©cessaire car SoundPlayer garde le Stream ouvert pendant la lecture).
         /// </summary>
         public static System.Media.SoundPlayer? LoadSound(string name)
         {

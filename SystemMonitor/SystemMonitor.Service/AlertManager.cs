@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -16,7 +16,7 @@ namespace SystemMonitor.Service
         }
 
         /// <summary>
-        /// Vérifie si on peut envoyer une alerte (anti-spam basé sur le cooldown CPU).
+        /// VÃ©rifie si on peut envoyer une alerte (anti-spam basÃ© sur le cooldown CPU).
         /// </summary>
         public bool CanSendAlert(AlertType type, string target)
         {

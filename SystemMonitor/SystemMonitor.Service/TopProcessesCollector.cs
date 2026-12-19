@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -9,7 +9,7 @@ namespace SystemMonitor.Service
 {
     /// <summary>
     /// Capture les processus les plus consommateurs (CPU + RAM)
-    /// au moment d'une alerte. Échantillonnage sur ~1 seconde.
+    /// au moment d'une alerte. Ã‰chantillonnage sur ~1 seconde.
     /// </summary>
     public static class TopProcessesCollector
     {
@@ -28,7 +28,7 @@ namespace SystemMonitor.Service
         }
 
         /// <summary>
-        /// Échantillonne tous les processus sur sampleMs puis renvoie
+        /// Ã‰chantillonne tous les processus sur sampleMs puis renvoie
         /// les Top N par CPU et par RAM.
         /// </summary>
         public static Report Collect(int topN = 5, int sampleMs = 1000)
@@ -49,7 +49,7 @@ namespace SystemMonitor.Service
                         snapshot1[p.Id] = p.TotalProcessorTime;
                         procs[p.Id]     = p;
                     }
-                    catch { /* accès refusé sur certains process système */ }
+                    catch { /* accÃ¨s refusÃ© sur certains process systÃ¨me */ }
                 }
 
                 Thread.Sleep(sampleMs);
@@ -64,7 +64,7 @@ namespace SystemMonitor.Service
                         var p = kv.Value;
                         p.Refresh();
 
-                        // TotalProcessorTime peut lever si le process est terminé
+                        // TotalProcessorTime peut lever si le process est terminÃ©
                         var delta = p.TotalProcessorTime - snapshot1[p.Id];
 
                         double cpuPct = delta.TotalMilliseconds
@@ -72,7 +72,7 @@ namespace SystemMonitor.Service
                                         / coreCount
                                         * 100.0;
 
-                        // Borne de sécurité (peut légèrement dépasser à cause du timing)
+                        // Borne de sÃ©curitÃ© (peut lÃ©gÃ¨rement dÃ©passer Ã  cause du timing)
                         if (cpuPct < 0)   cpuPct = 0;
                         if (cpuPct > 100) cpuPct = 100;
 
@@ -84,7 +84,7 @@ namespace SystemMonitor.Service
                             RamMB  = p.WorkingSet64 / 1024.0 / 1024.0
                         });
                     }
-                    catch { /* process disparu pendant l'échantillonnage */ }
+                    catch { /* process disparu pendant l'Ã©chantillonnage */ }
                 }
 
                 report.TopCpu = usages
@@ -106,7 +106,7 @@ namespace SystemMonitor.Service
         }
 
         /// <summary>
-        /// Construit un bloc HTML prêt à insérer dans le mail d'alerte.
+        /// Construit un bloc HTML prÃªt Ã  insÃ©rer dans le mail d'alerte.
         /// </summary>
         public static string BuildHtmlBlock(Report? report, bool forCpu)
         {
@@ -118,8 +118,8 @@ namespace SystemMonitor.Service
                 return "";
 
             string title = forCpu
-                ? "Top processus — Consommation CPU"
-                : "Top processus — Consommation RAM";
+                ? "Top processus â€” Consommation CPU"
+                : "Top processus â€” Consommation RAM";
 
             var sb = new StringBuilder();
 

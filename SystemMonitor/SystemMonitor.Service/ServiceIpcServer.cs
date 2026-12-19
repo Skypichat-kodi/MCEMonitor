@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.IO.Pipes;
 using System.Text;
 using System.Threading;
@@ -22,13 +22,13 @@ namespace SystemMonitor.Service
 
         public void Start()
         {
-            CoreLog.Write("IPC Server démarrage...");
+            CoreLog.Write("IPC Server dÃ©marrage...");
             new Thread(ServerLoop) { IsBackground = true }.Start();
         }
 
         private void ServerLoop()
         {
-            CoreLog.Write("IPC : ServerLoop démarré");
+            CoreLog.Write("IPC : ServerLoop dÃ©marrÃ©");
 
             while (_running)
             {
@@ -60,7 +60,7 @@ namespace SystemMonitor.Service
                     // On ne log PAS les commandes de polling (get-*)
                     if (!command.StartsWith("get-", StringComparison.OrdinalIgnoreCase))
                     {
-                        CoreLog.Write($"IPC : commande reçue = '{command}'");
+                        CoreLog.Write($"IPC : commande reÃ§ue = '{command}'");
                     }
 
                     var handler = new IpcCommandHandler(_engine, _settings);
@@ -72,7 +72,7 @@ namespace SystemMonitor.Service
                 }
             }
 
-            CoreLog.Write("IPC : ServerLoop terminé");
+            CoreLog.Write("IPC : ServerLoop terminÃ©");
         }
 
         public void Stop() => _running = false;

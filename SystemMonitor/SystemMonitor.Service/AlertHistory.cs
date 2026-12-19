@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -38,7 +38,7 @@ namespace SystemMonitor.Service
                 _alerts.Clear();
                 Directory.CreateDirectory(Folder);
                 File.WriteAllText(FilePath, "[]");
-                CoreLog.Write("Historique des alertes purg�");
+                CoreLog.Write("Historique des alertes purgé");
             }
             catch (Exception ex)
             {

@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -16,16 +16,16 @@ namespace SystemMonitor.Service
         private const uint DU64_SIGNATURE = 0x34365544;   // "DU64"
 
         // ============================================================
-        //  Cache des signatures de dumps déjà loggés.
-        //  Évite de polluer le log quand le même dump est analysé
+        //  Cache des signatures de dumps dÃ©jÃ  loggÃ©s.
+        //  Ã‰vite de polluer le log quand le mÃªme dump est analysÃ©
         //  plusieurs fois (scan BSOD toutes les 5 min).
         // ============================================================
         private static readonly HashSet<string> _loggedSignatures = new();
         private static readonly object _logLock = new();
 
         /// <summary>
-        /// Écrit un log une seule fois par signature de dump.
-        /// Si le dump a déjà été loggé lors d'un scan précédent, la ligne est ignorée.
+        /// Ã‰crit un log une seule fois par signature de dump.
+        /// Si le dump a dÃ©jÃ  Ã©tÃ© loggÃ© lors d'un scan prÃ©cÃ©dent, la ligne est ignorÃ©e.
         /// </summary>
         private static void LogOnce(string signature, string message)
         {
@@ -54,7 +54,7 @@ namespace SystemMonitor.Service
         }
 
         // ============================================================
-        //  Point d'entrée public
+        //  Point d'entrÃ©e public
         // ============================================================
         public static FaultInfo? Analyze(string dumpPath)
         {
@@ -78,7 +78,7 @@ namespace SystemMonitor.Service
             if (data.Length < 64)
                 return null;
 
-            // Signature unique du dump pour éviter les logs en double
+            // Signature unique du dump pour Ã©viter les logs en double
             string sig = GetDumpSignature(data);
 
             // Identifier le format
@@ -90,14 +90,14 @@ namespace SystemMonitor.Service
             // ----- Format kernel : PAGEDU64 -----
             if (sig1 == PAGE_SIGNATURE && sig2 == DU64_SIGNATURE)
             {
-                LogOnce(sig, "Minidump : format kernel détecté (PAGEDU64)");
+                LogOnce(sig, "Minidump : format kernel dÃ©tectÃ© (PAGEDU64)");
                 return ParseKernelDump(data, sig);
             }
 
             // ----- Format utilisateur : MDMP -----
             if (sig1 == MDMP_SIGNATURE)
             {
-                LogOnce(sig, "Minidump : format utilisateur détecté (MDMP)");
+                LogOnce(sig, "Minidump : format utilisateur dÃ©tectÃ© (MDMP)");
                 return ParseUserMinidump(data, 0, sig);
             }
 
@@ -105,7 +105,7 @@ namespace SystemMonitor.Service
             long mdmpOffset = FindMdmpSignature(data);
             if (mdmpOffset >= 0)
             {
-                LogOnce(sig, $"Minidump : MDMP trouvé à l'offset 0x{mdmpOffset:X}");
+                LogOnce(sig, $"Minidump : MDMP trouvÃ© Ã  l'offset 0x{mdmpOffset:X}");
                 return ParseUserMinidump(data, mdmpOffset, sig);
             }
 
@@ -151,13 +151,13 @@ namespace SystemMonitor.Service
                 uint candidate1 = BitConverter.ToUInt32(data, 0x38);
                 uint candidate2 = BitConverter.ToUInt32(data, 0x3C);
 
-                // Un bugcheck code valide est < 0x1000 en général, ou >= 0xC0000000 pour les spéciaux
+                // Un bugcheck code valide est < 0x1000 en gÃ©nÃ©ral, ou >= 0xC0000000 pour les spÃ©ciaux
                 bool isValid1 = candidate1 > 0 && candidate1 < 0x1000;
                 bool isValid2 = candidate2 > 0 && candidate2 < 0x1000;
 
                 LogOnce(sig, $"Minidump : candidats bugcheck : 0x{candidate1:X} (0x38) / 0x{candidate2:X} (0x3C)");
 
-                // On préfère celui qui n'est pas 0
+                // On prÃ©fÃ¨re celui qui n'est pas 0
                 if (isValid2)
                 {
                     bugCheckCode = candidate2;
@@ -177,7 +177,7 @@ namespace SystemMonitor.Service
 
                 LogOnce(sig, $"Minidump : bugcheck=0x{bugCheckCode:X} (offset 0x{codeOffset:X})");
 
-                // Paramètres : après le code, alignés à 8 bytes
+                // ParamÃ¨tres : aprÃ¨s le code, alignÃ©s Ã  8 bytes
                 int paramOffset = codeOffset + 4;
 
                 // Aligner sur 8 bytes
@@ -215,7 +215,7 @@ namespace SystemMonitor.Service
         // ============================================================
         private static FaultInfo? ParseUserMinidump(byte[] data, long baseOffset, string sig)
         {
-            LogOnce(sig, "Minidump : parsing utilisateur non supporté pour ce cas");
+            LogOnce(sig, "Minidump : parsing utilisateur non supportÃ© pour ce cas");
 
             return new FaultInfo
             {
@@ -245,7 +245,7 @@ namespace SystemMonitor.Service
     }
 
     // ============================================================
-    //  Résultat du parsing
+    //  RÃ©sultat du parsing
     // ============================================================
     public class FaultInfo
     {

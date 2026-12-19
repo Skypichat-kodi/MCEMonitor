@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace SystemMonitor.Service
 {
     /// <summary>
     /// Buffer circulaire pour l'historique des mesures.
-    /// Stocke les N derni�res valeurs (CPU, RAM, GPU, Temp CPU).
+    /// Stocke les N dernières valeurs (CPU, RAM, GPU, Temp CPU).
     /// </summary>
     public class HistoryBuffer
     {

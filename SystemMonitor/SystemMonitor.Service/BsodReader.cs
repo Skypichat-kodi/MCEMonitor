@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -12,7 +12,7 @@ namespace SystemMonitor.Service
         private const string MinidumpFolder = @"C:\Windows\Minidump";
 
         /// <summary>
-        /// Lit l'Event Log Windows et renvoie les BSOD récents.
+        /// Lit l'Event Log Windows et renvoie les BSOD rÃ©cents.
         /// </summary>
         public static List<BsodInfo> GetRecentBsods(int maxAgeDays = 30)
         {
@@ -52,7 +52,7 @@ namespace SystemMonitor.Service
         }
 
         /// <summary>
-        /// Parse une entrée BugCheck pour extraire code + paramètres.
+        /// Parse une entrÃ©e BugCheck pour extraire code + paramÃ¨tres.
         /// </summary>
         private static BsodInfo? ParseBugCheckEntry(EventLogEntry entry)
         {
@@ -66,13 +66,13 @@ namespace SystemMonitor.Service
                     Source = entry.Source
                 };
 
-                // Pattern : "Le système a redémarré à la suite d'une vérification de bogue. Code : 0x0000007e"
+                // Pattern : "Le systÃ¨me a redÃ©marrÃ© Ã  la suite d'une vÃ©rification de bogue. Code : 0x0000007e"
                 // ou : "The computer has rebooted from a bugcheck. The bugcheck was: 0x0000007e"
                 var matchCode = Regex.Match(message, @"0x[0-9a-fA-F]{8}");
                 if (matchCode.Success)
                     bsod.BugCheckCode = matchCode.Value.ToLower();
 
-                // Recherche des paramètres (0x..., 0x..., ...)
+                // Recherche des paramÃ¨tres (0x..., 0x..., ...)
                 var matches = Regex.Matches(message, @"0x[0-9a-fA-F]+");
                 if (matches.Count >= 5)
                 {
@@ -128,7 +128,7 @@ namespace SystemMonitor.Service
 
         /// <summary>
         /// Cherche un fichier .dmp dans C:\Windows\Minidump proche de la date du crash.
-        /// Tolérance : ±5 minutes.
+        /// TolÃ©rance : Â±5 minutes.
         /// </summary>
         private static string FindDumpForCrash(DateTime crashTime)
         {

@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.IO;
 
 namespace SystemMonitor.Service
 {
     /// <summary>
     /// Logger simple pour SystemMonitor.Service.
-    /// �crit dans C:\ProgramData\MCEMonitor\Logs\SystemMonitor.Service.log
+    /// Écrit dans C:\ProgramData\MCEMonitor\Logs\SystemMonitor.Service.log
     /// </summary>
     public static class CoreLog
     {

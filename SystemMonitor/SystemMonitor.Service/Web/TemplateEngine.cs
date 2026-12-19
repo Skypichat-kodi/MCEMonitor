@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -10,10 +10,10 @@ namespace SystemMonitor.Service.Web
     /// Moteur de template maison.
     /// Syntaxe :
     ///   {{var}}                     ? remplacement simple
-    ///   {{tr:clé}}                  ? traduction via LanguageManager
+    ///   {{tr:clÃ©}}                  ? traduction via LanguageManager
     ///   {{#IfTag}}...{{/IfTag}}     ? bloc conditionnel (bool)
     ///   {{#for:Items}}...{{/for:Items}} ? boucle sur une liste de dictionnaires
-    ///   {{Item.Prop}}               ? propriété d'un item (dans une boucle)
+    ///   {{Item.Prop}}               ? propriÃ©tÃ© d'un item (dans une boucle)
     /// </summary>
     public static class TemplateEngine
     {
