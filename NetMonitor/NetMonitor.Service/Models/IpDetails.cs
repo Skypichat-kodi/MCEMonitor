@@ -68,6 +68,12 @@ namespace NetMonitor.Service.Models
         public bool      EstScannerConnu    { get; set; }
         public bool      SafeManuel         { get; set; }
         public List<AppartenanceListe> Listes { get; set; } = new();
+
+        // ─── Réseau (AS) ───
+        /// <summary>L'AS de l'adresse et son arbre de voisins (RIPE Stat), ou null
+        /// tant qu'il n'est pas résolu — la fiche le demande en arrière-plan à la
+        /// première ouverture et le trouve au second appel.</summary>
+        public AsInfo?   As                { get; set; }
     }
 
     /// <summary>L'IP figure-t-elle dans cette liste ?</summary>

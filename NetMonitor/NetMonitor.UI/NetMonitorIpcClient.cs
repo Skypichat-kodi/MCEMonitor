@@ -133,6 +133,30 @@ namespace NetMonitor.UI
         public bool   Presente { get; set; }
     }
 
+    /// <summary>L'AS d'une IP et ses voisins de routage — l'arbre de la fiche.</summary>
+    public class AsInfoDto
+    {
+        public int    Asn          { get; set; }
+        public string Nom          { get; set; } = "";
+        public string Prefixe      { get; set; } = "";
+        public int    NombreAmonts { get; set; }
+        public int    NombreAvals  { get; set; }
+        public int    NombrePairs  { get; set; }
+        public List<AsVoisinDto>? Amonts { get; set; }
+        public List<AsVoisinDto>? Avals  { get; set; }
+        public List<AsVoisinDto>? Pairs  { get; set; }
+        public DateTime ResoluLe   { get; set; }
+    }
+
+    /// <summary>Un AS voisin — l'autre extrémité d'un lien de routage.</summary>
+    public class AsVoisinDto
+    {
+        public int    Asn   { get; set; }
+        public string Nom   { get; set; } = "";
+        public long   Power { get; set; }
+        public List<AsVoisinDto>? Amonts { get; set; }
+    }
+
     /// <summary>Tout ce que le service sait d'une adresse — fiche « + ».</summary>
     public class IpDetailsDto
     {
@@ -190,6 +214,9 @@ namespace NetMonitor.UI
         public bool     EstScannerConnu     { get; set; }
         public bool     SafeManuel          { get; set; }
         public List<AppartenanceListeDto>? Listes { get; set; }
+
+        // Réseau (AS)
+        public AsInfoDto? As              { get; set; }
     }
 
     public class BlockedIpDto
@@ -816,6 +843,10 @@ namespace NetMonitor.UI
             => await SendCommand(string.IsNullOrWhiteSpace(sections)
                 ? "export-pdf"
                 : "export-pdf " + sections);
+
+        /// <summary>La fiche d'une adresse en PDF (Base64).</summary>
+        public static async Task<string?> ExportFicheIpAsync(string ip)
+            => await SendCommand("export-fiche-ip " + ip);
             
         // ---------- Statistiques (timeout long : GeoIP peut être lent au 1er appel) ----------
         public static async Task<GlobalStatsDto?> GetStatsAsync()

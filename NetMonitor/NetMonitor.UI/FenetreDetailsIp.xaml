@@ -4,7 +4,7 @@
         xmlns:loc="clr-namespace:MCEMonitor.Languages;assembly=MCEMonitor.Languages"
         xmlns:local="clr-namespace:NetMonitor.UI"
         Title="NetMonitor"
-        Width="660"
+        Width="760"
         SizeToContent="Height"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -266,6 +266,12 @@
                         Orientation="Horizontal"
                         HorizontalAlignment="Right"
                         Margin="20,18,20,18">
+                <Button x:Name="BoutonExporter"
+                        Content="{loc:Tr 'Exporter la fiche'}"
+                        Style="{StaticResource BoutonFiche}"
+                        Width="150" Height="32" Padding="0"
+                        Margin="0,0,8,0"
+                        Click="SurExporter" />
                 <Button x:Name="BoutonCopier"
                         Content="{loc:Tr 'Copier'}"
                         Style="{StaticResource BoutonFiche}"

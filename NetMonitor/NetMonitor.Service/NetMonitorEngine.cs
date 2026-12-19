@@ -23,6 +23,7 @@ namespace NetMonitor.Service
         private ThreatIntelService? _threatIntel;
         private TrustedScannerService? _trustedScanners;
         private GeoIpService? _geoIp;
+        private AsnInfoService? _asn;
         private EmailDigestScheduler? _emailScheduler;
         private ProcessTrustService? _processTrust;
 
@@ -402,6 +403,7 @@ namespace NetMonitor.Service
                 });
             _trustedScanners = new TrustedScannerService(settings.ScannerPatterns);
             _geoIp = new GeoIpService(settings.GeoIpProvider, settings.GeoIpEnabled, settings.ReverseDnsEnabled);
+            _asn  = new AsnInfoService();
             if (settings.EnableProcessTrust)
             {
                 _processTrust = new ProcessTrustService();
@@ -894,6 +896,9 @@ namespace NetMonitor.Service
             _geoIp?.Dispose();
             _geoIp = null;
 
+            _asn?.Dispose();
+            _asn = null;
+
             CoreLog.Write("NetMonitorEngine arrêté.");
         }
 
@@ -1267,6 +1272,12 @@ namespace NetMonitor.Service
                 new() { Nom = "Google",             Presente = _googleRanges?.IsGoogleIp(ip) == true },
                 new() { Nom = "Amazon",             Presente = _awsRanges?.IsAwsIp(ip) == true },
             };
+
+            // L'AS de l'adresse et son arbre de voisins : en cache s'il est déjà
+            // résolu, sinon résolu en arrière-plan — la fiche ne doit pas attendre
+            // RIPE Stat. Un second appel la trouve complète.
+            d.As = _asn?.TryGetCached(ip);
+            if (d.As == null) _asn?.ResolveInBackground(ip);
 
             return d;
         }

@@ -4,8 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using MCEMonitor.Languages;
 
 namespace NetMonitor.UI
@@ -19,8 +21,10 @@ namespace NetMonitor.UI
     /// </summary>
     public partial class FenetreDetailsIp : Window
     {
-        private readonly IpDetailsDto _d;
-        private readonly string _resume;
+        private IpDetailsDto _d;
+        private string _resume;
+        private DispatcherTimer? _minuteurAs;
+        private bool _asDelaiDepasse;
 
         public FenetreDetailsIp(IpDetailsDto d)
         {
@@ -47,6 +51,53 @@ namespace NetMonitor.UI
 
             Construire();
             _resume = Resume();
+            DemarrerAttenteAs();
+        }
+
+        // ─── L'AS arrive après coup ───
+
+        /// <summary>
+        /// La résolution de l'AS part côté service à la première ouverture de la
+        /// fiche : sans ce minuteur, il fallait refermer et rouvrir la popup pour
+        /// voir l'arbre. On redemande la fiche toutes les 700 ms, et la section
+        /// se pose dès que RIPE Stat a répondu — sans rien refermer.
+        /// </summary>
+        private void DemarrerAttenteAs()
+        {
+            if (_d.As != null) return;
+
+            int essais = 0;
+
+            _minuteurAs = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+            _minuteurAs.Tick += async (_, _) =>
+            {
+                essais++;
+
+                // 15 secondes par défaut (21 essais) : au-delà, RIPE Stat ne répondra
+                // plus — on l'écrit plutôt que de laisser tourner le sablier.
+                if (essais > 21)
+                {
+                    _minuteurAs?.Stop();
+                    _asDelaiDepasse = true;
+                    Construire();
+                    return;
+                }
+
+                try
+                {
+                    var frais = await NetMonitorIpcClient.GetIpDetailsAsync(_d.Ip);
+                    if (frais?.As == null) return;
+
+                    _minuteurAs?.Stop();
+                    _d = frais;
+                    _resume = Resume();
+                    Construire();
+                }
+                catch { /* on réessaiera au prochain tic */ }
+            };
+
+            Closed += (_, _) => _minuteurAs?.Stop();
+            _minuteurAs.Start();
         }
 
         // ─── Bandeau d'origine ───
@@ -160,6 +211,9 @@ namespace NetMonitor.UI
         {
             Contenu.Children.Clear();
 
+            // Réseau (AS) — en premier, juste sous le globe
+            AjouterSectionAs();
+
             // Blocage
             AjouterSection("Blocage", "\uE72E", new (string, string?)[]
             {
@@ -252,6 +306,50 @@ namespace NetMonitor.UI
             var retenues = lignes.Where(l => !string.IsNullOrWhiteSpace(l.valeur)).ToList();
             if (retenues.Count == 0) return;
 
+            AjouterEntete(titre, icone);
+
+            var grille = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+            grille.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(170) });
+            grille.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            for (int i = 0; i < retenues.Count; i++)
+            {
+                grille.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+                var libelle = new TextBlock
+                {
+                    Text = retenues[i].libelle,
+                    Foreground = Ressource("TexteSecondaire", Brushes.Gray),
+                    FontSize = 12,
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 0, 8, 3)
+                };
+                Grid.SetRow(libelle, i);
+                Grid.SetColumn(libelle, 0);
+                grille.Children.Add(libelle);
+
+                var valeur = new TextBlock
+                {
+                    Text = retenues[i].valeur,
+                    Foreground = Ressource("Texte", Brushes.White),
+                    FontSize = 12.5,
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 0, 0, 3)
+                };
+                Grid.SetRow(valeur, i);
+                Grid.SetColumn(valeur, 1);
+                grille.Children.Add(valeur);
+            }
+
+            Contenu.Children.Add(grille);
+        }
+
+        /// <summary>
+        /// Le filet et le titre d'une section — partagés par les fiches à lignes
+        /// et par l'arbre du réseau.
+        /// </summary>
+        private void AjouterEntete(string titre, string icone)
+        {
             // Un filet discret entre deux sections : la liste respire, et l'œil sait
             // où finit une rubrique. Pas de trait avant la première.
             if (Contenu.Children.Count > 0)
@@ -290,41 +388,56 @@ namespace NetMonitor.UI
             });
 
             Contenu.Children.Add(entete);
+        }
 
-            var grille = new Grid { Margin = new Thickness(0, 0, 0, 4) };
-            grille.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(170) });
-            grille.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        // ─── Le réseau (AS) et son arbre de voisins ───
 
-            for (int i = 0; i < retenues.Count; i++)
+        /// <summary>
+        /// L'AS de l'adresse et ses voisins de routage, comme la carte d'un AS
+        /// sur ipinfo : amonts à gauche, ce réseau au centre, avals à droite.
+        /// Les amonts d'un amont (les principaux seulement) sont écrits sous lui.
+        ///
+        /// Rien tant que RIPE Stat n'a pas répondu : la résolution part en
+        /// arrière-plan à la première ouverture, l'arbre apparaît à la suivante.
+        /// </summary>
+        private void AjouterSectionAs()
+        {
+            var a = _d.As;
+
+            if (a == null)
             {
-                grille.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-                var libelle = new TextBlock
+                AjouterEntete("Réseau (AS)", "\uE909");
+                Contenu.Children.Add(new TextBlock
                 {
-                    Text = retenues[i].libelle,
-                    Foreground = Ressource("TexteSecondaire", Brushes.Gray),
+                    Text = _asDelaiDepasse
+                        ? "Non déterminé — RIPE Stat n'a pas répondu."
+                        : "Résolution en cours…",
                     FontSize = 12,
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, 0, 8, 3)
-                };
-                Grid.SetRow(libelle, i);
-                Grid.SetColumn(libelle, 0);
-                grille.Children.Add(libelle);
-
-                var valeur = new TextBlock
-                {
-                    Text = retenues[i].valeur,
-                    Foreground = Ressource("Texte", Brushes.White),
-                    FontSize = 12.5,
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, 0, 0, 3)
-                };
-                Grid.SetRow(valeur, i);
-                Grid.SetColumn(valeur, 1);
-                grille.Children.Add(valeur);
+                    Foreground = Ressource("TexteSecondaire", Brushes.Gray)
+                });
+                return;
             }
 
-            Contenu.Children.Add(grille);
+            AjouterEntete("Réseau (AS)", "\uE909");
+
+            // Le dessin : des boîtes reliées par des courbes, comme la carte de
+            // connexité d'ipinfo — amonts des amonts en haut, avals en bas.
+            var arbre = new ArbreAs { Margin = new Thickness(0, 2, 0, 4) };
+            arbre.Definir(a);
+            Contenu.Children.Add(arbre);
+
+            var legende = new StringBuilder();
+            if (!string.IsNullOrWhiteSpace(a.Prefixe)) legende.Append("Préfixe " + a.Prefixe + " · ");
+            legende.Append(a.NombreAmonts + " amonts · " + a.NombreAvals + " avals · " + a.NombrePairs + " pairs");
+
+            Contenu.Children.Add(new TextBlock
+            {
+                Text = legende.ToString(),
+                FontSize = 10.5,
+                Foreground = Ressource("TexteSecondaire", Brushes.Gray),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 0, 0, 6)
+            });
         }
 
         private Brush Ressource(string cle, Brush defaut)
@@ -370,6 +483,47 @@ namespace NetMonitor.UI
             catch
             {
                 // Presse-papiers occupé par un autre programme : sans gravité.
+            }
+        }
+
+        /// <summary>
+        /// La fiche en PDF : le service la compose (même contenu que la popup,
+        /// plus la liste complète des amonts et des avals sous le graphique),
+        /// puis l'interface l'ouvre dans le lecteur PDF par défaut — comme la modale
+        /// web l'ouvre dans un onglet. C'est le lecteur qui propose l'enregistrement.
+        /// </summary>
+        private async void SurExporter(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                string? base64 = await NetMonitorIpcClient.ExportFicheIpAsync(_d.Ip);
+                if (string.IsNullOrEmpty(base64))
+                {
+                    Boite.Show(this,
+                        LanguageManager.Get("Erreur lors de la génération du PDF.") ?? "Erreur lors de la génération du PDF.",
+                        "NetMonitor", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                byte[] pdf = Convert.FromBase64String(base64);
+
+                string dossier = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "MCEMonitor", "Fiches");
+                System.IO.Directory.CreateDirectory(dossier);
+
+                string fichier = System.IO.Path.Combine(dossier,
+                    $"NetMonitor_Fiche_{_d.Ip}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
+                System.IO.File.WriteAllBytes(fichier, pdf);
+
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = fichier,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                Boite.Show(this, (LanguageManager.Get("Erreur :") ?? "Erreur :") + " " + ex.Message,
+                    "NetMonitor", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

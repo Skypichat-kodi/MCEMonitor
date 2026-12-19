@@ -238,6 +238,7 @@ namespace NetMonitor.Service.Ipc
                 case "clear-active":                HandleClearActiveIntrusions(server); break;
                 case string s when s.StartsWith("ignore-ip "): HandleIgnoreIp(s, server); break;
                 case string s when s.StartsWith("get-ip-details "): HandleGetIpDetails(s, server); break;
+                case string s when s.StartsWith("export-fiche-ip "): HandleExportFicheIp(s, server); break;
                 case "get-blocked":                 HandleGetBlockedIps(server); break;
                 case "get-audit":                   HandleGetAudit(server); break;
                 case "clear-audit":                 HandleClearAudit(server); break;
@@ -819,6 +820,26 @@ namespace NetMonitor.Service.Ipc
                 IpcResponse.Json(server, d);
             }
             catch (Exception ex) { IpcResponse.Error(server, ex.Message); }
+        }
+
+        /// <summary>
+        /// La fiche d'une adresse en PDF : même contenu que la popup, plus la liste
+        /// complète des amonts et des avals sous le graphique. Renvoyée en Base64.
+        /// </summary>
+        private void HandleExportFicheIp(string command, NamedPipeServerStream server)
+        {
+            try
+            {
+                string ip = command.Substring("export-fiche-ip ".Length).Trim();
+                var d = _engine.GetIpDetails(ip);
+                byte[] pdf = PdfFicheIp.Generate(d, Environment.MachineName);
+                IpcResponse.Raw(server, Convert.ToBase64String(pdf));
+            }
+            catch (Exception ex)
+            {
+                CoreLog.Write("Erreur HandleExportFicheIp : " + ex.Message);
+                IpcResponse.Error(server, ex.Message);
+            }
         }
 
         private void HandleGetBlockedIps(NamedPipeServerStream server)

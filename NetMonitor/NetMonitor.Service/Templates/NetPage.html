@@ -427,7 +427,7 @@
     .modal-window::-webkit-scrollbar-thumb:active { background: #4cc2ff; }
 
     /* La fiche d'IP a besoin d'un peu plus de large que les autres modales */
-    #modalIpDetails .modal-window { width: 620px; }
+    #modalIpDetails .modal-window { width: 760px; }
 
     /* La modale de la fiche : pas de bordure basse sur l'en-tête (un filet
        pleine largeur le remplace), le globe sur le fond du thème et le
@@ -492,6 +492,11 @@
     .fiche-valeur  { flex: 1; word-break: break-word; }
     .fiche-oui     { color: #4CAF50; }
     .fiche-non     { color: #888; }
+
+    /* L'arbre du réseau (AS) : un SVG dessiné par construireSectionAsIp */
+    .as-arbre-svg { display: block; }
+    .as-legende { font-size: 10.5px; color: #9aa0a6; text-align: center; margin-top: 6px; }
+    .as-attente { font-size: 12px; color: #9aa0a6; }
 
     /* ============================================================ */
     /*  Thème ROUGE : IP bloquées au pare-feu                       */
@@ -2049,6 +2054,7 @@ document.getElementById('btnReanalyzeBlocked').addEventListener('click', functio
         <div id="ipDetailsFond">
             <div class="modal-body" id="ipDetailsCorps"></div>
             <div class="modal-footer">
+                <button type="button" class="modal-btn" onclick="exporterFicheIp()">{{tr:Exporter la fiche}}</button>
                 <button type="button" class="modal-btn cancel" onclick="closeModal('modalIpDetails')">{{tr:Fermer}}</button>
             </div>
         </div>
@@ -2435,10 +2441,188 @@ function voirDetailsIp(el) {
     return false;
 }
 
+// L'arbre du réseau (AS) : des boîtes arrondies reliées par des courbes, comme
+// la carte « Connectivity » d'ipinfo — amonts des amonts en haut, avals en bas.
+// Rendu en SVG : même géométrie que le contrôle WPF ArbreAs.
+function construireSectionAsIp(a) {
+    if (!a) {
+        return '<div class="fiche-section"><h4>Réseau (AS)</h4>'
+             + '<div class="as-attente">Résolution en cours…</div></div>';
+    }
+
+    var MAX_BOITES = 4;
+    var LABEL_W = 96, GAP = 8, BOX_H = 38, GAP_COUCHE = 36, W = 700;
+
+    var amonts = (a.amonts || []).slice(0, MAX_BOITES);
+    var avals  = (a.avals  || []).slice(0, MAX_BOITES);
+
+    // Les amonts des amonts : l'union des listes de nos amonts.
+    var sous = [], vus = {}, aretes = [];
+    amonts.forEach(function (am) {
+        (am.amonts || []).forEach(function (s) {
+            if (!vus[s.asn]) { vus[s.asn] = true; sous.push(s); }
+            aretes.push([s.asn, am.asn]);
+        });
+    });
+
+    var sousAffiches = sous.slice(0, MAX_BOITES);
+
+    function boite(v) {
+        var sansNom = !v.nom || !String(v.nom).trim();
+        return { nom: sansNom ? 'AS' + v.asn : v.nom, asn: sansNom ? '' : 'AS' + v.asn, asnNum: v.asn };
+    }
+    function plus(n) { return { nom: '+' + n, asn: 'autres', asnNum: 0, plus: true }; }
+
+    var c0 = sousAffiches.map(boite);
+    if (sous.length > MAX_BOITES) c0.push(plus(sous.length - MAX_BOITES));
+
+    var c1 = amonts.map(boite);
+    if (a.nombreAmonts > amonts.length) c1.push(plus(a.nombreAmonts - amonts.length));
+
+    var centre = {
+        nom: (a.nom && String(a.nom).trim()) ? a.nom : 'AS' + a.asn,
+        asn: 'AS' + a.asn,
+        asnNum: a.asn,
+        centre: true
+    };
+    var c2 = [centre];
+
+    var c3 = avals.map(boite);
+    if (a.nombreAvals > avals.length) c3.push(plus(a.nombreAvals - avals.length));
+
+    var groupes = [];
+    if (c0.length) groupes.push({ label: 'AMONTS DES AMONTS', boites: c0 });
+    if (c1.length) groupes.push({ label: 'AMONTS', boites: c1 });
+    groupes.push({ label: 'CE RÉSEAU', boites: c2 });
+    if (c3.length) groupes.push({ label: 'AVALS', boites: c3 });
+
+    var nMax = 1;
+    groupes.forEach(function (g) { if (g.boites.length > nMax) nMax = g.boites.length; });
+
+    var dispo = W - LABEL_W;
+    var boxW = Math.min(160, (dispo - (nMax - 1) * GAP) / nMax);
+
+    var y = 0;
+    groupes.forEach(function (g) {
+        var n = g.boites.length;
+        var total = n * boxW + (n - 1) * GAP;
+        var x0 = LABEL_W + (dispo - total) / 2;
+        g.y = y;
+        g.boites.forEach(function (b, i) {
+            b.x = x0 + i * (boxW + GAP);
+            b.y = y;
+            b.l = boxW;
+        });
+        y += BOX_H + GAP_COUCHE;
+    });
+    var H = y - GAP_COUCHE;
+
+    // Les liens : amonts en bleu, avals en orange.
+    var liens = [], vusLiens = {};
+    function ajouterLien(de, vers, couleur) {
+        var cle = de.asnNum + '>' + vers.asnNum;
+        if (vusLiens[cle]) return;
+        vusLiens[cle] = true;
+        liens.push([de, vers, couleur]);
+    }
+
+    aretes.forEach(function (ar) {
+        var de = null, vers = null;
+        c0.forEach(function (b) { if (!b.plus && b.asnNum === ar[0]) de = b; });
+        c1.forEach(function (b) { if (!b.plus && b.asnNum === ar[1]) vers = b; });
+        if (de && vers) ajouterLien(de, vers, '#5A9FE6');
+    });
+    c1.forEach(function (b) { if (!b.plus) ajouterLien(b, centre, '#5A9FE6'); });
+    c3.forEach(function (b) { if (!b.plus) ajouterLien(centre, b, '#E08A4B'); });
+
+    // Une petite marge autour du contenu : sans elle, le tracé du bord des boîtes
+    // de la dernière rangée tombait pile sur le bord du viewBox et était rogné.
+    var s = '<svg viewBox="-2 -2 ' + (W + 4) + ' ' + (H + 4) + '" width="100%" style="display:block" xmlns="http://www.w3.org/2000/svg">';
+
+    liens.forEach(function (l) {
+        var x1 = l[0].x + boxW / 2, y1 = l[0].y + BOX_H;
+        var x2 = l[1].x + boxW / 2, y2 = l[1].y;
+        var dy = y2 - y1;
+        var d = 'M' + x1.toFixed(1) + ',' + y1.toFixed(1)
+              + ' C' + x1.toFixed(1) + ',' + (y1 + dy * 0.55).toFixed(1)
+              + ' ' + x2.toFixed(1) + ',' + (y2 - dy * 0.55).toFixed(1)
+              + ' ' + x2.toFixed(1) + ',' + y2.toFixed(1);
+        s += '<path d="' + d + '" fill="none" stroke="' + l[2] + '" stroke-width="1.2"/>';
+    });
+
+    function texte(x, y, taille, graisse, couleur, anchor, contenu) {
+        return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + anchor + '" '
+             + 'font-family="Segoe UI, sans-serif" font-size="' + taille + '" '
+             + (graisse ? 'font-weight="' + graisse + '" ' : '')
+             + 'fill="' + couleur + '">' + escHtmlIp(contenu) + '</text>';
+    }
+
+    groupes.forEach(function (g) {
+        // L'étiquette de la rangée, à gauche.
+        var l1 = g.label, l2 = '';
+        if (g.label === 'AMONTS DES AMONTS') { l1 = 'AMONTS DES'; l2 = 'AMONTS'; }
+        var yc = g.y + BOX_H / 2;
+        s += '<text x="0" y="' + (yc + (l2 ? -1 : 3)).toFixed(1) + '" font-family="Segoe UI, sans-serif" '
+           + 'font-size="9" font-weight="600" fill="#8F9BAB" letter-spacing="0.4">' + escHtmlIp(l1);
+        if (l2) s += '<tspan x="0" dy="10">' + escHtmlIp(l2) + '</tspan>';
+        s += '</text>';
+
+        g.boites.forEach(function (b) {
+            var fill, stroke, c1c, c2c, dash = '';
+            if (b.plus) {
+                fill = 'none'; stroke = '#5A6B7C'; c1c = c2c = '#8A9AAB'; dash = ' stroke-dasharray="3 2.5"';
+            } else if (b.centre) {
+                fill = '#1B3A5C'; stroke = '#4CC2FF'; c1c = '#FFFFFF'; c2c = '#BFD6EA';
+            } else {
+                fill = '#1F2C3C'; stroke = '#46607A'; c1c = '#E6EDF5'; c2c = '#93A7BC';
+            }
+
+            var titre = b.asn && !b.plus ? b.asn + ' ' + b.nom : b.nom;
+            s += '<g><title>' + escHtmlIp(titre) + '</title>';
+            s += '<rect x="' + b.x.toFixed(1) + '" y="' + b.y.toFixed(1) + '" width="' + b.l.toFixed(1)
+               + '" height="' + BOX_H + '" rx="5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1"' + dash + '/>';
+
+            var maxChars = Math.max(4, Math.floor((b.l - 10) / 5.8));
+            var nom = b.nom.length > maxChars ? b.nom.substr(0, maxChars - 1) + '…' : b.nom;
+            var cx = b.x + b.l / 2;
+
+            if (b.asn) {
+                s += texte(cx, b.y + 15, 11, 600, c1c, 'middle', nom);
+                s += texte(cx, b.y + 29, 9.5, 0, c2c, 'middle', b.asn);
+            } else {
+                s += texte(cx, b.y + 23, 11, 600, c1c, 'middle', nom);
+            }
+
+            s += '</g>';
+        });
+    });
+
+    s += '</svg>';
+
+    var legende = (a.prefixe ? 'Préfixe ' + a.prefixe + ' · ' : '')
+                + a.nombreAmonts + ' amonts · ' + a.nombreAvals + ' avals · ' + a.nombrePairs + ' pairs';
+
+    return '<div class="fiche-section"><h4>Réseau (AS)</h4>'
+         + '<div class="as-arbre-svg">' + s + '</div>'
+         + '<div class="as-legende">' + escHtmlIp(legende) + '</div></div>';
+}
+
+// L'IP dont la fiche est ouverte — le bouton Exporter la fiche s'en sert.
+var _ipCourante = '';
+
+function exporterFicheIp() {
+    if (!_ipCourante) return;
+    // Ouvre le PDF dans un nouvel onglet (servi « inline ») : le lecteur du
+    // navigateur l'affiche, et c'est lui qui propose l'enregistrement.
+    window.open('/ip-details-pdf?ip=' + encodeURIComponent(_ipCourante), '_blank');
+}
+
 function afficherDetailsIp(d) {
+    _ipCourante = d.ip || '';
     document.getElementById('ipDetailsTitre').textContent = 'Détail de ' + (d.ip || '');
 
-    var html = '';
+    // Réseau (AS) — en premier, juste sous le globe
+    var html = construireSectionAsIp(d.as);
     var sections = [];
 
     // Blocage
@@ -2550,6 +2734,39 @@ function afficherDetailsIp(d) {
 
     var globe = document.getElementById('globeIp');
     if (globe) centrerGlobeIp(globe, d.codePays, d.pays, severiteMax);
+
+    attendreAsIp(d);
+}
+
+// L'AS arrive après coup : la résolution RIPE Stat part quand la fiche est
+// demandée. Sans ce rafraîchissement, il fallait rouvrir la modale pour voir
+// l'arbre. On redemande la fiche toutes les 700 ms pendant 15 s, et elle se
+// redessine dès que l'AS est là.
+var _minuteurAsIp = null;
+
+function attendreAsIp(d) {
+    if (_minuteurAsIp) { clearTimeout(_minuteurAsIp); _minuteurAsIp = null; }
+    if (d.as) return;
+
+    var essais = 0;
+
+    function tic() {
+        essais++;
+        if (essais > 21) return;
+
+        fetch('/ip-details?ip=' + encodeURIComponent(d.ip))
+            .then(function (r) { return r.json(); })
+            .then(function (frais) {
+                if (frais && frais.as) {
+                    afficherDetailsIp(frais);
+                    return;
+                }
+                _minuteurAsIp = setTimeout(tic, 700);
+            })
+            .catch(function () { _minuteurAsIp = setTimeout(tic, 700); });
+    }
+
+    _minuteurAsIp = setTimeout(tic, 700);
 }
 
 // ============================================================

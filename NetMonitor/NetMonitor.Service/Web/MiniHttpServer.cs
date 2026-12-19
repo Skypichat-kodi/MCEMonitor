@@ -393,6 +393,28 @@ namespace NetMonitor.Service.Web
                         new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase });
                     SendJson(ctx, json);
                 }
+                else if (path == "/ip-details-pdf" && ctx.Request.HttpMethod == "GET")
+                {
+                    // La fiche « + » en PDF : même contenu que la modale, plus la liste
+                    // complète des amonts et des avals sous le graphique.
+                    string? ip = ctx.Request.QueryString["ip"];
+                    if (string.IsNullOrWhiteSpace(ip))
+                    {
+                        ctx.Response.StatusCode = 400;
+                        ctx.Response.Close();
+                        return;
+                    }
+
+                    var details = _engine.GetIpDetails(ip);
+                    byte[] pdf = PdfFicheIp.Generate(details, Environment.MachineName);
+
+                    ctx.Response.StatusCode = 200;
+                    ctx.Response.ContentType = "application/pdf";
+                    ctx.Response.AddHeader("Content-Disposition", $"inline; filename=NetMonitor_Fiche_{ip}_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
+                    ctx.Response.ContentLength64 = pdf.Length;
+                    ctx.Response.OutputStream.Write(pdf, 0, pdf.Length);
+                    ctx.Response.OutputStream.Close();
+                }
                 // ─── Routes destructives : POST obligatoire (pas de GET) ───
                 else if (path == "/clear-active" && ctx.Request.HttpMethod == "POST")
                 {
