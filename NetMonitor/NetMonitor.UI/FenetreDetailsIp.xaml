@@ -221,30 +221,39 @@
             <!-- Filet sous l'en-tête, sur toute la largeur -->
             <Border Grid.Row="1" Height="1" Background="{StaticResource Bordure}" />
 
-            <!-- Pays en grand à gauche, globe à droite — sur le fond du thème -->
-            <Grid Grid.Row="2" Margin="20,12,20,14">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+            <!-- Pays en grand à gauche, globe à droite — la carte du pays en fond,
+                 estompée derrière le globe -->
+            <Grid Grid.Row="2">
+                <local:CartePays x:Name="Carte" />
 
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock x:Name="TextePays"
-                               FontSize="26"
-                               FontWeight="Bold"
-                               TextWrapping="Wrap"
-                               Foreground="{StaticResource Texte}" />
-                    <TextBlock x:Name="TexteVille"
-                               FontSize="13"
-                               Foreground="{StaticResource TexteSecondaire}"
-                               TextWrapping="Wrap"
-                               Margin="0,4,0,0" />
-                </StackPanel>
+                <Grid Margin="20,12,20,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                <local:GlobePays x:Name="Globe" Grid.Column="1"
-                                 Width="190" Height="190"
-                                 Margin="12,0,0,0"
-                                 HorizontalAlignment="Right" />
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock x:Name="TextePays"
+                                   FontSize="26"
+                                   FontWeight="Bold"
+                                   TextWrapping="Wrap"
+                                   Foreground="{StaticResource Texte}" />
+                        <TextBlock x:Name="TexteVille"
+                                   FontSize="13"
+                                   Foreground="{StaticResource TexteSecondaire}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <local:GlobePays x:Name="Globe" Grid.Column="1"
+                                     Width="190" Height="190"
+                                     Margin="12,0,0,0"
+                                     HorizontalAlignment="Right">
+                        <local:GlobePays.Effect>
+                            <DropShadowEffect BlurRadius="24" ShadowDepth="14" Direction="270" Opacity="0.55" Color="Black" />
+                        </local:GlobePays.Effect>
+                    </local:GlobePays>
+                </Grid>
             </Grid>
 
             <!-- Filet sous le globe, sur toute la largeur -->
@@ -272,12 +281,6 @@
                         Width="150" Height="32" Padding="0"
                         Margin="0,0,8,0"
                         Click="SurExporter" />
-                <Button x:Name="BoutonCopier"
-                        Content="{loc:Tr 'Copier'}"
-                        Style="{StaticResource BoutonFiche}"
-                        Width="130" Height="32" Padding="0"
-                        Margin="0,0,8,0"
-                        Click="SurCopier" />
                 <Button Content="{loc:Tr 'Fermer'}"
                         Style="{StaticResource BoutonFicheAccent}"
                         Width="130" Height="32" Padding="0"

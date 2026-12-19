@@ -27,6 +27,9 @@ namespace NetMonitor.UI
         private static string _codeCible = "";
         private static string _nomCible  = "";
 
+        /// <summary>Le monde chargé, partagé avec la carte de fond (CartePays).</summary>
+        internal static List<Pays>? Monde => _monde;
+
         // Couleurs du pays cible, selon la sévérité — les mêmes tons que le fond
         // de la fiche : rouge pour du critique, orange pour un avertissement, vert
         // pour du sûr.
@@ -281,13 +284,13 @@ namespace NetMonitor.UI
         //  Les données
         // ════════════════════════════════════════════════════════════
 
-        private sealed class Anneau
+        internal sealed class Anneau
         {
             public double[] Lon = Array.Empty<double>();
             public double[] Lat = Array.Empty<double>();
         }
 
-        private sealed class Pays
+        internal sealed class Pays
         {
             public string Code = "";
             public string Nom  = "";
@@ -295,7 +298,7 @@ namespace NetMonitor.UI
             public double CentreLon, CentreLat;
         }
 
-        private static bool Correspond(Pays p, string code, string nom)
+        internal static bool Correspond(Pays p, string code, string nom)
             => (code.Length > 0 && p.Code.Equals(code, StringComparison.OrdinalIgnoreCase))
             || (nom.Length > 0 && p.Nom.Equals(nom, StringComparison.OrdinalIgnoreCase));
 

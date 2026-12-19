@@ -22,7 +22,6 @@ namespace NetMonitor.UI
     public partial class FenetreDetailsIp : Window
     {
         private IpDetailsDto _d;
-        private string _resume;
         private DispatcherTimer? _minuteurAs;
         private bool _asDelaiDepasse;
 
@@ -44,13 +43,15 @@ namespace NetMonitor.UI
                 ? (d.CodePays ?? "")
                 : $"{d.Ville} ({d.CodePays})";
 
-            Globe.CentrerSur(d.CodePays, d.Pays, PlusGrave(_d.SeveriteBloquee, _d.DerniereSeverite));
+            string severiteMax = PlusGrave(_d.SeveriteBloquee, _d.DerniereSeverite);
+
+            Globe.CentrerSur(d.CodePays, d.Pays, severiteMax);
+            Carte.Definir(d.CodePays, d.Pays, severiteMax);
 
             AppliquerFond();
             AppliquerOrigine();
 
             Construire();
-            _resume = Resume();
             DemarrerAttenteAs();
         }
 
@@ -90,7 +91,6 @@ namespace NetMonitor.UI
 
                     _minuteurAs?.Stop();
                     _d = frais;
-                    _resume = Resume();
                     Construire();
                 }
                 catch { /* on réessaiera au prochain tic */ }
@@ -445,46 +445,6 @@ namespace NetMonitor.UI
 
         private static string Date(DateTime? quand)
             => quand.HasValue ? quand.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss") : "";
-
-        // ─── Copie de la fiche ───
-
-        private string Resume()
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine($"IP : {_d.Ip}");
-
-            if (_d.EstBloquee)
-            {
-                sb.AppendLine($"Bloquée le : {Date(_d.BloqueeLe)} par {_d.BloquePar} ({_d.SeveriteBloquee})");
-                if (!string.IsNullOrWhiteSpace(_d.RaisonBlocage)) sb.AppendLine($"Raison : {_d.RaisonBlocage}");
-            }
-
-            if (_d.NombreAlertes > 0)
-                sb.AppendLine($"Alertes : {_d.NombreAlertes} (première {Date(_d.PremiereVue)}, dernière {Date(_d.DerniereVue)})");
-
-            if (_d.Tentatives > 0)
-                sb.AppendLine($"Tentatives sur l'IP bloquée : {_d.Tentatives}");
-
-            if (!string.IsNullOrWhiteSpace(_d.Fai) || !string.IsNullOrWhiteSpace(_d.Organisation))
-                sb.AppendLine($"FAI : {_d.Fai} — {_d.Organisation}");
-
-            if (!string.IsNullOrWhiteSpace(_d.Pays))
-                sb.AppendLine($"Pays : {_d.Pays} {_d.Ville}");
-
-            return sb.ToString().TrimEnd();
-        }
-
-        private void SurCopier(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                Clipboard.SetText(_resume);
-            }
-            catch
-            {
-                // Presse-papiers occupé par un autre programme : sans gravité.
-            }
-        }
 
         /// <summary>
         /// La fiche en PDF : le service la compose (même contenu que la popup,

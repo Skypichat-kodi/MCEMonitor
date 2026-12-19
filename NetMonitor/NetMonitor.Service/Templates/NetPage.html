@@ -438,7 +438,19 @@
         background: #3C3C3C;
     }
     #ipDetailsHaut {
+        position: relative;
         padding: 20px 20px 14px;
+    }
+
+    /* La carte de fond de la zone globe, dessinée derrière le pays et la sphère */
+    #carteIp {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        pointer-events: none;
     }
 
     /* Haut de la fiche : le pays en grand à gauche, le globe à droite */
@@ -446,6 +458,7 @@
         display: flex;
         align-items: center;
         gap: 14px;
+        position: relative;
     }
     .fiche-pays { flex: 1; min-width: 0; }
     .fiche-pays .nom {
@@ -463,6 +476,7 @@
         height: 190px;
         flex: none;
         display: block;
+        filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.55));
     }
 
     /* Le type d'origine, à droite dans la barre de la modale */
@@ -2715,7 +2729,8 @@ function afficherDetailsIp(d) {
         ? (d.codePays ? d.ville + ' (' + d.codePays + ')' : d.ville)
         : (d.codePays || '');
 
-    var haut = '<div class="fiche-haut">'
+    var haut = '<canvas id="carteIp"></canvas>'
+        + '<div class="fiche-haut">'
         + '<div class="fiche-pays">'
         + '<div class="nom">' + escHtmlIp(d.pays || 'Pays inconnu') + '</div>'
         + '<div class="ville">' + escHtmlIp(ville) + '</div>'
@@ -2734,6 +2749,7 @@ function afficherDetailsIp(d) {
 
     var globe = document.getElementById('globeIp');
     if (globe) centrerGlobeIp(globe, d.codePays, d.pays, severiteMax);
+    dessinerFondCarteIp(d.codePays, d.pays, severiteMax);
 
     attendreAsIp(d);
 }
@@ -3026,6 +3042,155 @@ function dessinerGlobeIp(canvas, lon0, lat0, codeCible, nomCible) {
     ctx.strokeStyle = '#394048';
     ctx.lineWidth = 2;
     ctx.stroke();
+}
+
+// La carte de fond de la zone globe : le pays dans son voisinage, en projection
+// équirectangulaire avec le facteur cos(latitude) — sans lui, la carte est
+// écrasée à plat. Estompée à gauche sous le texte ; une ombre est projetée sous
+// le globe, comme dans la popup WPF.
+function dessinerFondCarteIp(codeCible, nomCible, severite) {
+    var carte = document.getElementById('carteIp');
+    if (!carte) return;
+
+    appliquerCouleurGlobeIp(severite);
+
+    chargerMondeGlobeIp().then(function (monde) {
+        var rect = carte.getBoundingClientRect();
+        var w = rect.width, h = rect.height;
+        if (w < 10 || h < 10) return;
+
+        var dpr = window.devicePixelRatio || 1;
+        carte.width = Math.round(w * dpr);
+        carte.height = Math.round(h * dpr);
+
+        var ctx = carte.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        var code = (codeCible || '').toUpperCase();
+        var nom  = (nomCible || '').toLowerCase();
+
+        var cible = monde.find(function (p) {
+            return (code && p.code.toUpperCase() === code) || (nom && p.nom.toLowerCase() === nom);
+        });
+
+        var lonC = cible ? cible.lon : 0;
+        var latC = cible ? cible.lat : 20;
+
+        var lonSpan = 56;
+        var cosLat = Math.max(0.25, Math.cos(latC * Math.PI / 180));
+        var latSpan = lonSpan * cosLat * h / w;
+
+        var latMax = latC + latSpan / 2;
+        var latMin = latC - latSpan / 2;
+        if (latMin < -84) { latMin = -84; latMax = latMin + latSpan; }
+        if (latMax > 84)  { latMax = 84;  latMin = latMax - latSpan; }
+
+        var lonMin = lonC - lonSpan / 2;
+        var lonMax = lonMin + lonSpan;
+
+        function X(lon) { return (lon - lonMin) / lonSpan * w; }
+        function Y(lat) { return (latMax - lat) / latSpan * h; }
+
+        function rgba(hex, a) {
+            var r = parseInt(hex.substr(1, 2), 16);
+            var g = parseInt(hex.substr(3, 2), 16);
+            var b = parseInt(hex.substr(5, 2), 16);
+            return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+        }
+
+        var fondTerre  = 'rgba(255,255,255,0.15)';
+        var traitTerre = 'rgba(255,255,255,0.22)';
+        var fondCible  = rgba(_globeFondCibleIp, 0.6);
+        var traitCible = _globeTraitCibleIp;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, w, h);
+        ctx.clip();
+
+        monde.forEach(function (pays) {
+            // Boîte englobante : inutile de tracer les pays hors de la fenêtre.
+            var pMinLon = 1e9, pMaxLon = -1e9, pMinLat = 1e9, pMaxLat = -1e9;
+            pays.rings.forEach(function (r) {
+                for (var i = 0; i < r.length; i++) {
+                    if (r[i][0] < pMinLon) pMinLon = r[i][0];
+                    if (r[i][0] > pMaxLon) pMaxLon = r[i][0];
+                    if (r[i][1] < pMinLat) pMinLat = r[i][1];
+                    if (r[i][1] > pMaxLat) pMaxLat = r[i][1];
+                }
+            });
+
+            if (pMaxLon < lonMin || pMinLon > lonMax || pMaxLat < latMin || pMinLat > latMax) return;
+
+            var estCible = (code && pays.code.toUpperCase() === code)
+                        || (nom && pays.nom.toLowerCase() === nom);
+
+            ctx.beginPath();
+
+            pays.rings.forEach(function (ring) {
+                if (ring.length < 3) return;
+
+                var ouvert = false;
+
+                for (var i = 0; i < ring.length; i++) {
+                    var lon = ring[i][0], lat = ring[i][1];
+
+                    // Saut du méridien 180 : pas de trait à travers la carte.
+                    if (i > 0 && Math.abs(lon - ring[i - 1][0]) > 180) ouvert = false;
+
+                    var x = X(lon), y = Y(lat);
+
+                    if (!ouvert) { ctx.moveTo(x, y); ouvert = true; }
+                    else ctx.lineTo(x, y);
+                }
+
+                ctx.closePath();
+            });
+
+            ctx.fillStyle = estCible ? fondCible : fondTerre;
+            ctx.fill('evenodd');
+
+            ctx.strokeStyle = estCible ? traitCible : traitTerre;
+            ctx.lineWidth = estCible ? 1.2 : 0.6;
+            ctx.stroke();
+        });
+
+        // Le fondu : transparent sous le texte (à gauche), plein derrière le globe.
+        ctx.globalCompositeOperation = 'destination-in';
+        var degrade = ctx.createLinearGradient(0, 0, w, 0);
+        degrade.addColorStop(0, 'rgba(0,0,0,0)');
+        degrade.addColorStop(0.5, 'rgba(0,0,0,1)');
+        degrade.addColorStop(1, 'rgba(0,0,0,1)');
+        ctx.fillStyle = degrade;
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'source-over';
+
+        // L'ombre portée sous le globe : une ellipse sombre qui s'efface en douceur.
+        var globe = document.getElementById('globeIp');
+        if (globe) {
+            var gr = globe.getBoundingClientRect();
+            var cxG = gr.left - rect.left + gr.width / 2;
+            var cyG = gr.top - rect.top + gr.height / 2;
+
+            ctx.save();
+            ctx.translate(cxG, cyG + gr.height * 0.46);
+            ctx.scale(gr.width * 0.46, gr.height * 0.095);
+
+            var ombre = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+            ombre.addColorStop(0, 'rgba(0,0,0,0.50)');
+            ombre.addColorStop(0.75, 'rgba(0,0,0,0.25)');
+            ombre.addColorStop(1, 'rgba(0,0,0,0)');
+
+            ctx.fillStyle = ombre;
+            ctx.beginPath();
+            ctx.arc(0, 0, 1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        ctx.restore();
+    });
 }
 
 function centrerGlobeIp(canvas, codeCible, nomCible, severite) {
