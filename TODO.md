@@ -103,16 +103,6 @@ _(rien)_
     `/captures/`, `/sujets/<nom>/`, chacune avec son titre, sa description et son canonique
   - **Priorité** : 🟢 basse
 
-- [ ] **Convertir les 124 fichiers Windows-1252 en UTF-8 avec BOM**
-  - Relevé du 2026-11-25 : 116 `.cs`, 4 `.csproj`, 1 `.config`, 1 `.css`, 1 `.ps1`, 1 `.txt` ; 51 ont des
-    accents **dans des chaînes** (messages de journal, textes d interface)
-  - Le compilateur s en accommode (repli de Roslyn sur l ANSI, vérifié sur la DLL), mais deux fichiers ont
-    déjà été corrompus en `U+FFFD` de cette façon : la situation est fragile, pas saine
-  - **Méthode** : projet par projet, conversion, contrôle de l absence de `U+FFFD`, compilation, relecture
-    du diff. Les diffs sont volumineux (toutes les lignes accentuées changent), à faire à froid
-  - **Priorité** : 🟡 moyenne
-
-
 - [ ] **Traduire `de-DE` et `es-ES`** *(via Autotrad)*
   - Les deux fichiers sont vides (`{}`) ; `fr-FR` (1 192 clés) et `en-GB` (1 193 clés) sont complets
   - Autotrad remplit les JSON depuis les clés détectées dans le code (XAML, C#, HTML)
@@ -130,6 +120,33 @@ _(rien)_
 ---
 
 ## ✅ Terminé récent
+
+### Session 2026-12-19 (nuit) — le chantier Windows-1252 refermé
+
+Au relevé du 25/11 : 124 fichiers en Windows-1252. Au 19/12 : 82. Tous convertis en **UTF-8 avec
+BOM**, dossier par dossier, chacun commité après contrôle :
+
+| Dossier | Fichiers |
+|---|---|
+| AndroidClient | 5 |
+| NetMonitor | 20 |
+| RomMonitor | 15 |
+| MCEMonitorClient | 12 |
+| SystemMonitor | 11 |
+| Autotrad | 9 |
+| StopMonitor | 4 |
+| MCEMonitor.Languages, MCEMonitor.UI, WakeMonitor, racine (licence, ps1) | 5 |
+
+Méthode : décodage Windows-1252 → réécriture UTF-8 avec BOM (script `_outils`), contrôle qu'aucun
+`U+FFFD` n'apparaît, relecture du diff (accents + BOM seulement), compilation des projets touchés.
+Au total : **641 fichiers texte, 339 avec BOM, 302 UTF-8 sans BOM, 0 non-UTF-8**.
+
+Accents réparés en passant (préexistants en `U+FFFD`, retrouvés dans une version saine antérieure) :
+`RomMonitor.UI.csproj` (3), `MCEMonitorClient.Tray.csproj` (1), `SystemMonitor\Web\WebHandler.cs`
+(13, depuis `0625eeb`), `docs/assets/style.css` (12, depuis `3fd44ad`).
+
+Les trois `U+FFFD` restants sont dans `TODO-archive-2026-11.md` : ce sont des citations de l'ancien
+journal qui illustrent la corruption — laissés tels quels.
 
 ### Session 2026-12-19 (soir) — le processus d'une sortie, et WakeMonitor remis d'équerre
 

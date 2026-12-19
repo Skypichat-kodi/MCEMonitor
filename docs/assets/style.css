@@ -29,7 +29,7 @@ body {
     font-weight: 900;
     letter-spacing: 3px;
 
-    /* D�grad� holographique */
+    /* Dégradé holographique */
     background: linear-gradient(
         90deg,
         #4fc3f7,
@@ -42,7 +42,7 @@ body {
     -webkit-background-clip: text;
     color: transparent;
 
-    /* Glow �lectrique */
+    /* Glow électrique */
     text-shadow:
         0 0 8px rgba(0,170,255,0.7),
         0 0 20px rgba(0,170,255,0.5),
@@ -53,7 +53,7 @@ body {
                holoGlow 2.5s ease-in-out infinite alternate;
 }
 
-/* Animation du d�grad� (d�placement lent) */
+/* Animation du dégradé (déplacement lent) */
 @keyframes holoShift {
     0% { background-position: 0% 50%; }
     100% { background-position: 100% 50%; }
@@ -88,7 +88,7 @@ nav a:hover {
 }
 
 /* ===========================
-   HERO (banni�re derri�re le texte)
+   HERO (bannière derrière le texte)
 =========================== */
 .hero::before {
     content: "";
@@ -103,9 +103,9 @@ nav a:hover {
     background-position: center;
     background-repeat: no-repeat;
 
-    /* Flou l�ger, propre */
+    /* Flou léger, propre */
     filter: blur(4px);
-    transform: scale(1.03); /* �vite les bords visibles */
+    transform: scale(1.03); /* évite les bords visibles */
 
     z-index: 0;
 }
@@ -119,7 +119,7 @@ nav a:hover {
     overflow: hidden;
 }
 
-/* Voile noir pour lisibilit� */
+/* Voile noir pour lisibilité */
 .hero::after {
     content: "";
     position: absolute;
@@ -164,7 +164,7 @@ nav a:hover {
 }
 
 /* ===========================
-   CONTENT (avec lignes de s�paration)
+   CONTENT (avec lignes de séparation)
 =========================== */
 #content {
     padding: 40px 20px;
@@ -251,14 +251,14 @@ footer {
     text-align: center;
     padding: 20px;
 
-    /* D�grad� bleu �lectrique */
+    /* Dégradé bleu électrique */
     background: linear-gradient(
         to right,
-        #0a0f1a 0%,      /* noir bleut� */
+        #0a0f1a 0%,      /* noir bleuté */
         #003b6f 25%,     /* bleu profond */
-        #00aaff 50%,     /* bleu �lectrique */
+        #00aaff 50%,     /* bleu électrique */
         #003b6f 75%,     /* bleu profond */
-        #0a0f1a 100%     /* noir bleut� */
+        #0a0f1a 100%     /* noir bleuté */
     );
 
     border-top: 2px solid #333;
