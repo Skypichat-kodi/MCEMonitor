@@ -131,6 +131,40 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-19 — le réseau AS, la fiche en PDF, et la carte derrière le globe
+
+**L'arbre du réseau (AS) dans la fiche d'IP** (WPF et web, popup élargie à 760 px).
+`AsnInfoService` interroge RIPE Stat (gratuit, sans clé) : `prefix-overview` pour l'AS et le
+préfixe, `asn-neighbours` pour les voisins (left = amonts, right = avals, uncertain = pairs),
+`asn-neighbours` rejoué sur les 3 principaux amonts (« amonts des amonts »), noms via PeeringDB
+en un appel groupé. Cache 6 h par AS, 24 h par IP. Le 19/12, `prefix-overview` a servi une
+journée un instantané vide (`announced=false`, `asns=[]`) : repli sur `network-info` (même API,
+donne encore AS + préfixe), et plus de cache négatif (un AS = 0 restait 24 h en cache).
+
+Le dessin : `ArbreAs` en WPF (`OnRender`, comme GlobePays) et SVG en web — boîtes arrondies
+reliées par des courbes de Bézier (bleu pour les amonts, orange pour les avals), 4 boîtes par
+rangée plus une boîte « +N autres » en pointillés, étiquettes à gauche, thème clair/sombre en WPF.
+La section Réseau (AS) est la **première** de la fiche, juste sous le globe. L'AS se résout en
+arrière-plan : la fiche se rafraîchit seule (polling 700 ms, 15 s max) jusqu'à son arrivée.
+Défaut de rendu web attrapé au zoom : le `viewBox` collait au contenu et rognait le bord bas des
+boîtes — marge de 2 px ajoutée.
+
+**Le bouton « Copier » retiré** (redondant avec le PDF).
+
+**L'export PDF de la fiche** : `PdfFicheIp` (A4 paysage) — en-tête, dessin de l'arbre, puis les
+listes **Autres amonts / Autres avals** (ceux qui ne tiennent pas dans le dessin) sur deux
+colonnes, puis toutes les sections. `AsnInfoService` garde désormais tous les amonts et avals
+(plafond 200 au lieu de 8) pour ces listes. IPC `export-fiche-ip`, route web `/ip-details-pdf`
+servie en `inline` (le navigateur l'ouvre dans un onglet), bouton « Exporter la fiche » en WPF
+et dans la modale web ; côté UI, le PDF est écrit dans %TEMP%\MCEMonitor\Fiches et ouvert dans
+le lecteur par défaut.
+
+**La carte de fond derrière le globe** : `CartePays` en WPF et `dessinerFondCarteIp` en web —
+projection équirectangulaire centrée sur le pays (avec le facteur cos(latitude) pour ne plus
+écraser l'image), pays cible en couleur de sévérité, autres très pâles, fondu à gauche sous le
+texte, ombre sous le globe (ellipse en dégradé radial + DropShadow Direction 270 en WPF,
+drop-shadow CSS en web). Les polygones sont ceux de `countries.geojson` déjà chargés par le globe.
+
 ### Session 2026-12-18 (suite) — l'origine du blocage fait foi, et le sens du trafic
 
 **Le bandeau se contredisait avec la fiche.** Sur une IP bloquée dont l'origine du blocage
