@@ -191,6 +191,7 @@ namespace NetMonitor.UI
         public string?  DernierDetecteur    { get; set; }
         public string?  DerniereRaison      { get; set; }
         public bool     EstSortant          { get; set; }
+        public bool     EstReponse          { get; set; }
         public List<string>? Processus      { get; set; }
 
         // Connexion observée

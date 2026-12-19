@@ -1176,6 +1176,7 @@ namespace NetMonitor.Service
                     d.DernierDetecteur = derniere.Source;
                     d.DerniereRaison   = derniere.Message;
                     d.EstSortant       = d.EstSortant || derniere.IsOutbound;
+                    d.EstReponse       = d.EstReponse || derniere.EstReponse;
                     d.EstScannerConnu  = d.EstScannerConnu || derniere.IsKnownScanner;
 
                     d.Processus = evenements
@@ -3313,7 +3314,8 @@ namespace NetMonitor.Service
                 ProcessName = nomProcessus ?? "Network Packet",
                 ProcessPath = cheminProcessus,
                 Details = r.Details,
-                IsOutbound = evt.IsOutbound
+                IsOutbound = evt.IsOutbound,
+                EstReponse = r.EstReponse
             };
 
             AddIntrusion(intrusion);

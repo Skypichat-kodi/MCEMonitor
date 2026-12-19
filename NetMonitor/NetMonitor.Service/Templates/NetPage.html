@@ -2674,7 +2674,9 @@ function afficherDetailsIp(d) {
 
     // Connexion observée : ports et processus
     sections.push(['Connexion', [
-        ['Sens', (d.derniereVue || d.estBloquee) ? (d.estSortant ? 'Sortant' : 'Entrant') : ''],
+        ['Sens', (d.derniereVue || d.estBloquee)
+            ? (d.estSortant ? (d.estReponse ? 'Sortant — réponse à une connexion entrante' : 'Sortant') : 'Entrant')
+            : ''],
         ['Port distant', d.dernierPortDistant > 0 ? d.dernierPortDistant : ''],
         ['Port local', d.dernierPortLocal > 0 ? d.dernierPortLocal : ''],
         ['Ports distants vus', (d.portsDistants || []).join(', ')],

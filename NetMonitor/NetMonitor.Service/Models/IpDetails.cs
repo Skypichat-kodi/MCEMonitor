@@ -45,6 +45,10 @@ namespace NetMonitor.Service.Models
         public string?   DernierDetecteur   { get; set; }
         public string?   DerniereRaison     { get; set; }
         public bool      EstSortant         { get; set; }
+
+        /// <summary>Le trafic « sortant » répond en fait à une connexion entrante
+        /// (port d'écoute local) — l'initiative vient de l'extérieur.</summary>
+        public bool      EstReponse         { get; set; }
         public List<string> Processus       { get; set; } = new();
 
         // ─── Connexion observée ───

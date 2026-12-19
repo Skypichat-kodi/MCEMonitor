@@ -95,6 +95,42 @@ public static class SocketOwner
         finally { if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf); }
     }
 
+    /// <summary>
+    /// Un service écoute-t-il sur ce port TCP local ? Sert à reconnaître la réponse
+    /// d'un service (son port d'écoute) à une connexion entrante — l'initiative vient
+    /// de l'extérieur, pas de la machine.
+    /// </summary>
+    public static bool EstEnEcoute(int localPort)
+    {
+        if (localPort <= 0) return false;
+
+        IntPtr buf = IntPtr.Zero;
+
+        try
+        {
+            int taille = 0;
+            GetExtendedTcpTable(IntPtr.Zero, ref taille, false, AF_INET, TCP_TABLE_OWNER_PID_ALL, 0);
+            if (taille <= 0) return false;
+
+            buf = Marshal.AllocHGlobal(taille);
+            if (GetExtendedTcpTable(buf, ref taille, false, AF_INET, TCP_TABLE_OWNER_PID_ALL, 0) != 0)
+                return false;
+
+            int nb = Marshal.ReadInt32(buf);
+            IntPtr p = buf + 4;
+
+            for (int i = 0; i < nb; i++, p += 24)
+            {
+                if (Marshal.ReadInt32(p) != ETAT_ECOUTE) continue;
+                if (LirePort(Marshal.ReadInt32(p + 8)) == localPort) return true;
+            }
+
+            return false;
+        }
+        catch { return false; }
+        finally { if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf); }
+    }
+
     private static int TrouverUdp(int localPort)
     {
         IntPtr buf = IntPtr.Zero;

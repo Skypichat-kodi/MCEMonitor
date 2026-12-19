@@ -41,4 +41,8 @@ public sealed class DetectorResult
     public string? ProcessPath      { get; init; }
     public string? TrustReason      { get; init; }
     public bool IsPendingProcess    { get; init; }
+
+    /// <summary>Trafic sortant qui est la réponse d'un port d'écoute local à une
+    /// connexion entrante — l'initiative vient de l'extérieur, pas de la machine.</summary>
+    public bool EstReponse          { get; init; }
 }

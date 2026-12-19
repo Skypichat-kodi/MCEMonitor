@@ -46,12 +46,26 @@ public sealed class BlacklistIpDetector : IConnectionAwareDetector, IDetector
 
         if (_threatIntel.IsBlacklisted(evt.DestIp))
         {
+            // Un paquet local -> extérieur n'est pas toujours une « sortie » : sur un
+            // port d'écoute (3306 = MySQL...), c'est la réponse du service à une
+            // connexion entrante - c'est l'autre qui a demandé. Seul un SYN sans ACK
+            // initie une connexion.
+            bool tcp = evt.Protocol == TransportProtocol.Tcp;
+            bool synSeul = tcp && (evt.TcpFlags & 0x02) != 0 && (evt.TcpFlags & 0x10) == 0;
+            bool reponse = tcp && !synSeul && SocketOwner.EstEnEcoute(evt.SourcePort);
+
+            string message =
+                reponse ? $"Réponse à une connexion entrante d'une IP blacklistée : {evt.DestIp}"
+              : synSeul ? $"Connexion sortante vers une IP blacklistée : {evt.DestIp}"
+              :            $"Trafic sortant vers une IP blacklistée : {evt.DestIp}";
+
             return new DetectorResult
             {
                 IsThreat = true,
                 Severity = Severity.Critical,
-                Message = $"Trafic sortant vers une IP blacklistée : {evt.DestIp}",
-                Details = $"Port local : {evt.SourcePort} -> Port distant : {evt.DestPort}"
+                Message = message,
+                Details = $"Port local : {evt.SourcePort} -> Port distant : {evt.DestPort}",
+                EstReponse = reponse
             };
         }
         return null;

@@ -22,6 +22,10 @@ public sealed class IntrusionEvent
     public bool IsKnownScanner  { get; set; }
     public bool IsOutbound      { get; set; }
 
+    /// <summary>Trafic sortant qui répond en réalité à une connexion entrante
+    /// (port d'écoute local) : l'initiative vient de l'extérieur.</summary>
+    public bool EstReponse      { get; set; }
+
     /// <summary>Origine de l'IP (Scanner / Crawler / Bot / Microsoft / Blacklist / Whitelist).</summary>
     public IpOrigin Origin      { get; set; } = IpOrigin.Unknown;
 

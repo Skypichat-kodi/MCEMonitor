@@ -263,7 +263,11 @@ namespace NetMonitor.UI
 
             AjouterSection("Connexion", "\uE968", new (string, string?)[]
             {
-                ("Sens",          _d.DerniereVue.HasValue || _d.EstBloquee ? (_d.EstSortant ? "Sortant" : "Entrant") : null),
+                ("Sens",          _d.DerniereVue.HasValue || _d.EstBloquee
+                                      ? (_d.EstSortant
+                                            ? (_d.EstReponse ? "Sortant — réponse à une connexion entrante" : "Sortant")
+                                            : "Entrant")
+                                      : null),
                 ("Port distant",  _d.DernierPortDistant > 0 ? _d.DernierPortDistant.ToString() : null),
                 ("Port local",    _d.DernierPortLocal   > 0 ? _d.DernierPortLocal.ToString()   : null),
                 ("Ports distants vus", portsDistants),

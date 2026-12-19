@@ -149,7 +149,11 @@ namespace NetMonitor.Service
 
             Section(r, "Connexion", new (string, string?)[]
             {
-                ("Sens",              d.DerniereVue.HasValue || d.EstBloquee ? (d.EstSortant ? "Sortant" : "Entrant") : null),
+                ("Sens",              d.DerniereVue.HasValue || d.EstBloquee
+                                          ? (d.EstSortant
+                                                ? (d.EstReponse ? "Sortant — réponse à une connexion entrante" : "Sortant")
+                                                : "Entrant")
+                                          : null),
                 ("Port distant",      d.DernierPortDistant > 0 ? d.DernierPortDistant.ToString() : null),
                 ("Port local",        d.DernierPortLocal   > 0 ? d.DernierPortLocal.ToString()   : null),
                 ("Ports distants vus", portsDistants),
