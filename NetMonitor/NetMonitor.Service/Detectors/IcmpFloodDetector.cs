@@ -1,4 +1,4 @@
-using NetMonitor.Service.Models;
+ï»¿using NetMonitor.Service.Models;
 
 namespace NetMonitor.Service.Detectors;
 
@@ -34,7 +34,7 @@ public sealed class IcmpFloodDetector : IDetector
         {
             IsThreat = true,
             Severity = Severity.High,
-            Message = $"ICMP Flood détecté depuis {evt.SourceIp} " +
+            Message = $"ICMP Flood dÃ©tectÃ© depuis {evt.SourceIp} " +
                       $"({count} Echo Request en {WindowSeconds} s)",
             Details = $"Cible : {evt.DestIp}"
         };

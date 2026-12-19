@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Buffers.Binary;
 using System.Net;
 using NetMonitor.Service.Models;
@@ -13,8 +13,8 @@ namespace NetMonitor.Service.Capture
 
             var span = raw.Data.AsSpan();
             
-            // WinDivert (Layer NETWORK) fournit directement l'en-tête IP.
-            // Le premier octet contient la version (4 bits) et la longueur d'en-tête (4 bits).
+            // WinDivert (Layer NETWORK) fournit directement l'en-tÃªte IP.
+            // Le premier octet contient la version (4 bits) et la longueur d'en-tÃªte (4 bits).
             byte version = (byte)(span[0] >> 4);
 
             if (version == 4)
@@ -22,7 +22,7 @@ namespace NetMonitor.Service.Capture
                 return ParseIPv4(span, raw.Timestamp);
             }
 
-            // (IPv6 non géré pour l'instant)
+            // (IPv6 non gÃ©rÃ© pour l'instant)
             return null;
         }
 
@@ -77,7 +77,7 @@ namespace NetMonitor.Service.Capture
             evt.SourcePort = BinaryPrimitives.ReadUInt16BigEndian(udp.Slice(0, 2));
             evt.DestPort = BinaryPrimitives.ReadUInt16BigEndian(udp.Slice(2, 2));
             
-            // Si c'est du DNS (port 53), on stocke le payload pour analyse ultérieure
+            // Si c'est du DNS (port 53), on stocke le payload pour analyse ultÃ©rieure
             if (evt.SourcePort == 53 || evt.DestPort == 53)
             {
                 evt.Payload = udp.Slice(8).ToArray();

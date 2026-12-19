@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Net;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -9,8 +9,8 @@ using NetMonitor.Service.Models;
 namespace NetMonitor.Service.Detectors;
 
 /// <summary>
-/// État partagé entre détecteurs : fenêtres glissantes, caches, seuils.
-/// Éviction automatique pour éviter les fuites mémoire sur un service longue durée.
+/// Ã‰tat partagÃ© entre dÃ©tecteurs : fenÃªtres glissantes, caches, seuils.
+/// Ã‰viction automatique pour Ã©viter les fuites mÃ©moire sur un service longue durÃ©e.
 /// </summary>
 public sealed class DetectorContext
 {
@@ -29,7 +29,7 @@ public sealed class DetectorContext
         Settings = settings;
     }
 
-    // ---- PortScan : associe une IP source distante à la fenêtre de ports SYN observés ----
+    // ---- PortScan : associe une IP source distante Ã  la fenÃªtre de ports SYN observÃ©s ----
     public IReadOnlyCollection<int> RecordSynPort(string remoteIp, int port, TimeSpan window)
     {
         var w = _synPorts.GetOrAdd(remoteIp, _ => new SlidingWindow<int>(window));
@@ -46,7 +46,7 @@ public sealed class DetectorContext
         return w.Snapshot();
     }
 
-    /// <summary>À appeler périodiquement (ex : toutes les 5 min) depuis le moteur.</summary>
+    /// <summary>Ã€ appeler pÃ©riodiquement (ex : toutes les 5 min) depuis le moteur.</summary>
     public void EvictStale(TimeSpan maxAge)
     {
         var cutoff = DateTime.UtcNow - maxAge;
@@ -63,8 +63,8 @@ public sealed class DetectorContext
     }
 
     /// <summary>
-    /// Efface l'historique de détection pour une IP donnée.
-    /// Appelé quand une IP est bloquée : les détecteurs repartent de zéro.
+    /// Efface l'historique de dÃ©tection pour une IP donnÃ©e.
+    /// AppelÃ© quand une IP est bloquÃ©e : les dÃ©tecteurs repartent de zÃ©ro.
     /// </summary>
     public void ForgetIp(string ip)
     {
@@ -74,12 +74,12 @@ public sealed class DetectorContext
         _lastSeenIp.TryRemove(ip, out _);
         _lastAlertByIp.TryRemove(ip, out _);
         
-        // Note : le beaconing étant indexé par PID, on ne peut pas 
+        // Note : le beaconing Ã©tant indexÃ© par PID, on ne peut pas 
         // le purger par IP, mais le NetMonitorEngine filtrera les alertes 
-        // si l'IP est bloquée.
+        // si l'IP est bloquÃ©e.
     }
 
-    /// <summary>Retourne true si on peut émettre une alerte pour cette IP (respect d'un cooldown).</summary>
+    /// <summary>Retourne true si on peut Ã©mettre une alerte pour cette IP (respect d'un cooldown).</summary>
     public bool TryAcquireAlertSlot(string remoteIp, TimeSpan cooldown)
     {
         var now = DateTime.UtcNow;
@@ -90,7 +90,7 @@ public sealed class DetectorContext
         return true;
     }    
 
-    /// <summary>Fenêtre glissante thread-safe basée sur un timestamp par item.</summary>
+    /// <summary>FenÃªtre glissante thread-safe basÃ©e sur un timestamp par item.</summary>
     private sealed class SlidingWindow<T>
     {
         private readonly TimeSpan _window;
@@ -136,7 +136,7 @@ public sealed class DetectorContext
     }
     
     /// <summary>
-    /// Vérifie si une IP appartient à une plage ignorée (ex: réseau local).
+    /// VÃ©rifie si une IP appartient Ã  une plage ignorÃ©e (ex: rÃ©seau local).
     /// </summary>
     public bool IsIgnoredNetwork(string ip)
     {
@@ -184,8 +184,8 @@ public sealed class DetectorContext
     }
     
     /// <summary>
-    /// Retourne true si le processus est approuvé (whitelist + chemin + hash).
-    /// Utilisé par BeaconingDetector pour ignorer les processus légitimes.
+    /// Retourne true si le processus est approuvÃ© (whitelist + chemin + hash).
+    /// UtilisÃ© par BeaconingDetector pour ignorer les processus lÃ©gitimes.
     /// </summary>
     public bool IsTrustedProcess(int pid)
     {

@@ -1,4 +1,4 @@
-namespace NetMonitor.Service.Models;
+﻿namespace NetMonitor.Service.Models;
 
 public sealed class GeoInfo
 {
@@ -15,7 +15,7 @@ public sealed class GeoInfo
     public static GeoInfo Private(string ip) => new()
     {
         Ip = ip,
-        Country = "R�seau local",
+        Country = "Réseau local",
         CountryCode = "LAN",
         IsPrivate = true,
         ResolvedAt = DateTime.UtcNow

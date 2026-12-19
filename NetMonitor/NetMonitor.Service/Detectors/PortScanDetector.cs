@@ -1,4 +1,4 @@
-using NetMonitor.Service.Models;
+ï»¿using NetMonitor.Service.Models;
 
 namespace NetMonitor.Service.Detectors;
 
@@ -19,7 +19,7 @@ public sealed class PortScanDetector : IConnectionAwareDetector
 
         if (distinct < ctx.Settings.PortScanThreshold) return null;
 
-        // Anti-spam : une seule alerte par IP par fenêtre
+        // Anti-spam : une seule alerte par IP par fenÃªtre
         var cooldown = TimeSpan.FromSeconds(ctx.Settings.PortScanWindowSeconds * 2);
         if (!ctx.TryAcquireAlertSlot(ci.RemoteIp, cooldown))
             return null;
@@ -28,9 +28,9 @@ public sealed class PortScanDetector : IConnectionAwareDetector
         {
             IsThreat = true,
             Severity = Severity.High,
-            Message = $"Scan de ports détecté depuis {ci.RemoteIp} " +
+            Message = $"Scan de ports dÃ©tectÃ© depuis {ci.RemoteIp} " +
                       $"({distinct} ports en {ctx.Settings.PortScanWindowSeconds} s)",
-            Details = $"PID initiateur : {ci.Pid} ({ci.ProcessName ?? "?"}) — " +
+            Details = $"PID initiateur : {ci.Pid} ({ci.ProcessName ?? "?"}) â€” " +
                       $"ports : {string.Join(", ", ports.Distinct().OrderBy(p => p).Take(40))}"
         };
     }

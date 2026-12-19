@@ -1,4 +1,4 @@
-using NetMonitor.Service.Models;
+ï»¿using NetMonitor.Service.Models;
 
 namespace NetMonitor.Service.Detectors;
 
@@ -8,10 +8,10 @@ public sealed class SuspiciousOutboundDetector : IConnectionAwareDetector
 
     public DetectorResult? InspectConnection(ConnectionInfo ci, DetectorContext ctx)
     {
-        // On ne regarde que les connexions établies (ETW) pour identifier le processus
+        // On ne regarde que les connexions Ã©tablies (ETW) pour identifier le processus
         if (ctx.Settings.SuspiciousRemotePorts.Contains(ci.RemotePort))
         {
-            // Ignore si c'est une IP locale (pour éviter les faux positifs internes)
+            // Ignore si c'est une IP locale (pour Ã©viter les faux positifs internes)
             if (ctx.IsIgnoredNetwork(ci.RemoteIp)) return null;
 
             return new DetectorResult

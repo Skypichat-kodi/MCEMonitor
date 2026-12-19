@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -24,13 +24,13 @@ namespace NetMonitor.Service
 
         public void Start()
         {
-            CoreLog.Write("IPC Server démarrage...");
+            CoreLog.Write("IPC Server dÃ©marrage...");
             new Thread(ServerLoop) { IsBackground = true }.Start();
         }
 
         private void ServerLoop()
         {
-            CoreLog.Write("IPC : ServerLoop démarré");
+            CoreLog.Write("IPC : ServerLoop dÃ©marrÃ©");
 
             while (_running)
             {
@@ -54,7 +54,7 @@ namespace NetMonitor.Service
                     string command = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
 
                     if (!command.StartsWith("get-", StringComparison.OrdinalIgnoreCase))
-                        CoreLog.Write($"IPC : commande reçue = '{command}'");
+                        CoreLog.Write($"IPC : commande reÃ§ue = '{command}'");
 
                     var handler = new IpcCommandHandler(_engine, _settings);
                     handler.Handle(command, server);
@@ -65,24 +65,24 @@ namespace NetMonitor.Service
                 }
             }
 
-            CoreLog.Write("IPC : ServerLoop terminé");
+            CoreLog.Write("IPC : ServerLoop terminÃ©");
         }
 
         /// <summary>
-        /// Crée un NamedPipeServerStream avec une ACL qui autorise
-        /// tout utilisateur authentifié à s'y connecter.
+        /// CrÃ©e un NamedPipeServerStream avec une ACL qui autorise
+        /// tout utilisateur authentifiÃ© Ã  s'y connecter.
         /// </summary>
         private static NamedPipeServerStream CreateServerPipe()
         {
             var security = new PipeSecurity();
 
-            // Utilisateurs authentifiés : lecture/écriture
+            // Utilisateurs authentifiÃ©s : lecture/Ã©criture
             security.AddAccessRule(new PipeAccessRule(
                 new SecurityIdentifier(WellKnownSidType.AuthenticatedUserSid, null),
                 PipeAccessRights.ReadWrite | PipeAccessRights.CreateNewInstance,
                 AccessControlType.Allow));
 
-            // SYSTEM : contrôle total (par défaut, mais on s'en assure)
+            // SYSTEM : contrÃ´le total (par dÃ©faut, mais on s'en assure)
             security.AddAccessRule(new PipeAccessRule(
                 new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null),
                 PipeAccessRights.FullControl,

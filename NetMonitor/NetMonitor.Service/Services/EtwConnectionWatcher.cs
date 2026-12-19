@@ -1,4 +1,4 @@
-using Microsoft.Diagnostics.Tracing.Parsers;
+ï»¿using Microsoft.Diagnostics.Tracing.Parsers;
 using Microsoft.Diagnostics.Tracing.Session;
 using NetMonitor.Service.Capture;
 using NetMonitor.Service.Models;
@@ -7,8 +7,8 @@ namespace NetMonitor.Service.Services;
 
 /// <summary>
 /// Surveille les connexions TCP/UDP via ETW (provider noyau NetworkTCPIP).
-/// Aucune dépendance native, aucun pilote à installer.
-/// Nécessite les privilèges administrateur (ou SYSTEM).
+/// Aucune dÃ©pendance native, aucun pilote Ã  installer.
+/// NÃ©cessite les privilÃ¨ges administrateur (ou SYSTEM).
 /// </summary>
 public sealed class EtwConnectionWatcher : IDisposable
 {
@@ -25,7 +25,7 @@ public sealed class EtwConnectionWatcher : IDisposable
     {
         if (_running) return;
 
-        // Nettoyage d'une éventuelle session orpheline laissée par un crash précédent
+        // Nettoyage d'une Ã©ventuelle session orpheline laissÃ©e par un crash prÃ©cÃ©dent
         try
         {
             foreach (var name in TraceEventSession.GetActiveSessionNames())
@@ -66,7 +66,7 @@ public sealed class EtwConnectionWatcher : IDisposable
 
                 CoreLog.Debug($"[ETW] {data.saddr}:{data.sport} -> {remoteIp}:{data.dport} PID={data.ProcessID}");
 
-                // Une connexion TCP est initiée par le processus local
+                // Une connexion TCP est initiÃ©e par le processus local
                 // ? sortante si remote n'est pas local
                 bool isOutbound = true;
                 if (System.Net.IPAddress.TryParse(remoteIp, out var remoteAddr))
@@ -91,7 +91,7 @@ public sealed class EtwConnectionWatcher : IDisposable
                 var remoteIp = data.daddr?.ToString() ?? "";
                 if (IsNoise(remoteIp, data.dport)) return;
 
-                // Un paquet UDP émis est sortant si remote n'est pas local
+                // Un paquet UDP Ã©mis est sortant si remote n'est pas local
                 bool isOutbound = true;
                 if (System.Net.IPAddress.TryParse(remoteIp, out var remoteAddr))
                     isOutbound = !LocalIps.IsLocal(remoteAddr);
@@ -109,12 +109,12 @@ public sealed class EtwConnectionWatcher : IDisposable
                 });
             };
 
-            CoreLog.Info("Session ETW démarrée (NetworkTCPIP).");
-            session.Source.Process(); // bloquant jusqu'à Stop()
+            CoreLog.Info("Session ETW dÃ©marrÃ©e (NetworkTCPIP).");
+            session.Source.Process(); // bloquant jusqu'Ã  Stop()
         }
         catch (Exception ex)
         {
-            CoreLog.Error($"ETW : échec de la session — {ex.Message}");
+            CoreLog.Error($"ETW : Ã©chec de la session â€” {ex.Message}");
             _running = false;
         }
     }
@@ -138,7 +138,7 @@ public sealed class EtwConnectionWatcher : IDisposable
         try { _session?.Stop(); }
         catch (Exception ex) { CoreLog.Warn($"ETW stop : {ex.Message}"); }
 
-        // Timeout réduit pour rester dans la fenêtre ProcessExit
+        // Timeout rÃ©duit pour rester dans la fenÃªtre ProcessExit
         _processingThread?.Join(TimeSpan.FromSeconds(1));
     }
 

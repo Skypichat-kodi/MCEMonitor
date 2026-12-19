@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.IO;
 
 namespace NetMonitor.Service
@@ -14,9 +14,9 @@ namespace NetMonitor.Service
         private static readonly string LogPath = Path.Combine(LogFolder, "NetMonitor.Service.log");
 
         /// <summary>
-        /// Active les logs de diagnostic détaillés ([ETW], [PortScan], etc.).
-        /// À passer à true uniquement en debug (spamme le log).
-        /// Peut être activé via la variable d'environnement MCEMONITOR_VERBOSE=1.
+        /// Active les logs de diagnostic dÃ©taillÃ©s ([ETW], [PortScan], etc.).
+        /// Ã€ passer Ã  true uniquement en debug (spamme le log).
+        /// Peut Ãªtre activÃ© via la variable d'environnement MCEMONITOR_VERBOSE=1.
         /// </summary>
         public static bool Verbose { get; set; } =
             Environment.GetEnvironmentVariable("MCEMONITOR_VERBOSE") == "1";
@@ -32,7 +32,7 @@ namespace NetMonitor.Service
             catch { }
         }
 
-        /// <summary>Log de diagnostic : n'écrit que si Verbose=true.</summary>
+        /// <summary>Log de diagnostic : n'Ã©crit que si Verbose=true.</summary>
         public static void Debug(string message)
         {
             if (Verbose) Write(message);

@@ -1,9 +1,9 @@
-using NetMonitor.Service.Models;
+ï»¿using NetMonitor.Service.Models;
 
 namespace NetMonitor.Service.Detectors;
 
 /// <summary>
-/// Détecteur qui réagit à l'ouverture d'une connexion (TCP connect ou UDP send),
+/// DÃ©tecteur qui rÃ©agit Ã  l'ouverture d'une connexion (TCP connect ou UDP send),
 /// tel que fourni par EtwConnectionWatcher.
 /// </summary>
 public interface IConnectionAwareDetector

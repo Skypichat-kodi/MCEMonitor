@@ -1,11 +1,11 @@
-using NetMonitor.Service.Models;
+ï»¿using NetMonitor.Service.Models;
 
 namespace NetMonitor.Service.Detectors;
 
 /// <summary>
-/// Détecte des connexions périodiques régulières (C2 / beacon malware).
-/// Critère : au moins N connexions d'un même process dans la fenêtre,
-/// avec un écart-type faible entre les intervalles.
+/// DÃ©tecte des connexions pÃ©riodiques rÃ©guliÃ¨res (C2 / beacon malware).
+/// CritÃ¨re : au moins N connexions d'un mÃªme process dans la fenÃªtre,
+/// avec un Ã©cart-type faible entre les intervalles.
 /// </summary>
 public sealed class BeaconingDetector : IConnectionAwareDetector
 {
@@ -51,10 +51,10 @@ public sealed class BeaconingDetector : IConnectionAwareDetector
         {
             IsThreat = true,
             Severity = Severity.High,
-            Message = $"Comportement de type beaconing détecté : PID {ci.Pid} " +
-                      $"({ci.ProcessName ?? "?"}) — {hits.Length} connexions, " +
+            Message = $"Comportement de type beaconing dÃ©tectÃ© : PID {ci.Pid} " +
+                      $"({ci.ProcessName ?? "?"}) â€” {hits.Length} connexions, " +
                       $"intervalle moyen {mean:F1} s (jitter {jitter:P0})",
-            Details = $"Cible : {ci.RemoteIp}:{ci.RemotePort} — " +
+            Details = $"Cible : {ci.RemoteIp}:{ci.RemotePort} â€” " +
                       $"intervalles (s) : {string.Join(", ", intervals.Select(x => x.ToString("F1")))}"
         };
     }

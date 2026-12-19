@@ -1,4 +1,4 @@
-using NetMonitor.Service.Models;
+ï»¿using NetMonitor.Service.Models;
 
 namespace NetMonitor.Service;
 
@@ -14,13 +14,13 @@ public sealed class AlertManager
             Timestamp = evt.Timestamp,
             Severity = evt.Severity,
             Source = evt.Source,
-            Title = $"Intrusion détectée : {evt.Source}",
+            Title = $"Intrusion dÃ©tectÃ©e : {evt.Source}",
             Message = evt.Message,
             Details = evt.Details
         };
 
         History.Add(alert);
-        CoreLog.Warn($"[{alert.Severity}] {alert.Title} — {alert.Message}");
+        CoreLog.Warn($"[{alert.Severity}] {alert.Title} â€” {alert.Message}");
 
         try { AlertRaised?.Invoke(this, alert); }
         catch (Exception ex) { CoreLog.Error($"AlertRaised handler : {ex.Message}"); }

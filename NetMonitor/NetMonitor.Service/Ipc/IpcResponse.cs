@@ -1,4 +1,4 @@
-using System.IO.Pipes;
+ï»¿using System.IO.Pipes;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -11,8 +11,8 @@ namespace NetMonitor.Service.Ipc
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             WriteIndented = false,
-            // ? Les enums sont sérialisés en string ("High", "Critical"…)
-            // pour rester compatibles avec les DTO UI qui les déclarent en string.
+            // ? Les enums sont sÃ©rialisÃ©s en string ("High", "Critical"â€¦)
+            // pour rester compatibles avec les DTO UI qui les dÃ©clarent en string.
             Converters = { new JsonStringEnumConverter() }
         };
 

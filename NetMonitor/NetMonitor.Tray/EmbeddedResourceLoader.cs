@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
@@ -14,7 +14,7 @@ namespace NetMonitor.Tray
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool DestroyIcon(IntPtr hIcon);
 
-        /// <summary>Charge un .ico embarqué en tant qu'Icon.</summary>
+        /// <summary>Charge un .ico embarquÃ© en tant qu'Icon.</summary>
         public static Icon? LoadIcon(string name)
         {
             try
@@ -30,7 +30,7 @@ namespace NetMonitor.Tray
             }
         }
 
-        /// <summary>Charge un .png embarqué et le convertit en Icon.</summary>
+        /// <summary>Charge un .png embarquÃ© et le convertit en Icon.</summary>
         public static Icon? LoadPngAsIcon(string name)
         {
             try
@@ -49,7 +49,7 @@ namespace NetMonitor.Tray
                 finally
                 {
                     // Icon.FromHandle ne prend pas possession du handle :
-                    // il faut le libérer explicitement pour éviter une fuite GDI
+                    // il faut le libÃ©rer explicitement pour Ã©viter une fuite GDI
                     DestroyIcon(h);
                 }
             }
@@ -60,7 +60,7 @@ namespace NetMonitor.Tray
             }
         }
 
-        /// <summary>Charge un .png embarqué en tant qu'Image (pour popup).</summary>
+        /// <summary>Charge un .png embarquÃ© en tant qu'Image (pour popup).</summary>
         public static Image? LoadPngAsImage(string name)
         {
             try
@@ -79,19 +79,19 @@ namespace NetMonitor.Tray
         }
 
         /// <summary>
-        /// Charge un .wav embarqué et le copie dans un MemoryStream
-        /// (nécessaire car SoundPlayer garde le Stream ouvert pendant la lecture).
+        /// Charge un .wav embarquÃ© et le copie dans un MemoryStream
+        /// (nÃ©cessaire car SoundPlayer garde le Stream ouvert pendant la lecture).
         ///
-        /// ? Le MemoryStream n'est volontairement PAS disposé :
-        ///   - SoundPlayer n'implémente pas IDisposable
-        ///   - Il garde une référence au stream pendant toute la durée de vie du process
-        ///   - Disposer le stream prématurément provoquerait ObjectDisposedException
+        /// ? Le MemoryStream n'est volontairement PAS disposÃ© :
+        ///   - SoundPlayer n'implÃ©mente pas IDisposable
+        ///   - Il garde une rÃ©fÃ©rence au stream pendant toute la durÃ©e de vie du process
+        ///   - Disposer le stream prÃ©maturÃ©ment provoquerait ObjectDisposedException
         ///     lors du prochain PlaySync()
         ///
-        /// Impact : ~100 Ko par son × 2 sons = ~200 Ko résidents jusqu'à l'arrêt du Tray.
-        /// Négligeable pour un process de tray. Si un jour le Tray est refactoré
-        /// en process longue durée, charger les WAV dans des fichiers temp avec
-        /// SoundPlayer(string path) et cleanup à l'arrêt.
+        /// Impact : ~100 Ko par son Ã— 2 sons = ~200 Ko rÃ©sidents jusqu'Ã  l'arrÃªt du Tray.
+        /// NÃ©gligeable pour un process de tray. Si un jour le Tray est refactorÃ©
+        /// en process longue durÃ©e, charger les WAV dans des fichiers temp avec
+        /// SoundPlayer(string path) et cleanup Ã  l'arrÃªt.
         /// </summary>
         public static System.Media.SoundPlayer? LoadSound(string name)
         {

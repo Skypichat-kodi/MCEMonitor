@@ -1,4 +1,4 @@
-using NetMonitor.Service.Models;
+ï»¿using NetMonitor.Service.Models;
 
 namespace NetMonitor.Service.Detectors;
 
@@ -16,10 +16,10 @@ public sealed class SynFloodDetector : IDetector
     {
         if (evt.Protocol != TransportProtocol.Tcp) return null;
 
-        // Détection d'un SYN pur (SYN=1, ACK=0)
+        // DÃ©tection d'un SYN pur (SYN=1, ACK=0)
         if ((evt.TcpFlags & SYN) == 0 || (evt.TcpFlags & ACK) != 0) return null;
 
-        // NOUVEAU : Ignore le trafic local (pas d'alerte si ça vient du réseau interne)
+        // NOUVEAU : Ignore le trafic local (pas d'alerte si Ã§a vient du rÃ©seau interne)
         if (ctx.IsIgnoredNetwork(evt.SourceIp)) return null;
 
         // Ignore la boucle locale
@@ -28,13 +28,13 @@ public sealed class SynFloodDetector : IDetector
         var window = TimeSpan.FromSeconds(WindowSeconds);
         int count = ctx.RecordSynPacket(evt.SourceIp, window);
 
-        // Log de debug (activé avec MCEMONITOR_VERBOSE=1)
+        // Log de debug (activÃ© avec MCEMONITOR_VERBOSE=1)
         CoreLog.Debug($"[SynFlood] ip={evt.SourceIp} port={evt.DestPort} " +
                       $"flags=0x{evt.TcpFlags:X2} count={count}/{Threshold}");
 
         if (count < Threshold) return null;
 
-        // Anti-spam : une alerte par IP par fenêtre
+        // Anti-spam : une alerte par IP par fenÃªtre
         if (!ctx.TryAcquireAlertSlot($"synflood-{evt.SourceIp}", window))
             return null;
 
@@ -42,7 +42,7 @@ public sealed class SynFloodDetector : IDetector
         {
             IsThreat = true,
             Severity = Severity.High,
-            Message = $"SYN Flood détecté depuis {evt.SourceIp} " +
+            Message = $"SYN Flood dÃ©tectÃ© depuis {evt.SourceIp} " +
                       $"({count} SYN en {WindowSeconds} s)",
             Details = $"Cible : {evt.DestIp}:{evt.DestPort}"
         };

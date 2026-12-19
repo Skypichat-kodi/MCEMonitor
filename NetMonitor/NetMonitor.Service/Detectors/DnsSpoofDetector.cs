@@ -1,4 +1,4 @@
-using System.Buffers.Binary;
+ï»¿using System.Buffers.Binary;
 using NetMonitor.Service.Models;
 
 namespace NetMonitor.Service.Detectors;
@@ -11,13 +11,13 @@ public sealed class DnsSpoofDetector : IDetector
     {
         if (evt.Protocol != TransportProtocol.Udp) return null;
 
-        // Seulement les réponses DNS (source port 53)
+        // Seulement les rÃ©ponses DNS (source port 53)
         if (evt.SourcePort != 53) return null;
         if (evt.Payload == null || evt.Payload.Length < 12) return null;
 
         var span = evt.Payload.AsSpan();
 
-        // Vérifie que c'est bien une réponse (bit QR dans le byte 2)
+        // VÃ©rifie que c'est bien une rÃ©ponse (bit QR dans le byte 2)
         bool isResponse = (span[2] & 0x80) != 0;
         if (!isResponse) return null;
 
@@ -41,7 +41,7 @@ public sealed class DnsSpoofDetector : IDetector
 
         if (offset >= span.Length) return null;
 
-        // Cherche un TTL=0 dans les réponses (signature DNS poisoning)
+        // Cherche un TTL=0 dans les rÃ©ponses (signature DNS poisoning)
         for (int a = 0; a < answerCount && offset + 10 < span.Length; a++)
         {
             while (offset < span.Length)
@@ -69,7 +69,7 @@ public sealed class DnsSpoofDetector : IDetector
                 {
                     IsThreat = true,
                     Severity = Severity.Warning,  // Warning : peut avoir des faux positifs
-                    Message = $"Réponse DNS avec TTL=0 depuis {evt.SourceIp} " +
+                    Message = $"RÃ©ponse DNS avec TTL=0 depuis {evt.SourceIp} " +
                               $"(possible DNS poisoning)",
                     Details = $"Taille payload : {evt.Payload.Length} octets"
                 };

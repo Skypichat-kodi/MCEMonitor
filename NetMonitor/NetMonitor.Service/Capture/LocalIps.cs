@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -8,7 +8,7 @@ namespace NetMonitor.Service.Capture
 {
     /// <summary>
     /// Fournit la liste des IPs locales de la machine (cache 30 s).
-    /// Utilisé pour déterminer le sens d'un paquet capturé par WinDivert.
+    /// UtilisÃ© pour dÃ©terminer le sens d'un paquet capturÃ© par WinDivert.
     /// </summary>
     public static class LocalIps
     {

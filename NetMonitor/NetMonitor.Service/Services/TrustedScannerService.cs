@@ -1,4 +1,4 @@
-using System;
+Ôªøusing System;
 using System.Collections.Concurrent;
 using System.Linq;
 using System.Net;
@@ -8,8 +8,8 @@ using System.Threading.Tasks;
 namespace NetMonitor.Service.Services;
 
 /// <summary>
-/// DÈtecte les scanners de recherche sÈcuritÈ lÈgitimes (Shadowserver, Censys,
-/// Shodan, etc.) via reverse DNS. Cache 24 h pour Èviter les lookups rÈpÈtÈs.
+/// D√©tecte les scanners de recherche s√©curit√© l√©gitimes (Shadowserver, Censys,
+/// Shodan, etc.) via reverse DNS. Cache 24 h pour √©viter les lookups r√©p√©t√©s.
 /// </summary>
 public sealed class TrustedScannerService
 {
@@ -33,7 +33,7 @@ public sealed class TrustedScannerService
         return null;
     }
 
-    /// <summary>Lance la vÈrification en t‚che de fond (fire-and-forget).</summary>
+    /// <summary>Lance la v√©rification en t√¢che de fond (fire-and-forget).</summary>
     public void CheckInBackground(string ip)
     {
         if (TryGetCached(ip).HasValue) return;
@@ -59,7 +59,7 @@ public sealed class TrustedScannerService
             _cache[ip] = (isTrusted, DateTime.UtcNow);
 
             if (isTrusted)
-                CoreLog.Debug($"[SCANNER] IP {ip} identifiÈe comme scanner lÈgitime");
+                CoreLog.Debug($"[SCANNER] IP {ip} identifi√©e comme scanner l√©gitime");
 
             return isTrusted;
         }
@@ -89,13 +89,13 @@ public sealed class TrustedScannerService
     }
 
     /// <summary>
-    /// Remplace les patterns ‡ chaud (sans reconstruire le service).
-    /// AppelÈ par NetMonitorEngine.ReloadConfig() aprËs un changement de config.
+    /// Remplace les patterns √† chaud (sans reconstruire le service).
+    /// Appel√© par NetMonitorEngine.ReloadConfig() apr√®s un changement de config.
     /// </summary>
     public void UpdatePatterns(string[] patterns)
     {
         _patterns = patterns ?? Array.Empty<string>();
-        CoreLog.Info($"[SCANNER] {_patterns.Length} pattern(s) rechargÈ(s) ‡ chaud");
+        CoreLog.Info($"[SCANNER] {_patterns.Length} pattern(s) recharg√©(s) √† chaud");
     }
     
     public void Clear() => _cache.Clear();
