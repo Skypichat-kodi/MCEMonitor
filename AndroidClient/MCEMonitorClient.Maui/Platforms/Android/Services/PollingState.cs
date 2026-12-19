@@ -1,11 +1,11 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using MCEMonitorClient.Shared.Models;
 
 namespace MCEMonitorClient.Maui.Services
 {
     /// <summary>
-    /// Stocke le dernier état connu de chaque serveur, partagé entre
+    /// Stocke le dernier Ã©tat connu de chaque serveur, partagÃ© entre
     /// le Foreground Service et l'UI.
     /// </summary>
     public static class PollingState

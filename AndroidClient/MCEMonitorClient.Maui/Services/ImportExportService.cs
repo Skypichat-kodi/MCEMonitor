@@ -1,4 +1,4 @@
-using System.Text;
+ï»¿using System.Text;
 using System.Text.Json;
 using CommunityToolkit.Maui.Storage;
 using MCEMonitorClient.Shared.Models;
@@ -24,7 +24,7 @@ namespace MCEMonitorClient.Maui.Services
                     bool ok = await page.DisplayAlert(
                         "Export",
                         "Le fichier contiendra les identifiants des serveurs en clair.\n\n" +
-                        "Stockez-le en lieu sûr et ne le partagez pas.",
+                        "Stockez-le en lieu sÃ»r et ne le partagez pas.",
                         "Continuer", "Annuler");
 
                     if (!ok) return false;
@@ -52,7 +52,7 @@ namespace MCEMonitorClient.Maui.Services
             {
                 var pickResult = await FilePicker.Default.PickAsync(new PickOptions
                 {
-                    PickerTitle = "Sélectionner un fichier de configuration"
+                    PickerTitle = "SÃ©lectionner un fichier de configuration"
                 });
 
                 if (pickResult == null)
@@ -67,7 +67,7 @@ namespace MCEMonitorClient.Maui.Services
                     ?? new ServersConfig();
 
                 // Extraire les identifiants du JSON brut
-                // (les [JsonIgnore] les filtrent lors de la désérialisation)
+                // (les [JsonIgnore] les filtrent lors de la dÃ©sÃ©rialisation)
                 try
                 {
                     using var doc = JsonDocument.Parse(json);
@@ -104,7 +104,7 @@ namespace MCEMonitorClient.Maui.Services
         }
 
         // ============================================================
-        //  Sérialisation custom avec identifiants (pour l'export)
+        //  SÃ©rialisation custom avec identifiants (pour l'export)
         // ============================================================
         private static string SerializeWithCredentials(ServersConfig config)
         {

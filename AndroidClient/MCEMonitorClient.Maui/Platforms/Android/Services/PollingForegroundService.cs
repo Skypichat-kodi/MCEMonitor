@@ -1,4 +1,4 @@
-using Android.App;
+ï»¿using Android.App;
 using Android.Content;
 using Android.OS;
 using AndroidX.Core.App;
@@ -54,7 +54,7 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
 
             if (intent?.Action == ActionStop)
             {
-                global::Android.Util.Log.Info(Tag, "Arrêt du service demandé");
+                global::Android.Util.Log.Info(Tag, "ArrÃªt du service demandÃ©");
                 StopLoop();
                 StopForeground(StopForegroundFlags.Remove);
                 StopSelf();
@@ -65,7 +65,7 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
 
             if (_loopTask == null || _loopTask.IsCompleted)
             {
-                global::Android.Util.Log.Info(Tag, "Démarrage de la boucle de polling");
+                global::Android.Util.Log.Info(Tag, "DÃ©marrage de la boucle de polling");
                 _cts = new CancellationTokenSource();
                 _loopTask = Task.Run(() => LoopAsync(_cts.Token));
             }
@@ -75,7 +75,7 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
 
         private async Task LoopAsync(CancellationToken ct)
         {
-            global::Android.Util.Log.Info(Tag, "Boucle de polling démarrée");
+            global::Android.Util.Log.Info(Tag, "Boucle de polling dÃ©marrÃ©e");
 
             while (!ct.IsCancellationRequested)
             {
@@ -84,7 +84,7 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
                     var config = await _store!.LoadAsync();
 
                     global::Android.Util.Log.Info(Tag,
-                        $"Polling : {config.Servers.Count} serveur(s) configuré(s), " +
+                        $"Polling : {config.Servers.Count} serveur(s) configurÃ©(s), " +
                         $"intervalle = {config.PollIntervalSeconds}s");
 
                     foreach (var s in config.Servers)
@@ -96,17 +96,17 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
                     int interval = Math.Max(15, config.PollIntervalSeconds);
 
                     await _engine!.PollAllAsync(config, ct);
-                    // Publie l'état courant pour que l'UI puisse afficher les pastilles
+                    // Publie l'Ã©tat courant pour que l'UI puisse afficher les pastilles
                     MCEMonitorClient.Maui.Services.PollingState.Update(_engine.GetSnapshot());
 
                     global::Android.Util.Log.Info(Tag,
-                        $"Poll terminé, global={_engine.GlobalState}");
+                        $"Poll terminÃ©, global={_engine.GlobalState}");
 
                     await Task.Delay(TimeSpan.FromSeconds(interval), ct);
                 }
                 catch (TaskCanceledException)
                 {
-                    global::Android.Util.Log.Info(Tag, "Boucle annulée");
+                    global::Android.Util.Log.Info(Tag, "Boucle annulÃ©e");
                     break;
                 }
                 catch (Exception ex)
@@ -116,7 +116,7 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
                 }
             }
 
-            global::Android.Util.Log.Info(Tag, "Boucle de polling terminée");
+            global::Android.Util.Log.Info(Tag, "Boucle de polling terminÃ©e");
         }
 
         private void OnAlertReady(PollResult current, PollResult? previous,
@@ -149,7 +149,7 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
             try
             {
                 AndroidNotificationService.ShowAlert(this, alert);
-                global::Android.Util.Log.Info(Tag, "Notification d'alerte envoyée");
+                global::Android.Util.Log.Info(Tag, "Notification d'alerte envoyÃ©e");
             }
             catch (Exception ex)
             {
@@ -160,7 +160,7 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
         private void OnMediaEvent(PollResult server, MediaItem media, string eventType)
         {
             global::Android.Util.Log.Info(Tag,
-                $"Événement média : {eventType} '{media.Title}' client='{media.Client}' sur {server.ServerName}");
+                $"Ã‰vÃ©nement mÃ©dia : {eventType} '{media.Title}' client='{media.Client}' sur {server.ServerName}");
 
             var push = new PushMedia
             {
@@ -181,11 +181,11 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
             try
             {
                 AndroidNotificationService.ShowMedia(this, push);
-                global::Android.Util.Log.Info(Tag, "Notification média envoyée");
+                global::Android.Util.Log.Info(Tag, "Notification mÃ©dia envoyÃ©e");
             }
             catch (Exception ex)
             {
-                global::Android.Util.Log.Error(Tag, "Erreur notif média : " + ex);
+                global::Android.Util.Log.Error(Tag, "Erreur notif mÃ©dia : " + ex);
             }
         }
 

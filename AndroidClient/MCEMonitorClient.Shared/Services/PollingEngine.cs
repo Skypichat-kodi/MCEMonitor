@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -14,21 +14,21 @@ namespace MCEMonitorClient.Shared.Services
         private readonly Dictionary<string, PollResult> _lastResults = new();
         private readonly object _lock = new();
 
-        // --- Tracking des médias pour éviter les faux started/stopped ---
+        // --- Tracking des mÃ©dias pour Ã©viter les faux started/stopped ---
         private readonly Dictionary<string, (DateTime LastSeen, MediaItem Media)> _mediaTrack = new();
 
-        // Durée pendant laquelle un média absent est considéré comme "peut-être de retour"
+        // DurÃ©e pendant laquelle un mÃ©dia absent est considÃ©rÃ© comme "peut-Ãªtre de retour"
         private const int MediaStopGraceSeconds = 90;
 
         // --- Anti-faux-positif : compteurs ---
         private readonly Dictionary<string, int> _consecutiveFailures = new();
         private readonly Dictionary<string, int> _consecutiveSuccesses = new();
 
-        private const int OfflineThreshold = 3;    // Nombre d'échecs avant de dire "offline"
-        private const int RecoveryThreshold = 2;   // Nombre de succès avant de dire "ok"
-        private const int HttpTimeoutSeconds = 10; // Timeout HTTP allongé (10s au lieu de 8s)
+        private const int OfflineThreshold = 3;    // Nombre d'Ã©checs avant de dire "offline"
+        private const int RecoveryThreshold = 2;   // Nombre de succÃ¨s avant de dire "ok"
+        private const int HttpTimeoutSeconds = 10; // Timeout HTTP allongÃ© (10s au lieu de 8s)
 
-        // Événements pour notifier l'app
+        // Ã‰vÃ©nements pour notifier l'app
         public event Action<PollResult, PollResult?, List<ProblemItem>, List<ProblemItem>>? OnAlertReady;
         public event Action<PollResult, MediaItem, string>? OnMediaEvent;
 
@@ -42,14 +42,14 @@ namespace MCEMonitorClient.Shared.Services
 
         /// <summary>
         /// Effectue un scan complet de tous les serveurs actifs.
-        /// À appeler périodiquement (depuis un Foreground Service par ex).
+        /// Ã€ appeler pÃ©riodiquement (depuis un Foreground Service par ex).
         /// </summary>
         public async Task PollAllAsync(ServersConfig config, CancellationToken ct)
         {
             var activeServers = config.Servers.Where(s => s.Enabled).ToList();
 
-            // --- NOUVEAU : Parallélisation des requêtes ---
-            // On lance tous les pings en même temps pour ne pas attendre un serveur lent.
+            // --- NOUVEAU : ParallÃ©lisation des requÃªtes ---
+            // On lance tous les pings en mÃªme temps pour ne pas attendre un serveur lent.
             var tasks = activeServers.Select(async server =>
             {
                 ct.ThrowIfCancellationRequested();
@@ -156,7 +156,7 @@ namespace MCEMonitorClient.Shared.Services
                         result.FirstProblem = result.Problems[0].Message;
                 }
 
-                // Médias
+                // MÃ©dias
                 if (root.TryGetProperty("media", out var mediaProp)
                     && mediaProp.ValueKind == JsonValueKind.Array)
                 {
@@ -174,7 +174,7 @@ namespace MCEMonitorClient.Shared.Services
                     }
                 }
                 
-                // Last block (blocage d'IP récent remonté par NetMonitor)
+                // Last block (blocage d'IP rÃ©cent remontÃ© par NetMonitor)
                 if (root.TryGetProperty("lastBlock", out var lastBlockProp) &&
                     lastBlockProp.ValueKind == JsonValueKind.Object)
                 {
@@ -213,15 +213,15 @@ namespace MCEMonitorClient.Shared.Services
                 if (_lastResults.TryGetValue(result.ServerId, out previous))
                     stateChanged = previous.Status != result.Status;
 
-                // ----- Hystérésis : Anti-faux-positif "offline" -----
+                // ----- HystÃ©rÃ©sis : Anti-faux-positif "offline" -----
                 if (!result.Online || result.Status == "offline")
                 {
                     _consecutiveFailures.TryGetValue(result.ServerId, out int fails);
                     fails++;
                     _consecutiveFailures[result.ServerId] = fails;
-                    _consecutiveSuccesses[result.ServerId] = 0; // Reset succès
+                    _consecutiveSuccesses[result.ServerId] = 0; // Reset succÃ¨s
 
-                    // Pas encore assez d'échecs ? on garde l'ancien état
+                    // Pas encore assez d'Ã©checs ? on garde l'ancien Ã©tat
                     if (fails < OfflineThreshold && previous != null)
                     {
                         result.Status        = previous.Status;
@@ -238,9 +238,9 @@ namespace MCEMonitorClient.Shared.Services
                     _consecutiveSuccesses.TryGetValue(result.ServerId, out int succ);
                     succ++;
                     _consecutiveSuccesses[result.ServerId] = succ;
-                    _consecutiveFailures[result.ServerId] = 0; // Reset échecs
+                    _consecutiveFailures[result.ServerId] = 0; // Reset Ã©checs
 
-                    // Si on était offline, il faut 2 succès consécutifs pour revenir à "ok"
+                    // Si on Ã©tait offline, il faut 2 succÃ¨s consÃ©cutifs pour revenir Ã  "ok"
                     if (previous != null && previous.Status == "offline" && succ < RecoveryThreshold)
                     {
                         result.Status = "offline";
@@ -254,7 +254,7 @@ namespace MCEMonitorClient.Shared.Services
 
             UpdateGlobalState();
 
-            // ---- Diff des problèmes (stable, comme sur Windows) ----
+            // ---- Diff des problÃ¨mes (stable, comme sur Windows) ----
             static string KeyOf(ProblemItem p) => $"{p.Category}|{p.Target}";
 
             var resolvedProblems = new List<ProblemItem>();
@@ -282,7 +282,7 @@ namespace MCEMonitorClient.Shared.Services
             bool hasNewProblems = newProblems.Count > 0;
             bool shouldAlert = stateChanged || hasNewProblems;
 
-            // ---- Événement enrichi (utilisé à l'étape 4 par PollingForegroundService) ----
+            // ---- Ã‰vÃ©nement enrichi (utilisÃ© Ã  l'Ã©tape 4 par PollingForegroundService) ----
             if (shouldAlert && previous != null && config.NotifyOnStateChange)
             {
                 if (hasNewProblems && !stateChanged)
@@ -292,7 +292,7 @@ namespace MCEMonitorClient.Shared.Services
                 OnAlertReady?.Invoke(result, previous, resolvedProblems, newProblems);
             }
 
-            // Changement de médias
+            // Changement de mÃ©dias
             if (result.ServiceType == "MediaMonitor" && config.NotifyOnStateChange)
             {
                 DetectMediaChanges(result, previous);
@@ -316,8 +316,8 @@ namespace MCEMonitorClient.Shared.Services
             var currKeys = current.Media.Select(m => $"{current.ServerId}|{m.Key}").ToHashSet();
 
             // ---------------------------------------------------------
-            // 1) Médias présents : mise à jour du tracking
-            //    "started" uniquement si jamais vu récemment
+            // 1) MÃ©dias prÃ©sents : mise Ã  jour du tracking
+            //    "started" uniquement si jamais vu rÃ©cemment
             // ---------------------------------------------------------
             foreach (var media in current.Media)
             {
@@ -335,8 +335,8 @@ namespace MCEMonitorClient.Shared.Services
             }
 
             // ---------------------------------------------------------
-            // 2) Médias absents : on attend le délai de grâce
-            //    avant de considérer qu'ils sont vraiment terminés
+            // 2) MÃ©dias absents : on attend le dÃ©lai de grÃ¢ce
+            //    avant de considÃ©rer qu'ils sont vraiment terminÃ©s
             // ---------------------------------------------------------
             var toRemove = new List<string>();
 
@@ -344,7 +344,7 @@ namespace MCEMonitorClient.Shared.Services
             {
                 string fullKey = kvp.Key;
 
-                // On ne traite que les médias de ce serveur
+                // On ne traite que les mÃ©dias de ce serveur
                 if (!fullKey.StartsWith(current.ServerId + "|"))
                     continue;
 

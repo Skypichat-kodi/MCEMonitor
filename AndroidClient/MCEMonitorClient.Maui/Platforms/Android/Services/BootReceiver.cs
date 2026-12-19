@@ -1,4 +1,4 @@
-using Android.App;
+ï»¿using Android.App;
 using Android.Content;
 using Android.OS;
 
@@ -15,7 +15,7 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
             if (intent.Action == Intent.ActionBootCompleted ||
                 intent.Action == Intent.ActionLockedBootCompleted)
             {
-                global::Android.Util.Log.Info("MCEMonitor", "Boot reçu : démarrage du service");
+                global::Android.Util.Log.Info("MCEMonitor", "Boot reÃ§u : dÃ©marrage du service");
 
                 try
                 {
@@ -24,7 +24,7 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
                 catch (Exception ex)
                 {
                     global::Android.Util.Log.Error("MCEMonitor",
-                        "Erreur démarrage au boot : " + ex.Message);
+                        "Erreur dÃ©marrage au boot : " + ex.Message);
                 }
             }
         }
