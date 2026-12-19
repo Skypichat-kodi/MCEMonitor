@@ -103,6 +103,10 @@ namespace NetMonitor.Service
         /// </summary>
         private readonly ConcurrentDictionary<string, (IntrusionEvent Evt, DateTime Quand)> _blocageReporte = new();
 
+        // Dernière recherche du processus pour une IP déjà bloquée (une lecture de
+        // la table des sockets au plus toutes les 5 s, pas à chaque paquet).
+        private readonly ConcurrentDictionary<string, DateTime> _dernierEssaiProcessus = new();
+
         /// <summary>
         /// Délai laissé à l'enrichissement pour arriver. Au-delà, on bloque comme
         /// avant : mieux vaut une règle de pare-feu inutile qu'une IP laissée libre.
@@ -1191,7 +1195,9 @@ namespace NetMonitor.Service
                                                 .Where(p => p > 0).Distinct().OrderBy(p => p).ToList();
 
                     // Le processus qui a ouvert la dernière connexion, s'il est connu.
-                    d.Pid             = derniere.Pid;
+                    d.Pid = derniere.Pid > 0
+                        ? derniere.Pid
+                        : evenements.Select(a => a.Pid).FirstOrDefault(p => p > 0);
                     d.CheminProcessus = derniere.ProcessPath
                         ?? evenements.Select(a => a.ProcessPath)
                                      .FirstOrDefault(p => !string.IsNullOrWhiteSpace(p));
@@ -2782,6 +2788,10 @@ namespace NetMonitor.Service
                     if (blocked != null)
                     {
                         RegisterBlockedIpRetry(ci.RemoteIp, blocked.Source, blocked.BlockedAt);
+
+                        // Le processus qui a ouvert la connexion peut manquer sur l'alerte
+                        // déjà enregistrée (paquet brut vu avant l'ETW) : on la complète.
+                        CompleterProcessusAlerte(ci);
                         return;
                     }
                 }
@@ -2825,6 +2835,71 @@ namespace NetMonitor.Service
             };
 
             AddIntrusion(evt);
+        }
+
+        /// <summary>
+        /// Complète avec le processus d'une connexion ETW les alertes de la même IP
+        /// qui ne le portent pas encore — quand le paquet brut a été vu avant la
+        /// connexion, l'alerte dit « Network Packet » et le processus manque.
+        /// </summary>
+        private void CompleterProcessusAlerte(ConnectionInfo ci)
+        {
+            if (string.IsNullOrWhiteSpace(ci.RemoteIp) || ci.Pid <= 0) return;
+
+            bool modifie = false;
+            string? chemin = null;
+
+            lock (_alertsLock)
+            {
+                foreach (var a in _alerts.Concat(_activeIntrusions))
+                {
+                    if (!string.Equals(a.RemoteIp, ci.RemoteIp, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (a.Pid > 0) continue;
+
+                    chemin ??= ProcessResolver.ResolvePath(ci.Pid);
+
+                    a.Pid         = ci.Pid;
+                    a.ProcessName = ci.ProcessName;
+                    if (string.IsNullOrWhiteSpace(a.ProcessPath)) a.ProcessPath = chemin;
+                    modifie = true;
+                }
+            }
+
+            if (modifie) SaveHistory();
+        }
+
+        /// <summary>
+        /// Complète avec un processus (PID trouvé dans la table des sockets) les
+        /// alertes de cette IP qui n'en portent pas encore — « Network Packet ».
+        /// </summary>
+        private void CompleterProcessusAlerte(string ip, int pid)
+        {
+            if (string.IsNullOrWhiteSpace(ip) || pid <= 0) return;
+
+            string? nom = ProcessResolver.Resolve(pid);
+            string? chemin = ProcessResolver.ResolvePath(pid);
+
+            bool modifie = false;
+
+            lock (_alertsLock)
+            {
+                foreach (var a in _alerts.Concat(_activeIntrusions))
+                {
+                    if (!string.Equals(a.RemoteIp, ip, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (a.Pid > 0) continue;
+
+                    a.Pid         = pid;
+                    a.ProcessName = nom;
+                    if (string.IsNullOrWhiteSpace(a.ProcessPath)) a.ProcessPath = chemin;
+                    modifie = true;
+                }
+            }
+
+            if (modifie)
+            {
+                SaveHistory();
+                CoreLog.Info($"[PROCESS] {ip} : processus complété ({nom}, PID {pid})");
+            }
         }
 
         private void AddOrUpdatePendingProcess(DetectorResult r, ConnectionInfo ci)
@@ -3172,6 +3247,7 @@ namespace NetMonitor.Service
             int    localPort  = evt.IsOutbound ? evt.SourcePort : evt.DestPort;
 
             // IP distante déjà bloquée ? enregistre la tentative et ignore
+            bool dejaBloquee = false;
             lock (_alertsLock)
             {
                 if (!string.IsNullOrWhiteSpace(remoteIp))
@@ -3182,8 +3258,45 @@ namespace NetMonitor.Service
                     if (blocked != null)
                     {
                         RegisterBlockedIpRetry(remoteIp, blocked.Source, blocked.BlockedAt);
-                        return;
+                        dejaBloquee = true;
                     }
+                }
+            }
+
+            if (dejaBloquee)
+            {
+                // Les paquets suivants ne créent plus d'alerte (compteur de tentatives) :
+                // pour une sortie, on complète quand même le processus sur l'alerte déjà
+                // enregistrée si elle ne le porte pas — au plus une lecture de la table
+                // des sockets toutes les 5 s par IP.
+                if (evt.IsOutbound
+                    && (!_dernierEssaiProcessus.TryGetValue(remoteIp, out var essai)
+                        || (DateTime.UtcNow - essai).TotalSeconds >= 5))
+                {
+                    _dernierEssaiProcessus[remoteIp] = DateTime.UtcNow;
+
+                    int pidRetry = SocketOwner.TrouverPid(evt.Protocol, evt.SourceIp, localPort, remoteIp, remotePort);
+                    if (pidRetry > 0) CompleterProcessusAlerte(remoteIp, pidRetry);
+                }
+
+                return;
+            }
+
+            // Le paquet brut ne porte pas de processus. Pour une sortie, la table des
+            // sockets de Windows dit qui possède la connexion — le processus qui a
+            // initié la connexion, ou le service qui répond sur son port d'écoute.
+            int pid = 0;
+            string? nomProcessus = null;
+            string? cheminProcessus = null;
+
+            if (evt.IsOutbound)
+            {
+                pid = SocketOwner.TrouverPid(evt.Protocol, evt.SourceIp, localPort, remoteIp, remotePort);
+
+                if (pid > 0)
+                {
+                    nomProcessus    = ProcessResolver.Resolve(pid);
+                    cheminProcessus = ProcessResolver.ResolvePath(pid);
                 }
             }
 
@@ -3196,8 +3309,9 @@ namespace NetMonitor.Service
                 RemoteIp = remoteIp,
                 RemotePort = remotePort,
                 LocalPort = localPort,
-                Pid = 0,
-                ProcessName = "Network Packet",
+                Pid = pid,
+                ProcessName = nomProcessus ?? "Network Packet",
+                ProcessPath = cheminProcessus,
                 Details = r.Details,
                 IsOutbound = evt.IsOutbound
             };
