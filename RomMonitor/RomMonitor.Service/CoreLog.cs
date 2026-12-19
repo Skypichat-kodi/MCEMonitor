@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.IO;
 
 namespace RomMonitor.Service
 {
     /// <summary>
     /// Logger simple pour RomMonitor.Service.
-    /// �crit dans C:\ProgramData\MCEMonitor\Logs\RomMonitor.Service.log
+    /// Écrit dans C:\ProgramData\MCEMonitor\Logs\RomMonitor.Service.log
     /// </summary>
     public static class CoreLog
     {

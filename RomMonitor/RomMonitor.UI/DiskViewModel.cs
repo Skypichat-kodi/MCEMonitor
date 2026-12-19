@@ -1,4 +1,4 @@
-using System.Windows.Media;
+ï»¿using System.Windows.Media;
 using MCEMonitor.Languages;
 
 namespace RomMonitor.UI
@@ -11,7 +11,7 @@ namespace RomMonitor.UI
         public double TotalGo { get; set; }
         public double FreeGo { get; set; }
         public double FreePercent { get; set; }
-        // Seuils chargés depuis RomMonitor.config (mis à jour par MainWindow à chaque refresh)
+        // Seuils chargÃ©s depuis RomMonitor.config (mis Ã  jour par MainWindow Ã  chaque refresh)
         public static int WarnPercent { get; set; } = 15;
         public static int CriticalPercent { get; set; } = 5;
         public static int WarnGo { get; set; } = 10;
@@ -24,7 +24,7 @@ namespace RomMonitor.UI
         public string FreeGoText => $"{FreeGo:F1} Go";
         public string FreePercentText => $"{FreePercent:F1} %";
 
-        // Brushes (mises à jour par UpdateBrushes)
+        // Brushes (mises Ã  jour par UpdateBrushes)
         public Brush StatusBrush { get; set; } = new SolidColorBrush(Color.FromRgb(76, 194, 255));
         public Brush SmartBadgeBrush { get; set; } = new SolidColorBrush(Color.FromRgb(120, 120, 120));
 
@@ -35,7 +35,7 @@ namespace RomMonitor.UI
         public string SmartReason { get; set; } = "";    // ? AJOUTER CETTE LIGNE
 
         public string SmartReasonText => 
-            string.IsNullOrWhiteSpace(SmartReason) ? LanguageManager.Get("Aucun problème détecté") ?? "Aucun problème détecté" : SmartReason;
+            string.IsNullOrWhiteSpace(SmartReason) ? LanguageManager.Get("Aucun problÃ¨me dÃ©tectÃ©") ?? "Aucun problÃ¨me dÃ©tectÃ©" : SmartReason;
         
         public int? SmartTemperature { get; set; }
         public int? SmartPowerOnHours { get; set; }
@@ -44,11 +44,11 @@ namespace RomMonitor.UI
         public string SmartStatusText => SmartAvailable ? SmartStatus : "N/A";
 
         // ------------------------------------------------------------
-        //  Mise à jour des couleurs
+        //  Mise Ã  jour des couleurs
         // ------------------------------------------------------------
         public void UpdateBrushes()
         {
-            // Priorité : Critical d'abord (le plus grave), puis Warning
+            // PrioritÃ© : Critical d'abord (le plus grave), puis Warning
             bool isCritical = FreePercent < CriticalPercent || FreeGo < CriticalGo;
             bool isWarning  = FreePercent < WarnPercent     || FreeGo < WarnGo;
 
@@ -59,7 +59,7 @@ namespace RomMonitor.UI
             else
                 StatusBrush = new SolidColorBrush(Color.FromRgb(108, 203, 95));  // vert
 
-            // Badge SMART (inchangé)
+            // Badge SMART (inchangÃ©)
             SmartBadgeBrush = SmartStatus switch
             {
                 "OK"       => new SolidColorBrush(Color.FromRgb(108, 203, 95)),
@@ -69,9 +69,9 @@ namespace RomMonitor.UI
             };
         }
         
-        // Texte de la température
+        // Texte de la tempÃ©rature
         public string TemperatureText => SmartTemperature.HasValue 
-            ? $"{SmartTemperature}°C" 
+            ? $"{SmartTemperature}Â°C" 
             : "N/A";
 
         // Texte des heures de fonctionnement
@@ -79,7 +79,7 @@ namespace RomMonitor.UI
             ? SmartPowerOnHours.Value.ToString("N0") + " h"
             : "N/A";
             
-        // Couleur selon la température
+        // Couleur selon la tempÃ©rature
         public Brush TemperatureBrush
         {
             get

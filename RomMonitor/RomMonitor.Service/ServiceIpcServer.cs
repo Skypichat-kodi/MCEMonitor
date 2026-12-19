@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.IO.Pipes;
 using System.Text;
 using System.Threading;
@@ -21,13 +21,13 @@ namespace RomMonitor.Service
 
         public void Start()
         {
-            CoreLog.Write("IPC Server démarrage...");
+            CoreLog.Write("IPC Server dÃ©marrage...");
             new Thread(ServerLoop) { IsBackground = true }.Start();
         }
 
         private void ServerLoop()
         {
-            CoreLog.Write("IPC : ServerLoop démarré");
+            CoreLog.Write("IPC : ServerLoop dÃ©marrÃ©");
 
             while (_running)
             {
@@ -41,7 +41,7 @@ namespace RomMonitor.Service
                         PipeOptions.None
                     );
 
-                    // (logs IPC supprimés car trop bruyants)
+                    // (logs IPC supprimÃ©s car trop bruyants)
                     server.WaitForConnection();
 
                     // Lecture brute
@@ -58,7 +58,7 @@ namespace RomMonitor.Service
 
                     if (bytesRead == 0)
                     {
-                        CoreLog.Write("IPC : client déconnecté sans commande");
+                        CoreLog.Write("IPC : client dÃ©connectÃ© sans commande");
                         continue;
                     }
 
@@ -67,7 +67,7 @@ namespace RomMonitor.Service
                     // On ne log PAS les commandes de polling (get-*), trop bruyantes
                     if (!command.StartsWith("get-", StringComparison.OrdinalIgnoreCase))
                     {
-                        CoreLog.Write($"IPC : commande reçue = '{command}'");
+                        CoreLog.Write($"IPC : commande reÃ§ue = '{command}'");
                     }
 
                     var handler = new IpcCommandHandler(_engine, _settings);
@@ -75,7 +75,7 @@ namespace RomMonitor.Service
 
                     if (!command.StartsWith("get-", StringComparison.OrdinalIgnoreCase))
                     {
-                        CoreLog.Write("IPC : commande traitée");
+                        CoreLog.Write("IPC : commande traitÃ©e");
                     }
                 }
                 catch (Exception ex)
@@ -84,7 +84,7 @@ namespace RomMonitor.Service
                 }
             }
 
-            CoreLog.Write("IPC : ServerLoop terminé");
+            CoreLog.Write("IPC : ServerLoop terminÃ©");
         }
 
         public void Stop() => _running = false;

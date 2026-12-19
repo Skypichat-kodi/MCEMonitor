@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows.Media;
 
 namespace RomMonitor.UI
@@ -19,7 +19,7 @@ namespace RomMonitor.UI
         public string EmailText => EmailSent ? "[M]" : "";
 
         // ------------------------------------------------------------
-        //  Mise � jour des couleurs
+        //  Mise à jour des couleurs
         // ------------------------------------------------------------
         public void UpdateBrushes()
         {

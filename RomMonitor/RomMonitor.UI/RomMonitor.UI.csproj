@@ -24,14 +24,14 @@
     <ProjectReference Include="..\..\MCEMonitor.Languages\MCEMonitor.Languages.csproj" />
   </ItemGroup>
 
-  <!-- Assets (ic�ne application) -->
+  <!-- Assets (icône application) -->
   <ItemGroup>
     <Content Include="Assets\RomMonitor.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
 
-  <!-- ?? Images et ic�nes embarqu�es dans l'assembly (WPF Resource) -->
+  <!-- ?? Images et icônes embarquées dans l'assembly (WPF Resource) -->
   <ItemGroup>
     <Resource Include="Resources\Icons\*.png" />
     <Resource Include="Resources\Images\*.png" />

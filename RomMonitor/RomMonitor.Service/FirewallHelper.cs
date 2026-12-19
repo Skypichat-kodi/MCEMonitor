@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Diagnostics;
 using System.Text;
 using System.Threading.Tasks;
@@ -9,26 +9,26 @@ namespace RomMonitor.Service
     {
         private const string RuleName = "RomMonitorWebPort";
 
-        private const int NETSH_TIMEOUT_MS = 15000;   // netsh peut être lent (GPO, antivirus…)
+        private const int NETSH_TIMEOUT_MS = 15000;   // netsh peut Ãªtre lent (GPO, antivirusâ€¦)
 
         /// <summary>
-        /// Met à jour la règle pare-feu pour le port spécifié.
-        /// Supprime l'ancienne règle puis ajoute la nouvelle.
+        /// Met Ã  jour la rÃ¨gle pare-feu pour le port spÃ©cifiÃ©.
+        /// Supprime l'ancienne rÃ¨gle puis ajoute la nouvelle.
         /// </summary>
         public static void UpdateFirewallRule(int port)
         {
             ExecuteNetsh($"advfirewall firewall delete rule name=\"{RuleName}\"");
             ExecuteNetsh($"advfirewall firewall add rule name=\"{RuleName}\" dir=in action=allow protocol=TCP localport={port}");
-            CoreLog.Write($"Firewall : règle mise à jour pour port {port}");
+            CoreLog.Write($"Firewall : rÃ¨gle mise Ã  jour pour port {port}");
         }
 
         /// <summary>
-        /// Supprime la règle pare-feu.
+        /// Supprime la rÃ¨gle pare-feu.
         /// </summary>
         public static void RemoveRule()
         {
             ExecuteNetsh($"advfirewall firewall delete rule name=\"{RuleName}\"");
-            CoreLog.Write("Firewall : règle supprimée");
+            CoreLog.Write("Firewall : rÃ¨gle supprimÃ©e");
         }
 
         private static void ExecuteNetsh(string args)
@@ -55,9 +55,9 @@ namespace RomMonitor.Service
                 }
 
                 // ?? CRITIQUE : lire stdout ET stderr, sinon le buffer du pipe
-                // se remplit et netsh se bloque en écriture ? WaitForExit expire
-                // systématiquement (5 s perdus par règle) et le process devient
-                // orphelin (jamais tué).
+                // se remplit et netsh se bloque en Ã©criture ? WaitForExit expire
+                // systÃ©matiquement (5 s perdus par rÃ¨gle) et le process devient
+                // orphelin (jamais tuÃ©).
                 Task<string> stdoutTask = p.StandardOutput.ReadToEndAsync();
                 Task<string> stderrTask = p.StandardError.ReadToEndAsync();
 
@@ -83,7 +83,7 @@ namespace RomMonitor.Service
         }
 
         // ============================================================
-        //  Utilitaire : lecture sûre d'une Task<string> déjà terminée
+        //  Utilitaire : lecture sÃ»re d'une Task<string> dÃ©jÃ  terminÃ©e
         // ============================================================
         private static string SafeResult(Task<string> t)
         {

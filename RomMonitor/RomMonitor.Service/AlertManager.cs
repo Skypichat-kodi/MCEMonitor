@@ -1,11 +1,11 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace RomMonitor.Service
 {
     /// <summary>
-    /// Gère les alertes : anti-spam, ajout, récupération.
+    /// GÃ¨re les alertes : anti-spam, ajout, rÃ©cupÃ©ration.
     /// </summary>
     public class AlertManager
     {
@@ -19,7 +19,7 @@ namespace RomMonitor.Service
         }
 
         /// <summary>
-        /// Vérifie si on peut envoyer une alerte (anti-spam).
+        /// VÃ©rifie si on peut envoyer une alerte (anti-spam).
         /// </summary>
         public bool CanSendAlert(AlertType type, string target)
         {

@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Management;
@@ -165,11 +165,11 @@ namespace RomMonitor.Service
         }
 
         // ------------------------------------------------------------------
-        //  Helpers — Extraction robuste via Regex
+        //  Helpers â€” Extraction robuste via Regex
         // ------------------------------------------------------------------
         private static string ExtractDeviceId(string wmiPath)
         {
-            // Gère "DeviceID=..." ET "DeviceID = ..." (avec espaces)
+            // GÃ¨re "DeviceID=..." ET "DeviceID = ..." (avec espaces)
             var match = Regex.Match(wmiPath, @"DeviceID\s*=\s*""([^""]+)""");
             return match.Success ? match.Groups[1].Value : "";
         }

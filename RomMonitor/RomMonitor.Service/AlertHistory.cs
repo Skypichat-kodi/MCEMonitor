@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -7,7 +7,7 @@ using System.Text.Json;
 namespace RomMonitor.Service
 {
     /// <summary>
-    /// Historique des alertes, persisté en JSON.
+    /// Historique des alertes, persistÃ© en JSON.
     /// </summary>
     public class AlertHistory
     {
@@ -35,7 +35,7 @@ namespace RomMonitor.Service
         }
 
         /// <summary>
-        /// Vide l'historique (fichier + mémoire).
+        /// Vide l'historique (fichier + mÃ©moire).
         /// </summary>
         public void Clear()
         {
@@ -45,10 +45,10 @@ namespace RomMonitor.Service
 
                 Directory.CreateDirectory(Folder);
 
-                // Écrire un fichier vide (array JSON vide)
+                // Ã‰crire un fichier vide (array JSON vide)
                 File.WriteAllText(FilePath, "[]");
 
-                CoreLog.Write("Historique des alertes purgé");
+                CoreLog.Write("Historique des alertes purgÃ©");
             }
             catch (Exception ex)
             {

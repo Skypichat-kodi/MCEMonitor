@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -18,8 +18,8 @@ namespace RomMonitor.Service
         private static string _smartctlPath = "";
         private const int SmartctlTimeoutMs = 15000;   // 15 secondes par disque
 
-        // ? NOUVEAU : mémorise le dernier nombre de disques vu
-        // pour ne pas spammer le log résumé à chaque tick.
+        // ? NOUVEAU : mÃ©morise le dernier nombre de disques vu
+        // pour ne pas spammer le log rÃ©sumÃ© Ã  chaque tick.
         private static int _lastDiskCount = -1;
 
         // ------------------------------------------------------------------
@@ -39,7 +39,7 @@ namespace RomMonitor.Service
         }
 
         // ------------------------------------------------------------------
-        //  Point d'entrée : récupère les infos SMART de tous les disques
+        //  Point d'entrÃ©e : rÃ©cupÃ¨re les infos SMART de tous les disques
         // ------------------------------------------------------------------
         public static Dictionary<string, SmartInfo> GetAllSmartInfo()
         {
@@ -60,11 +60,11 @@ namespace RomMonitor.Service
 
                 if (devices.Count == 0)
                 {
-                    CoreLog.Write("SMART : aucun device détecté");
+                    CoreLog.Write("SMART : aucun device dÃ©tectÃ©");
                     return result;
                 }
 
-                // 2. Lire le SMART de chaque device (silencieux si non supporté)
+                // 2. Lire le SMART de chaque device (silencieux si non supportÃ©)
                 foreach (var device in devices)
                 {
                     try
@@ -79,7 +79,7 @@ namespace RomMonitor.Service
 
                             result[key] = info;
 
-                            // ? MODIFIÉ : on ne log en clair QUE si le disque n'est pas OK
+                            // ? MODIFIÃ‰ : on ne log en clair QUE si le disque n'est pas OK
                             if (!string.Equals(info.Status, "OK", StringComparison.OrdinalIgnoreCase))
                             {
                                 CoreLog.Write($"SMART : {device} - {info.Model} | S/N {info.Serial} | {info.Status} ({info.StatusReason})");
@@ -96,8 +96,8 @@ namespace RomMonitor.Service
                     }
                 }
 
-                // ? MODIFIÉ : Résumé loggué UNIQUEMENT si le nombre de disques a changé
-                // Évite de spammer "SMART : 9 disque(s)..." à chaque tick.
+                // ? MODIFIÃ‰ : RÃ©sumÃ© logguÃ© UNIQUEMENT si le nombre de disques a changÃ©
+                // Ã‰vite de spammer "SMART : 9 disque(s)..." Ã  chaque tick.
                 if (result.Count != _lastDiskCount)
                 {
                     _lastDiskCount = result.Count;
@@ -149,7 +149,7 @@ namespace RomMonitor.Service
                 string json = SafeResult(outTask);
                 string err  = SafeResult(errTask);
 
-                // ? MODIFIÉ : stderr passe en Debug (bruit smartctl)
+                // ? MODIFIÃ‰ : stderr passe en Debug (bruit smartctl)
                 if (!string.IsNullOrWhiteSpace(err))
                     CoreLog.Debug($"SMART : stderr --scan : {err.Trim()}");
 
@@ -212,7 +212,7 @@ namespace RomMonitor.Service
             string json = SafeResult(outTask);
             string err  = SafeResult(errTask);
 
-            // ? MODIFIÉ : stderr par device passe en Debug (bruit smartctl)
+            // ? MODIFIÃ‰ : stderr par device passe en Debug (bruit smartctl)
             if (!string.IsNullOrWhiteSpace(err))
                 CoreLog.Debug($"SMART : stderr {device} : {err.Trim()}");
 
@@ -240,11 +240,11 @@ namespace RomMonitor.Service
                     info.EstSsd = true;
             }
 
-            // --- Identité ---
+            // --- IdentitÃ© ---
             if (root.TryGetProperty("model_name", out var modelEl))
                 info.Model = modelEl.GetString() ?? "";
 
-            // Vitesse de rotation : 0 signifie mémoire flash.
+            // Vitesse de rotation : 0 signifie mÃ©moire flash.
             if (root.TryGetProperty("rotation_rate", out var rotEl) &&
                 rotEl.ValueKind == JsonValueKind.Number &&
                 rotEl.GetInt32() == 0)
@@ -258,7 +258,7 @@ namespace RomMonitor.Service
             if (root.TryGetProperty("firmware_version", out var fwEl))
                 info.Firmware = fwEl.GetString() ?? "";
 
-            // --- Capacité (en Go) ---
+            // --- CapacitÃ© (en Go) ---
             if (root.TryGetProperty("user_capacity", out var capEl) &&
                 capEl.TryGetProperty("bytes", out var capBytesEl))
             {
@@ -283,7 +283,7 @@ namespace RomMonitor.Service
                 info.Passed = passedEl.GetBoolean();
             }
 
-            // --- Température ---
+            // --- TempÃ©rature ---
             if (root.TryGetProperty("temperature", out var tempEl) &&
                 tempEl.TryGetProperty("current", out var tempCurrentEl))
             {
@@ -361,10 +361,10 @@ namespace RomMonitor.Service
             else if (info.PendingSectors.HasValue && info.PendingSectors.Value > 0)
             {
                 // Sur un disque dur, un secteur en attente annonce une surface qui se
-                // dégrade : rouge. Sur un SSD, l attribut 197 est souvent absent ou
-                // fantaisiste, et une coupure de courant suffit à marquer en attente
-                // les secteurs en cours d écriture. On le signale alors en orange,
-                // sauf si le verdict global échoue ou qu un secteur a été réalloué.
+                // dÃ©grade : rouge. Sur un SSD, l attribut 197 est souvent absent ou
+                // fantaisiste, et une coupure de courant suffit Ã  marquer en attente
+                // les secteurs en cours d Ã©criture. On le signale alors en orange,
+                // sauf si le verdict global Ã©choue ou qu un secteur a Ã©tÃ© rÃ©allouÃ©.
                 bool ssdSansAntecedent = info.EstSsd
                                          && info.Passed
                                          && (info.ReallocatedSectors ?? 0) == 0;
@@ -382,29 +382,29 @@ namespace RomMonitor.Service
             else if (info.Temperature.HasValue && info.Temperature.Value >= 70)
             {
                 info.Status = "Critical";
-                info.StatusReason = $"Température critique : {info.Temperature.Value}°C";
+                info.StatusReason = $"TempÃ©rature critique : {info.Temperature.Value}Â°C";
             }
             else if (info.ReallocatedSectors.HasValue && info.ReallocatedSectors.Value > 0)
             {
                 info.Status = "Warning";
-                info.StatusReason = $"{info.ReallocatedSectors.Value} secteurs réalloués";
+                info.StatusReason = $"{info.ReallocatedSectors.Value} secteurs rÃ©allouÃ©s";
             }
             else if (info.MediaErrors.HasValue && info.MediaErrors.Value > 0)
             {
                 info.Status = "Warning";
-                info.StatusReason = $"{info.MediaErrors.Value} erreurs média";
+                info.StatusReason = $"{info.MediaErrors.Value} erreurs mÃ©dia";
             }
             else if (info.Temperature.HasValue && info.Temperature.Value >= 55)
             {
                 info.Status = "Warning";
-                info.StatusReason = $"Température élevée : {info.Temperature.Value}°C";
+                info.StatusReason = $"TempÃ©rature Ã©levÃ©e : {info.Temperature.Value}Â°C";
             }
 
             return info;
         }
 
         // ------------------------------------------------------------------
-        //  Utilitaire : lecture sûre d'une Task<string> déjà terminée
+        //  Utilitaire : lecture sÃ»re d'une Task<string> dÃ©jÃ  terminÃ©e
         // ------------------------------------------------------------------
         private static string SafeResult(Task<string> t)
         {

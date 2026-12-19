@@ -1,7 +1,7 @@
-namespace RomMonitor.Service
+﻿namespace RomMonitor.Service
 {
     /// <summary>
-    /// Informations sur un disque (espace + sant�).
+    /// Informations sur un disque (espace + santé).
     /// </summary>
     public class DiskInfo
     {
