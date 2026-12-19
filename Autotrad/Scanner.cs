@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -18,9 +18,9 @@ namespace Autotrad
                 return results;
 
             // ---------------------------------------------------------
-            //  Détection d'encodage
-            //  ?? File.ReadAllLines fait DÉJÀ la conversion ? pas de
-            //     double conversion nécessaire (bug corrigé)
+            //  DÃ©tection d'encodage
+            //  ?? File.ReadAllLines fait DÃ‰JÃ€ la conversion ? pas de
+            //     double conversion nÃ©cessaire (bug corrigÃ©)
             // ---------------------------------------------------------
             Encoding enc = Utils.DetectEncoding(path);
             string[] lines = File.ReadAllLines(path, enc);
@@ -78,7 +78,7 @@ namespace Autotrad
         }
 
         // =========================================================
-        //  CONSTRUCTION D'UN RÉSULTAT UNIFIÉ
+        //  CONSTRUCTION D'UN RÃ‰SULTAT UNIFIÃ‰
         // =========================================================
         private static ScanResult BuildResult(
             string path,

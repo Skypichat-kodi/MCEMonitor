@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Text;
 using System.Windows.Forms;
 
@@ -13,7 +13,7 @@ namespace Autotrad
 
             ApplicationConfiguration.Initialize();
 
-            // ?? Handler global d'exceptions non gérées
+            // ?? Handler global d'exceptions non gÃ©rÃ©es
             Application.ThreadException += (s, e) =>
             {
                 LogCrash("ThreadException", e.Exception);
@@ -35,7 +35,7 @@ namespace Autotrad
         }
 
         // ============================================================
-        //  Log de crash (fichier à côté de l'exe)
+        //  Log de crash (fichier Ã  cÃ´tÃ© de l'exe)
         // ============================================================
         private static void LogCrash(string source, Exception? ex)
         {

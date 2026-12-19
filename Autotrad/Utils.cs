@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.IO;
 using System.Text;
 
@@ -7,7 +7,7 @@ namespace Autotrad
     public static class Utils
     {
         // ---------------------------------------------------------
-        //  DÉTECTION D'ENCODAGE
+        //  DÃ‰TECTION D'ENCODAGE
         // ---------------------------------------------------------
         public static Encoding DetectEncoding(string path)
         {
@@ -55,7 +55,7 @@ namespace Autotrad
             }
             catch
             {
-                // En cas d'erreur, on part sur UTF-8 par défaut
+                // En cas d'erreur, on part sur UTF-8 par dÃ©faut
                 return new UTF8Encoding(false);
             }
         }

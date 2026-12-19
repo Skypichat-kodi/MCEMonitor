@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
 namespace Autotrad
@@ -6,7 +6,7 @@ namespace Autotrad
     public static class XamlParser
     {
         // ---------------------------------------------------------
-        //  1) {loc:Tr 'clé'} ou {loc:Tr "clé"}
+        //  1) {loc:Tr 'clÃ©'} ou {loc:Tr "clÃ©"}
         // ---------------------------------------------------------
         private static readonly Regex _regexLocTr =
             new Regex(
@@ -14,7 +14,7 @@ namespace Autotrad
                 RegexOptions.Compiled);
 
         // ---------------------------------------------------------
-        //  2) Binding 'clé' ... Lang
+        //  2) Binding 'clÃ©' ... Lang
         // ---------------------------------------------------------
         private static readonly Regex _regexBindingLang =
             new Regex(
@@ -36,7 +36,7 @@ namespace Autotrad
                     continue;
 
                 // =========================================================
-                //  1) {loc:Tr 'clé'} — TOUTES les occurrences
+                //  1) {loc:Tr 'clÃ©'} â€” TOUTES les occurrences
                 // =========================================================
                 foreach (Match m in _regexLocTr.Matches(line))
                 {
@@ -55,7 +55,7 @@ namespace Autotrad
                 }
 
                 // =========================================================
-                //  2) Binding 'clé' ... Lang
+                //  2) Binding 'clÃ©' ... Lang
                 // =========================================================
                 var mBind = _regexBindingLang.Match(line);
                 if (mBind.Success)
@@ -80,7 +80,7 @@ namespace Autotrad
     }
 
     // =========================================================
-    //  Entrée XAML (résultat d'un parsing)
+    //  EntrÃ©e XAML (rÃ©sultat d'un parsing)
     // =========================================================
     public class XamlEntry
     {

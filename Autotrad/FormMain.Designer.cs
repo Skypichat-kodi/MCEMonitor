@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -9,7 +9,7 @@ namespace Autotrad
         private System.ComponentModel.IContainer components = null;
 
         // ============================================================
-        //  COULEURS (thème Win11 Dark)
+        //  COULEURS (thÃ¨me Win11 Dark)
         // ============================================================
         private static readonly Color C_Bg        = Color.FromArgb(30, 30, 30);    // fond form
         private static readonly Color C_Bar       = Color.FromArgb(45, 45, 48);    // panneaux
@@ -17,11 +17,11 @@ namespace Autotrad
         private static readonly Color C_Border    = Color.FromArgb(60, 60, 60);    // bordures
         private static readonly Color C_Text      = Color.FromArgb(229, 229, 229); // texte
         private static readonly Color C_TextDim   = Color.FromArgb(180, 180, 180); // texte secondaire
-        private static readonly Color C_Accent    = Color.FromArgb(76, 194, 255);  // bleu électrique
+        private static readonly Color C_Accent    = Color.FromArgb(76, 194, 255);  // bleu Ã©lectrique
         private static readonly Color C_Hover     = Color.FromArgb(58, 58, 61);    // hover
 
         // ============================================================
-        //  CONTRÔLES
+        //  CONTRÃ”LES
         // ============================================================
 
         // Barre du haut (actions)
@@ -43,7 +43,7 @@ namespace Autotrad
         // Tableau principal
         private DataGridView dataGridView1;
 
-        // Aperçu
+        // AperÃ§u
         private Panel previewPanel;
         private Label lblPreview;
         private TextBox txtPreview;
@@ -62,7 +62,7 @@ namespace Autotrad
         }
 
         // ============================================================
-        //  CRÉATION D'UN BOUTON STYLE FLAT DARK
+        //  CRÃ‰ATION D'UN BOUTON STYLE FLAT DARK
         // ============================================================
         private Button MakeButton(string text, int width = 0, int height = 32)
         {
@@ -92,7 +92,7 @@ namespace Autotrad
         }
 
         // ============================================================
-        //  CRÉATION D'UN TEXTBOX STYLE DARK
+        //  CRÃ‰ATION D'UN TEXTBOX STYLE DARK
         // ============================================================
         private TextBox MakeTextBox(int width = 200)
         {
@@ -149,7 +149,7 @@ namespace Autotrad
                 ForeColor = C_TextDim,
                 Font = new Font("Segoe UI", 9F),
                 Location = new Point(340, 20),
-                Text = "Dossier langues : (non défini)"
+                Text = "Dossier langues : (non dÃ©fini)"
             };
 
             this.btnChangeLangFolder = MakeButton("Changer", 80);
@@ -177,7 +177,7 @@ namespace Autotrad
             };
             this.cmbLang.Items.AddRange(new object[]
             {
-                "Français (fr-FR)",
+                "FranÃ§ais (fr-FR)",
                 "Anglais (en-GB)",
                 "Allemand (de-DE)",
                 "Espagnol (es-ES)"
@@ -209,12 +209,12 @@ namespace Autotrad
                 ForeColor = C_TextDim,
                 Font = new Font("Segoe UI", 9F),
                 Location = new Point(12, 18),
-                Text = "Clé API :"
+                Text = "ClÃ© API :"
             };
 
             this.lnkApiKey = new LinkLabel
             {
-                Text = "Obtenir une clé",
+                Text = "Obtenir une clÃ©",
                 AutoSize = true,
                 Location = new Point(80, 32),
                 Font = new Font("Segoe UI", 8F, FontStyle.Underline),
@@ -248,7 +248,7 @@ namespace Autotrad
                 Font = new Font("Segoe UI", 9F)
             };
 
-            this.btnSaveApiKey = MakeButton("Sauvegarder la clé", 160);
+            this.btnSaveApiKey = MakeButton("Sauvegarder la clÃ©", 160);
             this.btnSaveApiKey.Location = new Point(1000, 12);
             this.btnSaveApiKey.Click += new EventHandler(this.btnSaveApiKey_Click);
 
@@ -288,21 +288,21 @@ namespace Autotrad
             this.dataGridView1.DefaultCellStyle.Font = new Font("Segoe UI", 9F);
             this.dataGridView1.DefaultCellStyle.Padding = new Padding(4, 2, 4, 2);
 
-            // Lignes alternées
+            // Lignes alternÃ©es
             this.dataGridView1.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(32, 32, 34);
 
-            // En-têtes
+            // En-tÃªtes
             this.dataGridView1.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(45, 45, 48);
             this.dataGridView1.ColumnHeadersDefaultCellStyle.ForeColor = C_Text;
             this.dataGridView1.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             this.dataGridView1.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(45, 45, 48);
 
-            // Événements
+            // Ã‰vÃ©nements
             this.dataGridView1.CellDoubleClick += new DataGridViewCellEventHandler(this.dataGridView1_CellDoubleClick);
             this.dataGridView1.RowPrePaint += new DataGridViewRowPrePaintEventHandler(this.dataGridView1_RowPrePaint);
 
             // ========================================================
-            //  APERÇU
+            //  APERÃ‡U
             // ========================================================
             this.previewPanel = new Panel
             {
@@ -318,7 +318,7 @@ namespace Autotrad
                 ForeColor = C_TextDim,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Location = new Point(12, 8),
-                Text = "Aperçu :"
+                Text = "AperÃ§u :"
             };
 
             this.txtPreview = new TextBox
@@ -356,7 +356,7 @@ namespace Autotrad
                 ForeColor = C_TextDim,
                 Font = new Font("Segoe UI", 9F),
                 Location = new Point(12, 12),
-                Text = "Prêt."
+                Text = "PrÃªt."
             };
 
             this.btnApply = MakeButton("Appliquer", 140, 28);
@@ -372,9 +372,9 @@ namespace Autotrad
             this.statusPanel.Controls.Add(this.btnApply);
 
             // ========================================================
-            //  AJOUT DES CONTRÔLES (ordre = empilement Dock)
+            //  AJOUT DES CONTRÃ”LES (ordre = empilement Dock)
             // ========================================================
-            // Pour Dock : le DERNIER ajouté est le plus proche du bord.
+            // Pour Dock : le DERNIER ajoutÃ© est le plus proche du bord.
             this.Controls.Add(this.dataGridView1);   // Fill
             this.Controls.Add(this.previewPanel);    // Bottom (au-dessus du status)
             this.Controls.Add(this.statusPanel);     // Bottom (tout en bas)

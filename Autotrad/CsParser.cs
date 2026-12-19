@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
@@ -7,7 +7,7 @@ namespace Autotrad
     public static class CsParser
     {
         // ---------------------------------------------------------
-        //  1) Détection LanguageManager.Get("clé")
+        //  1) DÃ©tection LanguageManager.Get("clÃ©")
         // ---------------------------------------------------------
         private static readonly Regex _regexKey =
             new Regex(
@@ -15,7 +15,7 @@ namespace Autotrad
                 RegexOptions.Compiled);
 
         // ---------------------------------------------------------
-        //  2) Détection des TR : {{tr:clé}}
+        //  2) DÃ©tection des TR : {{tr:clÃ©}}
         // ---------------------------------------------------------
         private static readonly Regex _regexTr =
             new Regex(
@@ -37,7 +37,7 @@ namespace Autotrad
                     continue;
 
                 // =========================================================
-                //  1) LanguageManager.Get("clé") — TOUTES les occurrences
+                //  1) LanguageManager.Get("clÃ©") â€” TOUTES les occurrences
                 // =========================================================
                 foreach (Match m in _regexKey.Matches(line))
                 {
@@ -56,7 +56,7 @@ namespace Autotrad
                 }
 
                 // =========================================================
-                //  2) {{tr:clé}} — TOUTES les occurrences
+                //  2) {{tr:clÃ©}} â€” TOUTES les occurrences
                 // =========================================================
                 foreach (Match tr in _regexTr.Matches(line))
                 {
@@ -80,7 +80,7 @@ namespace Autotrad
     }
 
     // =========================================================
-    //  Entrée C# (résultat d'un parsing)
+    //  EntrÃ©e C# (rÃ©sultat d'un parsing)
     // =========================================================
     public class CsEntry
     {

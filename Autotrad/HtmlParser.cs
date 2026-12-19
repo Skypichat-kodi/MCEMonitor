@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
 namespace Autotrad
@@ -6,7 +6,7 @@ namespace Autotrad
     public static class HtmlParser
     {
         // ---------------------------------------------------------
-        //  Détection stricte : {{tr:clé}}
+        //  DÃ©tection stricte : {{tr:clÃ©}}
         // ---------------------------------------------------------
         private static readonly Regex _regexTr =
             new Regex(
@@ -28,7 +28,7 @@ namespace Autotrad
                     continue;
 
                 // =========================================================
-                //  {{tr:clé}} — TOUTES les occurrences
+                //  {{tr:clÃ©}} â€” TOUTES les occurrences
                 // =========================================================
                 foreach (Match m in _regexTr.Matches(line))
                 {

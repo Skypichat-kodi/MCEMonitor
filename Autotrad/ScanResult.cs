@@ -1,21 +1,21 @@
-using System;
+ï»¿using System;
 using System.IO;
 
 namespace Autotrad
 {
     /// <summary>
-    /// Représente une entrée trouvée par le scanner.
-    /// Chaque ligne analysée (C#, XAML ou HTML) devient un ScanResult.
+    /// ReprÃ©sente une entrÃ©e trouvÃ©e par le scanner.
+    /// Chaque ligne analysÃ©e (C#, XAML ou HTML) devient un ScanResult.
     /// </summary>
     public class ScanResult
     {
         /// <summary>
-        /// Chemin complet du fichier scanné.
+        /// Chemin complet du fichier scannÃ©.
         /// </summary>
         public string FilePath { get; set; } = "";
 
         /// <summary>
-        /// Nom du fichier (sans le chemin). Utilisé en mode dossier.
+        /// Nom du fichier (sans le chemin). UtilisÃ© en mode dossier.
         /// </summary>
         public string FileName
         {
@@ -36,43 +36,43 @@ namespace Autotrad
         }
 
         /// <summary>
-        /// Numéro de ligne où la clé a été trouvée.
+        /// NumÃ©ro de ligne oÃ¹ la clÃ© a Ã©tÃ© trouvÃ©e.
         /// </summary>
         public int LineNumber { get; set; }
 
         /// <summary>
-        /// Ligne complète du fichier source (pour l'aperçu).
+        /// Ligne complÃ¨te du fichier source (pour l'aperÃ§u).
         /// </summary>
         public string FullLine { get; set; } = "";
 
         /// <summary>
-        /// Clé de traduction (ex: "Fichier", "Aucun rapport envoyé").
+        /// ClÃ© de traduction (ex: "Fichier", "Aucun rapport envoyÃ©").
         /// </summary>
         public string Key { get; set; } = "";
 
         /// <summary>
-        /// Texte source détecté (souvent identique à Key).
+        /// Texte source dÃ©tectÃ© (souvent identique Ã  Key).
         /// </summary>
         public string Text { get; set; } = "";
 
         /// <summary>
-        /// Aperçu affiché dans la colonne "Aperçu" du tableau.
+        /// AperÃ§u affichÃ© dans la colonne "AperÃ§u" du tableau.
         /// </summary>
         public string Preview { get; set; } = "";
 
         /// <summary>
-        /// Valeur JSON associée à la clé (affichée dans la colonne "Traduction JSON").
-        /// Vide si la clé n'existe pas encore dans le JSON.
+        /// Valeur JSON associÃ©e Ã  la clÃ© (affichÃ©e dans la colonne "Traduction JSON").
+        /// Vide si la clÃ© n'existe pas encore dans le JSON.
         /// </summary>
         public string JsonValue { get; set; } = "";
 
         /// <summary>
-        /// True si la clé existe déjà dans le JSON (traduite).
+        /// True si la clÃ© existe dÃ©jÃ  dans le JSON (traduite).
         /// </summary>
         public bool IsTranslated { get; set; }
 
         /// <summary>
-        /// True si la clé est absente du JSON (à traduire).
+        /// True si la clÃ© est absente du JSON (Ã  traduire).
         /// </summary>
         public bool IsMissingKey { get; set; }
     }
