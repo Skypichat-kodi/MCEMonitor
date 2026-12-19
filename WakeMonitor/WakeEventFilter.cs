@@ -1,11 +1,11 @@
-using System;
+ï»¿using System;
 using System.Diagnostics.Eventing.Reader;
 
 namespace WakeMonitor
 {
     public static class WakeEventFilter
     {
-        // Vérifie si l'événement est un vrai réveil Power-Troubleshooter
+        // VÃ©rifie si l'Ã©vÃ©nement est un vrai rÃ©veil Power-Troubleshooter
         public static bool IsRealWakeEvent()
         {
             try
@@ -30,51 +30,16 @@ namespace WakeMonitor
             }
         }
 
-        // Détection d'une tentative WOL (suspecte ou autorisée)
+        // DÃ©tection d'une tentative WOL : Windows ne nomme pas la source du rÃ©veil
         public static bool IsWolAttempt()
         {
             try
             {
                 var wake = WakeEventReader.GetLastWakeInfo();
 
-                // MAC locale
-                string localMac = NetworkInfo.GetActiveMac();
-
-                // IP source via ARP
-                string wolIp = WolIpDetector.GetWolSourceIp(localMac);
-
-                // MAC source via ARP
-                string wolMac = ArpResolver.GetMacFromIp(wolIp);
-
-                if (!string.IsNullOrWhiteSpace(wolMac))
-                    wolMac = wolMac.Replace("-", ":").ToUpper();
-
-                // Vérifie whitelist
-                var opt = WakeMonitorSettings.Load();
-                bool isAllowed = opt.AllowedWolMacs.Contains(wolMac);
-
-                // Si MAC autorisée ? ce n'est PAS suspect
-                if (isAllowed)
-                    return true; // C'est bien un WOL, mais autorisé
-
-                // Détection WOL classique
-                bool networkSource =
-                    wake.Cause.Contains("Ethernet", StringComparison.OrdinalIgnoreCase) ||
-                    wake.Cause.Contains("Network", StringComparison.OrdinalIgnoreCase) ||
-                    wake.Cause.Contains("PCI", StringComparison.OrdinalIgnoreCase) ||
-                    wake.Cause.Contains("Inconnu", StringComparison.OrdinalIgnoreCase) ||
-                    wake.Cause.Contains("Unknown", StringComparison.OrdinalIgnoreCase);
-
-                bool uptimeTooShort =
-                    TimeSpan.FromMilliseconds(Environment.TickCount64) < TimeSpan.FromSeconds(30);
-
-                bool invalidSleep =
-                    wake.SleepTime > DateTime.Now ||
-                    wake.SleepTime == DateTime.MinValue;
-
-                bool notRealWake = !IsRealWakeEvent();
-
-                return networkSource && (uptimeTooShort || invalidSleep || notRealWake);
+                return wake.WakeSourceType == 0
+                    && string.IsNullOrWhiteSpace(wake.WakeSourceText)
+                    && string.IsNullOrWhiteSpace(wake.WakeTimerOwner);
             }
             catch
             {
@@ -82,7 +47,5 @@ namespace WakeMonitor
             }
         }
     }
-
-    // Récupère la MAC depuis une IP via ARP
 }
 

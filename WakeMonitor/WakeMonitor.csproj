@@ -22,7 +22,6 @@
     <PackageReference Include="MimeKit" Version="4.16.0" />
     <PackageReference Include="System.Diagnostics.EventLog" Version="8.0.1" />
     <PackageReference Include="System.Management" Version="8.0.0" />
-    <PackageReference Include="TaskScheduler" Version="2.12.2" />
     <EmbeddedResource Include="Assets\MCEMonitor.png" />
     <Reference Include="System.Management" />
     <None Include="WakeMonitor.config">

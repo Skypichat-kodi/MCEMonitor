@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Collections.Generic;
 
@@ -6,7 +6,7 @@ namespace WakeMonitor
 {
     public class WakeMonitorSettings
     {
-        // Options toujours actives (plus de config)
+        // Options de l'onglet WakeMonitor (WakeMonitor.config)
         public bool IncludePublicIP { get; set; } = true;
         public bool IncludeLocalIP { get; set; } = true;
         public bool IncludeMAC { get; set; } = true;
@@ -24,6 +24,34 @@ namespace WakeMonitor
             Directory.CreateDirectory(dir);
 
             var settings = new WakeMonitorSettings();
+
+            // Les cases de l'onglet WakeMonitor — Inclure IP publique, locale, MAC, USB,
+            // cause, durée. Sans fichier, tout est inclus (valeurs par défaut).
+            string configFile = Path.Combine(dir, "WakeMonitor.config");
+
+            if (File.Exists(configFile))
+            {
+                foreach (var ligne in File.ReadAllLines(configFile))
+                {
+                    if (string.IsNullOrWhiteSpace(ligne) || ligne.TrimStart().StartsWith("#")) continue;
+
+                    var parties = ligne.Split('=', 2);
+                    if (parties.Length != 2) continue;
+
+                    string cle = parties[0].Trim();
+                    bool valeur = parties[1].Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
+
+                    switch (cle)
+                    {
+                        case "IncludePublicIP": settings.IncludePublicIP = valeur; break;
+                        case "IncludeLocalIP":  settings.IncludeLocalIP  = valeur; break;
+                        case "IncludeMAC":      settings.IncludeMAC      = valeur; break;
+                        case "IncludeUSB":      settings.IncludeUSB      = valeur; break;
+                        case "IncludeCause":    settings.IncludeCause    = valeur; break;
+                        case "IncludeDuration": settings.IncludeDuration = valeur; break;
+                    }
+                }
+            }
 
             // Lecture whitelist
             string macFile = Path.Combine(dir, "AllowedWolMacs.txt");

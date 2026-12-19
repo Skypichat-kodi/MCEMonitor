@@ -23,8 +23,12 @@ namespace MCEMonitor.Utils
                 "WakeMonitor.exe"
             );
 
+            // Réveil depuis l'hibernation (Power-Troubleshooter 1) ou depuis une veille
+            // normale S3 (Kernel-Power 130/131 — Windows n'écrit pas d'événement
+            // Power-Troubleshooter pour ce cas).
             string query =
-                "\"*[System[Provider[@Name='Microsoft-Windows-Power-Troubleshooter'] and EventID=1]]\"";
+                "\"*[System[(Provider[@Name='Microsoft-Windows-Power-Troubleshooter'] and EventID=1) " +
+                "or (Provider[@Name='Microsoft-Windows-Kernel-Power'] and (EventID=130 or EventID=131))]]\"";
 
             return RunAdmin(
                 "schtasks /Create /TN \"MCEMonitor_WakeMonitor\" " +

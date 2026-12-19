@@ -50,11 +50,11 @@ namespace WakeMonitor
                 // 1) Vérification du vrai réveil Power-Troubleshooter
                 if (!WakeEventFilter.IsRealWakeEvent())
                 {
-                    LogHelper.Write("Événement ignoré : ce n'est pas un réveil Power-Troubleshooter.");
+                    LogHelper.Write("Événement ignoré : aucun événement de réveil trouvé.");
                     return;
                 }
 
-                LogHelper.Write("Réveil Power-Troubleshooter détecté.");
+                LogHelper.Write("Réveil détecté (Power-Troubleshooter ou Kernel-Power).");
 
                 var cfg  = EmailConfig.Load();
                 var opt  = WakeMonitorSettings.Load();
@@ -65,22 +65,16 @@ namespace WakeMonitor
                 string publicIp = await PublicIP.GetPublicIP();
                 string usb      = UsbDeviceDetector.GetLastUsbDevice();
 
-                // --- Cause corrigée intelligente ---
-                // wake.Cause pointe vers wake.WakeCause via WakeInfo
-                string cause = WakeEventFilter.IsWolAttempt()
-                    ? WakeCauseDetector.GetProbableWakeCause(wake, macLocal, opt)
-                    : wake.WakeCause;
+                // --- Cause du réveil ---
+                // Les champs structurés de l'événement passent avant le texte :
+                // une minuterie donne son nom (WakeTimerOwner), un périphérique son
+                // libellé (WakeSourceText).
+                string cause = CauseLisible(wake);
 
                 // Détection WOL depuis hibernation S4
                 if (cause == "Inconnue" && IsWolFromHibernate())
                 {
                     cause = "Wake-on-LAN (depuis hibernation S4)";
-                }
-
-                // Correction HID : Windows ne remplit pas WakeSourceText en S4
-                if ((cause == "Unknown" || cause == "Inconnue") && !string.IsNullOrEmpty(usb))
-                {
-                    cause = "Périphérique USB (probablement HID)";
                 }
 
                 // 2) Analyse WOL via stratégie hybride
@@ -106,6 +100,9 @@ namespace WakeMonitor
                     $"Durée : {duration}\n" +
                     $"Cause : {cause}\n" +
                     $"USB : {usb}\n" +
+                    $"Veille : {wake.SleepState} (hibernation={wake.DepuisHibernation}, S3={wake.DepuisS3})\n" +
+                    $"Source : type={wake.WakeSourceType} texte='{wake.WakeSourceText}' minuterie='{wake.WakeTimerOwner}'\n" +
+                    $"Verdict : {wol.Tag}\n" +
                     $"Machine : {Environment.MachineName}\n" +
                     $"Utilisateur : {Environment.UserName}\n" +
                     $"OS : {Environment.OSVersion}\n" +
@@ -118,23 +115,24 @@ namespace WakeMonitor
                 // 4) Sujet du mail
                 string subject = $"WakeMonitor - {wol.Tag} ({wake.WakeTime:HH:mm:ss})";
 
-                // 5) Corps du mail
+                // 5) Corps du mail — seuls les champs cochés dans l'onglet WakeMonitor
+                // y figurent (le journal ci-dessus garde tout).
                 string body =
                     wol.HtmlBlock +
                     wolCorrectionBlock +
                     "<b>=== Détails du réveil ===</b><br>" +
                     $"<b>Heure de réveil :</b> {wake.WakeTime}<br>" +
                     $"<b>Heure d'endormissement :</b> {wake.SleepTime}<br>" +
-                    $"<b>Durée :</b> {duration}<br>" +
-                    $"<b>Cause du réveil :</b> {cause}<br>" +
-                    $"<b>USB :</b> {usb}<br>" +
+                    (opt.IncludeDuration ? $"<b>Durée :</b> {duration}<br>" : "") +
+                    (opt.IncludeCause    ? $"<b>Cause du réveil :</b> {cause}<br>" : "") +
+                    (opt.IncludeUSB      ? $"<b>USB :</b> {usb}<br>" : "") +
                     $"<b>Machine :</b> {Environment.MachineName}<br>" +
                     $"<b>Utilisateur :</b> {Environment.UserName}<br>" +
                     $"<b>OS :</b> {Environment.OSVersion}<br>" +
                     $"<b>Uptime :</b> {TimeSpan.FromMilliseconds(Environment.TickCount64)}<br>" +
-                    $"<b>IP locale :</b> {ipLocal}<br>" +
-                    $"<b>MAC locale :</b> {macLocal}<br>" +
-                    $"<b>IP publique :</b> {publicIp}<br>";
+                    (opt.IncludeLocalIP  ? $"<b>IP locale :</b> {ipLocal}<br>" : "") +
+                    (opt.IncludeMAC      ? $"<b>MAC locale :</b> {macLocal}<br>" : "") +
+                    (opt.IncludePublicIP ? $"<b>IP publique :</b> {publicIp}<br>" : "");
 
                 await EmailSender.SendAsync(cfg, subject, body, isHtml: true);
 
@@ -146,6 +144,35 @@ namespace WakeMonitor
             }
 
             LogHelper.Write("WakeMonitor terminé.");
+        }
+
+        // ---------------------------------------------------------
+        // Cause du réveil, lue dans les champs structurés de l'événement
+        // ---------------------------------------------------------
+
+        private static string CauseLisible(WakeInfo wake)
+        {
+            if (!string.IsNullOrWhiteSpace(wake.WakeTimerOwner))
+                return "Minuterie de tâche : " + wake.WakeTimerOwner;
+
+            if (!string.IsNullOrWhiteSpace(wake.WakeSourceText))
+                return wake.WakeSourceText;
+
+            switch (wake.WakeSourceType)
+            {
+                case 1: return "Bouton d'alimentation";
+                case 3: return "Sortie de veille vers hibernation";
+                case 5: return "Périphérique";
+                case 6: return "Minuterie";
+            }
+
+            string c = (wake.WakeCause ?? "").Trim();
+            if (c.Length == 0 || c.Equals("Inconnu", StringComparison.OrdinalIgnoreCase)
+                              || c.Equals("Inconnue", StringComparison.OrdinalIgnoreCase)
+                              || c.Equals("Unknown", StringComparison.OrdinalIgnoreCase))
+                return "Inconnue";
+
+            return c;
         }
 
         // ---------------------------------------------------------
