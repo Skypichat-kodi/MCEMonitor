@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Threading;
 using MCEMonitorClient.Service.Ipc;
 using MCEMonitorClient.Service.Logs;
@@ -23,25 +23,25 @@ namespace MCEMonitorClient.Service
 
             // Init logs
             CoreLog.Clear();
-            CoreLog.Write("=== MCEMonitorClient.Service démarré ===");
+            CoreLog.Write("=== MCEMonitorClient.Service dÃ©marrÃ© ===");
 
             // Charger la config
             var config = ServerConfigStore.Load();
-            CoreLog.Write($"Config chargée : {config.Servers.Count} serveur(s), intervalle {config.PollIntervalSeconds}s");
+            CoreLog.Write($"Config chargÃ©e : {config.Servers.Count} serveur(s), intervalle {config.PollIntervalSeconds}s");
 
             if (config.Servers.Count == 0)
             {
-                CoreLog.Write("Aucun serveur configuré. En attente...");
+                CoreLog.Write("Aucun serveur configurÃ©. En attente...");
             }
 
-            // Démarrer le moteur de polling
+            // DÃ©marrer le moteur de polling
             _engine = new PollingEngine();
             _engine.Start();
 
-            // Démarrer le canal de push (vers le Tray)
+            // DÃ©marrer le canal de push (vers le Tray)
             PushChannel.Start();
 
-            // Démarrer le serveur IPC (pour les requêtes du Tray)
+            // DÃ©marrer le serveur IPC (pour les requÃªtes du Tray)
             _ipc = new ServiceIpcServer(_engine);
             _ipc.Start();
 

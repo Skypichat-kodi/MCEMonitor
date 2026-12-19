@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Principal;
@@ -8,15 +8,15 @@ using System.Threading.Tasks;
 namespace MCEMonitorClient.Config.Services
 {
     /// <summary>
-    /// Gère la tâche planifiée du service MCEMonitorClient.
-    /// Utilise le dossier ProgramData\MCEMonitor partagé.
+    /// GÃ¨re la tÃ¢che planifiÃ©e du service MCEMonitorClient.
+    /// Utilise le dossier ProgramData\MCEMonitor partagÃ©.
     /// </summary>
     public static class TaskSchedulerHelper
     {
-        // Nom unique pour éviter toute collision avec les tâches MCEMonitor
+        // Nom unique pour Ã©viter toute collision avec les tÃ¢ches MCEMonitor
         private const string TaskName = "MCEMonitorClient_Service";
 
-        // Chemin du service (partagé avec MCEMonitor)
+        // Chemin du service (partagÃ© avec MCEMonitor)
         private static readonly string ServiceExePath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "MCEMonitor",
@@ -27,7 +27,7 @@ namespace MCEMonitorClient.Config.Services
         private const int ADMIN_TIMEOUT_MS = 30000;  // schtasks /Create|Delete avec UAC
 
         // ============================================================
-        //  CRÉATION
+        //  CRÃ‰ATION
         // ============================================================
         public static string CreateClientServiceTask()
         {
@@ -50,7 +50,7 @@ namespace MCEMonitorClient.Config.Services
         }
 
         // ============================================================
-        //  VÉRIFICATION
+        //  VÃ‰RIFICATION
         // ============================================================
         public static bool ClientServiceTaskExists()
         {
@@ -58,7 +58,7 @@ namespace MCEMonitorClient.Config.Services
         }
 
         // ============================================================
-        //  CRÉATION — TRAY
+        //  CRÃ‰ATION â€” TRAY
         // ============================================================
         public static string CreateClientTrayTask()
         {
@@ -79,7 +79,7 @@ namespace MCEMonitorClient.Config.Services
             if (!File.Exists(exePath))
                 return "ERREUR : MCEMonitorClient.Tray.exe introuvable.";
 
-            // ONLOGON : au démarrage de session (utilisateur normal, pas SYSTEM)
+            // ONLOGON : au dÃ©marrage de session (utilisateur normal, pas SYSTEM)
             return RunAdmin(
                 "schtasks /Create /TN \"MCEMonitorClient_Tray\" " +
                 "/SC ONLOGON " +
@@ -119,8 +119,8 @@ namespace MCEMonitorClient.Config.Services
                 using var p = Process.Start(psi);
                 if (p == null) return false;
 
-                // Lecture parallèle de stdout ET stderr (évite le deadlock
-                // si schtasks écrit sur stderr alors qu'on lit stdout).
+                // Lecture parallÃ¨le de stdout ET stderr (Ã©vite le deadlock
+                // si schtasks Ã©crit sur stderr alors qu'on lit stdout).
                 Task<string> outTask = p.StandardOutput.ReadToEndAsync();
                 Task<string> errTask = p.StandardError.ReadToEndAsync();
 
@@ -141,17 +141,17 @@ namespace MCEMonitorClient.Config.Services
         }
 
         /// <summary>
-        /// Exécute une commande schtasks avec élévation UAC et timeout dur.
-        /// - Si le processus est déjà élevé ? capture stdout/stderr normalement.
+        /// ExÃ©cute une commande schtasks avec Ã©lÃ©vation UAC et timeout dur.
+        /// - Si le processus est dÃ©jÃ  Ã©levÃ© ? capture stdout/stderr normalement.
         /// - Sinon ? UAC (UseShellExecute=true, pas de capture), timeout 30 s.
         /// </summary>
         private static string RunAdmin(string args)
         {
             try
             {
-                // Extraire les arguments après "schtasks" si présents
+                // Extraire les arguments aprÃ¨s "schtasks" si prÃ©sents
                 // (on appelle schtasks.exe directement, pas cmd.exe /c :
-                //  ? pas de fenêtre console parasite, pas de conhost zombie)
+                //  ? pas de fenÃªtre console parasite, pas de conhost zombie)
                 string realArgs = args.StartsWith("schtasks ", StringComparison.OrdinalIgnoreCase)
                     ? args.Substring("schtasks ".Length)
                     : args;
@@ -192,7 +192,7 @@ namespace MCEMonitorClient.Config.Services
                         : $"ERREUR : schtasks code {p.ExitCode}.";
                 }
 
-                // --- Mode capturé : lecture parallèle pour éviter le deadlock ---
+                // --- Mode capturÃ© : lecture parallÃ¨le pour Ã©viter le deadlock ---
                 Task<string> outTask = p.StandardOutput.ReadToEndAsync();
                 Task<string> errTask = p.StandardError.ReadToEndAsync();
 
@@ -209,7 +209,7 @@ namespace MCEMonitorClient.Config.Services
             }
             catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
             {
-                return "ERREUR : UAC refusé par l'utilisateur.";
+                return "ERREUR : UAC refusÃ© par l'utilisateur.";
             }
             catch (Exception ex)
             {

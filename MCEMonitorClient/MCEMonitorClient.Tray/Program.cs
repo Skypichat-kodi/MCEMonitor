@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
@@ -24,7 +24,7 @@ namespace MCEMonitorClient.Tray
 
             try
             {
-                // V�rifie que le Service tourne
+                // Vérifie que le Service tourne
                 bool serviceRunning = Process.GetProcessesByName("MCEMonitorClient.Service").Any();
 
                 if (!serviceRunning)

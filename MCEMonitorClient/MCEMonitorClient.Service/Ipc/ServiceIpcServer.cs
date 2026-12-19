@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.IO.Pipes;
 using System.Text;
 using System.Text.Json;
@@ -32,13 +32,13 @@ namespace MCEMonitorClient.Service.Ipc
             _thread = new Thread(ServerLoop) { IsBackground = true };
             _thread.Start();
 
-            CoreLog.Write("ServiceIpcServer démarré");
+            CoreLog.Write("ServiceIpcServer dÃ©marrÃ©");
         }
 
         public void Stop()
         {
             _running = false;
-            CoreLog.Write("ServiceIpcServer arrêté");
+            CoreLog.Write("ServiceIpcServer arrÃªtÃ©");
         }
 
         private void ServerLoop()
@@ -64,7 +64,7 @@ namespace MCEMonitorClient.Service.Ipc
 
                     string command = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
 
-                    CoreLog.Write($"IPC reçu : '{command}'");
+                    CoreLog.Write($"IPC reÃ§u : '{command}'");
 
                     HandleCommand(command, server);
                 }

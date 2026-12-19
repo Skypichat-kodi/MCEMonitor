@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.IO.Pipes;
 using System.Text;
 using System.Threading.Tasks;
@@ -9,14 +9,14 @@ using MCEMonitorClient.Tray.Models;
 namespace MCEMonitorClient.Tray.Ipc
 {
     /// <summary>
-    /// Client IPC pour communiquer avec le Service (requêtes ponctuelles).
+    /// Client IPC pour communiquer avec le Service (requÃªtes ponctuelles).
     /// </summary>
     public static class ServiceIpcClient
     {
         private const string PipeName = "MCEMonitor_ClientPipe";
 
         /// <summary>
-        /// Envoie une commande au Service et attend la réponse.
+        /// Envoie une commande au Service et attend la rÃ©ponse.
         /// </summary>
         private static async Task<string?> SendCommand(string command)
         {
@@ -31,17 +31,17 @@ namespace MCEMonitorClient.Tray.Ipc
 
                 if (!client.IsConnected)
                 {
-                    MCEMonitorClient.Tray.Logs.CoreLog.Write("IPC [SEND] non connecté");
+                    MCEMonitorClient.Tray.Logs.CoreLog.Write("IPC [SEND] non connectÃ©");
                     return null;
                 }
 
-                MCEMonitorClient.Tray.Logs.CoreLog.Write("IPC [SEND] connecté");
+                MCEMonitorClient.Tray.Logs.CoreLog.Write("IPC [SEND] connectÃ©");
 
                 byte[] cmdBytes = Encoding.UTF8.GetBytes(command + "\n");
                 await client.WriteAsync(cmdBytes);
                 await client.FlushAsync();
 
-                MCEMonitorClient.Tray.Logs.CoreLog.Write("IPC [SEND] commande envoyée, attente réponse...");
+                MCEMonitorClient.Tray.Logs.CoreLog.Write("IPC [SEND] commande envoyÃ©e, attente rÃ©ponse...");
 
                 byte[] buffer = new byte[65536];
                 using var ms = new System.IO.MemoryStream();
@@ -54,7 +54,7 @@ namespace MCEMonitorClient.Tray.Ipc
                 }
 
                 string response = Encoding.UTF8.GetString(ms.ToArray());
-                MCEMonitorClient.Tray.Logs.CoreLog.Write($"IPC [SEND] réponse reçue ({response.Length} octets)");
+                MCEMonitorClient.Tray.Logs.CoreLog.Write($"IPC [SEND] rÃ©ponse reÃ§ue ({response.Length} octets)");
 
                 return response;
             }
@@ -66,7 +66,7 @@ namespace MCEMonitorClient.Tray.Ipc
         }
 
         /// <summary>
-        /// Récupère l'état de tous les serveurs depuis le Service.
+        /// RÃ©cupÃ¨re l'Ã©tat de tous les serveurs depuis le Service.
         /// </summary>
         public static async Task<TrayState?> GetStateAsync()
         {
@@ -86,7 +86,7 @@ namespace MCEMonitorClient.Tray.Ipc
         }
 
         /// <summary>
-        /// Demande au Service de refaire un scan immédiat.
+        /// Demande au Service de refaire un scan immÃ©diat.
         /// </summary>
         public static async Task<bool> ForceScanAsync()
         {
@@ -95,7 +95,7 @@ namespace MCEMonitorClient.Tray.Ipc
         }
 
         /// <summary>
-        /// Demande au Service de s'arrêter.
+        /// Demande au Service de s'arrÃªter.
         /// </summary>
         public static async Task<bool> ShutdownAsync()
         {
@@ -105,7 +105,7 @@ namespace MCEMonitorClient.Tray.Ipc
     }
 
     /// <summary>
-    /// Réponse de la commande get-state.
+    /// RÃ©ponse de la commande get-state.
     /// </summary>
     public class TrayState
     {

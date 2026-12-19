@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO.Pipes;
@@ -12,24 +12,24 @@ using MCEMonitorClient.Service.Models;
 namespace MCEMonitorClient.Service.Ipc
 {
     /// <summary>
-    /// Canal de push vers les Tray connectés.
-    /// Le Tray ouvre une connexion persistante sur ce pipe et le Service écrit dedans.
+    /// Canal de push vers les Tray connectÃ©s.
+    /// Le Tray ouvre une connexion persistante sur ce pipe et le Service Ã©crit dedans.
     /// </summary>
     public static class PushChannel
     {
         public const string PushPipeName = "MCEMonitor_ClientPush";
 
-        // Liste des Tray actuellement connectés
+        // Liste des Tray actuellement connectÃ©s
         private static readonly List<NamedPipeServerStream> _clients = new();
         private static readonly object _lock = new();
 
-        // Démarrage : écoute les connexions entrantes
+        // DÃ©marrage : Ã©coute les connexions entrantes
         public static void Start()
         {
             var thread = new Thread(AcceptLoop) { IsBackground = true };
             thread.Start();
 
-            CoreLog.Write("PushChannel démarré (pipe = " + PushPipeName + ")");
+            CoreLog.Write("PushChannel dÃ©marrÃ© (pipe = " + PushPipeName + ")");
         }
 
         private static void AcceptLoop()
@@ -48,7 +48,7 @@ namespace MCEMonitorClient.Service.Ipc
                     CoreLog.Write("PushChannel : attente d'un Tray...");
                     server.WaitForConnection();
 
-                    CoreLog.Write("PushChannel : Tray connecté");
+                    CoreLog.Write("PushChannel : Tray connectÃ©");
 
                     lock (_lock)
                         _clients.Add(server);
@@ -62,7 +62,7 @@ namespace MCEMonitorClient.Service.Ipc
         }
 
         /// <summary>
-        /// Envoie un événement à tous les Tray connectés.
+        /// Envoie un Ã©vÃ©nement Ã  tous les Tray connectÃ©s.
         /// </summary>
         public static void Broadcast(object payload)
         {
@@ -106,14 +106,14 @@ namespace MCEMonitorClient.Service.Ipc
         }
 
         /// <summary>
-        /// Envoie un événement "alert" au Tray, avec :
-        ///  - resolvedProblems : problèmes présents avant et absents maintenant
-        ///  - newProblems      : problèmes absents avant et présents maintenant
+        /// Envoie un Ã©vÃ©nement "alert" au Tray, avec :
+        ///  - resolvedProblems : problÃ¨mes prÃ©sents avant et absents maintenant
+        ///  - newProblems      : problÃ¨mes absents avant et prÃ©sents maintenant
         /// </summary>
         public static void PushAlert(PollResult result, PollResult? previous,
                                      List<ProblemItem>? newProblems = null)
         {
-            // Diff pour les résolutions (clé stable = Category|Target)
+            // Diff pour les rÃ©solutions (clÃ© stable = Category|Target)
             var resolvedProblems = new List<ProblemItem>();
             if (previous != null && previous.Problems.Count > 0)
             {
@@ -148,7 +148,7 @@ namespace MCEMonitorClient.Service.Ipc
         }
         
         /// <summary>
-        /// Envoie un événement sur un média (démarré ou terminé).
+        /// Envoie un Ã©vÃ©nement sur un mÃ©dia (dÃ©marrÃ© ou terminÃ©).
         /// </summary>
         public static void PushMediaEvent(PollResult server, MediaItem media, string eventType)
         {

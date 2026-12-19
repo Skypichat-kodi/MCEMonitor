@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Diagnostics;
 using System.IO;
 using Microsoft.Toolkit.Uwp.Notifications;
@@ -6,14 +6,14 @@ using Microsoft.Toolkit.Uwp.Notifications;
 namespace MCEMonitorClient.Tray.Services
 {
     /// <summary>
-    /// Gère les notifications Windows Toast modernes.
+    /// GÃ¨re les notifications Windows Toast modernes.
     /// </summary>
     public static class ToastHelper
     {
         public const string AppUserModelId = "MCEMonitor.Client";
 
         /// <summary>
-        /// À appeler UNE FOIS au démarrage du Tray.
+        /// Ã€ appeler UNE FOIS au dÃ©marrage du Tray.
         /// Enregistre l'app pour recevoir des notifications persistantes.
         /// </summary>
         public static void Initialize()
@@ -50,9 +50,9 @@ namespace MCEMonitorClient.Tray.Services
         /// </summary>
         /// <param name="title">Titre (mis en valeur par Windows)</param>
         /// <param name="message">Corps du message</param>
-        /// <param name="iconFileName">Nom du fichier d'icône dans Resources\Icons</param>
-        /// <param name="url">URL à ouvrir au clic (optionnel)</param>
-        /// <param name="silent">Si true, désactive le son système Windows (pour jouer notre propre son)</param>
+        /// <param name="iconFileName">Nom du fichier d'icÃ´ne dans Resources\Icons</param>
+        /// <param name="url">URL Ã  ouvrir au clic (optionnel)</param>
+        /// <param name="silent">Si true, dÃ©sactive le son systÃ¨me Windows (pour jouer notre propre son)</param>
         public static void Show(
             string title,
             string message,
@@ -71,7 +71,7 @@ namespace MCEMonitorClient.Tray.Services
                 // Corps normal
                 builder.AddText(message, AdaptiveTextStyle.Body);
 
-                // Icône à gauche du toast
+                // IcÃ´ne Ã  gauche du toast
                 if (!string.IsNullOrEmpty(iconFileName))
                 {
                     string iconPath = GetIconPath(iconFileName);
@@ -88,7 +88,7 @@ namespace MCEMonitorClient.Tray.Services
                 if (!string.IsNullOrEmpty(url))
                     builder.AddArgument("url", url);
 
-                // Désactive le son système Windows
+                // DÃ©sactive le son systÃ¨me Windows
                 if (silent)
                     builder.AddAudio(new ToastAudio { Silent = true });
 
@@ -100,7 +100,7 @@ namespace MCEMonitorClient.Tray.Services
         }
 
         /// <summary>
-        /// Construit le chemin complet vers une icône de Resources\Icons.
+        /// Construit le chemin complet vers une icÃ´ne de Resources\Icons.
         /// </summary>
         private static string GetIconPath(string fileName)
         {

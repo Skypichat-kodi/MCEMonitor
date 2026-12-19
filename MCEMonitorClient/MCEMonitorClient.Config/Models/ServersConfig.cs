@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace MCEMonitorClient.Config.Models
 {
@@ -16,7 +16,7 @@ namespace MCEMonitorClient.Config.Models
         /// <summary>Jouer un son sur les alertes critiques.</summary>
         public bool PlaySoundOnCritical { get; set; } = true;
 
-        /// <summary>Lancer le service au d�marrage de Windows.</summary>
+        /// <summary>Lancer le service au démarrage de Windows.</summary>
         public bool StartWithWindows { get; set; } = true;
 
         /// <summary>Liste des serveurs.</summary>

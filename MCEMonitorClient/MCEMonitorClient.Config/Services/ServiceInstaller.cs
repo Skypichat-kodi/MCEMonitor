@@ -1,4 +1,4 @@
-using System;
+Ôªøusing System;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -7,8 +7,8 @@ using System.Threading.Tasks;
 namespace MCEMonitorClient.Config.Services
 {
     /// <summary>
-    /// GËre la t‚che planifiÈe du Tray MCEMonitorClient.
-    /// Totalement autonome : ne rÈfÈrence aucun autre produit MCEMonitor.
+    /// G√®re la t√¢che planifi√©e du Tray MCEMonitorClient.
+    /// Totalement autonome : ne r√©f√©rence aucun autre produit MCEMonitor.
     /// </summary>
     public static class ServiceInstaller
     {
@@ -18,7 +18,7 @@ namespace MCEMonitorClient.Config.Services
         private const int ADMIN_TIMEOUT_MS = 30000;  // schtasks /Create|Delete avec UAC
 
         // ============================================================
-        //  VÈrifier si la t‚che du Tray existe
+        //  V√©rifier si la t√¢che du Tray existe
         // ============================================================
         public static bool TrayTaskExists()
         {
@@ -44,8 +44,8 @@ namespace MCEMonitorClient.Config.Services
                 using var p = Process.Start(psi);
                 if (p == null) return false;
 
-                // Lecture parallËle de stdout ET stderr (Èvite le deadlock
-                // si schtasks Ècrit sur stderr alors qu'on lit stdout).
+                // Lecture parall√®le de stdout ET stderr (√©vite le deadlock
+                // si schtasks √©crit sur stderr alors qu'on lit stdout).
                 Task<string> outTask = p.StandardOutput.ReadToEndAsync();
                 Task<string> errTask = p.StandardError.ReadToEndAsync();
 
@@ -53,7 +53,7 @@ namespace MCEMonitorClient.Config.Services
                 if (!p.WaitForExit(QUERY_TIMEOUT_MS))
                 {
                     try { p.Kill(true); } catch { }
-                    return false;   // t‚che considÈrÈe absente si schtasks ne rÈpond pas
+                    return false;   // t√¢che consid√©r√©e absente si schtasks ne r√©pond pas
                 }
 
                 string output = SafeResult(outTask);
@@ -66,7 +66,7 @@ namespace MCEMonitorClient.Config.Services
         }
 
         // ============================================================
-        //  CrÈer la t‚che ONLOGON qui lance MCEMonitorClient.Tray.exe
+        //  Cr√©er la t√¢che ONLOGON qui lance MCEMonitorClient.Tray.exe
         // ============================================================
         public static void CreateTrayTask()
         {
@@ -86,7 +86,7 @@ namespace MCEMonitorClient.Config.Services
             }
 
             if (!File.Exists(trayPath))
-                return;   // Pas la peine de crÈer une t‚che vers un exe inexistant
+                return;   // Pas la peine de cr√©er une t√¢che vers un exe inexistant
 
             string cmd =
                 "schtasks /Create /TN \"" + TRAY_TASK_NAME + "\" " +
@@ -98,7 +98,7 @@ namespace MCEMonitorClient.Config.Services
         }
 
         // ============================================================
-        //  Supprimer la t‚che ONLOGON du Tray
+        //  Supprimer la t√¢che ONLOGON du Tray
         // ============================================================
         public static void DeleteTrayTask()
         {
@@ -107,7 +107,7 @@ namespace MCEMonitorClient.Config.Services
         }
 
         // ============================================================
-        //  ExÈcuter une commande en admin (UAC) avec timeout dur
+        //  Ex√©cuter une commande en admin (UAC) avec timeout dur
         // ============================================================
         private static void RunAdminCommand(string cmd)
         {
@@ -125,21 +125,21 @@ namespace MCEMonitorClient.Config.Services
                 using var p = Process.Start(psi);
                 if (p == null)
                 {
-                    Debug.WriteLine("RunAdminCommand : dÈmarrage impossible.");
+                    Debug.WriteLine("RunAdminCommand : d√©marrage impossible.");
                     return;
                 }
 
-                // 30 s : le temps que l'utilisateur valide l'UAC + schtasks rÈponde
+                // 30 s : le temps que l'utilisateur valide l'UAC + schtasks r√©ponde
                 if (!p.WaitForExit(ADMIN_TIMEOUT_MS))
                 {
                     try { p.Kill(true); } catch { }
-                    Debug.WriteLine("RunAdminCommand : timeout (UAC refusÈ ou schtasks bloquÈ).");
+                    Debug.WriteLine("RunAdminCommand : timeout (UAC refus√© ou schtasks bloqu√©).");
                 }
             }
             catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
             {
-                // UAC refusÈ par l'utilisateur : pas une erreur, comportement normal
-                Debug.WriteLine("RunAdminCommand : UAC refusÈ par l'utilisateur.");
+                // UAC refus√© par l'utilisateur : pas une erreur, comportement normal
+                Debug.WriteLine("RunAdminCommand : UAC refus√© par l'utilisateur.");
             }
             catch (Exception ex)
             {
@@ -148,7 +148,7 @@ namespace MCEMonitorClient.Config.Services
         }
 
         // ============================================================
-        //  Utilitaire : lecture s˚re d'un Task<string>
+        //  Utilitaire : lecture s√ªre d'un Task<string>
         // ============================================================
         private static string SafeResult(Task<string> t)
         {

@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 
 namespace MCEMonitorClient.Tray.Models
@@ -14,10 +14,10 @@ namespace MCEMonitorClient.Tray.Models
         public string Status { get; set; } = "ok";
         public string WorstSeverity { get; set; } = "ok";
 
-        // ? Liste complète des problèmes
+        // ? Liste complÃ¨te des problÃ¨mes
         public List<ProblemItem> Problems { get; set; } = new();
 
-        // ? Liste des médias en cours
+        // ? Liste des mÃ©dias en cours
         public List<MediaItem> Media { get; set; } = new();
 
         public int ProblemCount { get; set; }

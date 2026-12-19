@@ -1,10 +1,10 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 
 namespace MCEMonitorClient.Service.Models
 {
     /// <summary>
-    /// Résultat d'un poll sur un serveur.
+    /// RÃ©sultat d'un poll sur un serveur.
     /// </summary>
     public class PollResult
     {
@@ -24,7 +24,7 @@ namespace MCEMonitorClient.Service.Models
     }
 
     /// <summary>
-    /// Un problème individuel remonté par un serveur.
+    /// Un problÃ¨me individuel remontÃ© par un serveur.
     /// </summary>
     public class ProblemItem
     {
@@ -35,7 +35,7 @@ namespace MCEMonitorClient.Service.Models
     }
 
     /// <summary>
-    /// Un média en cours (pour MediaMonitor).
+    /// Un mÃ©dia en cours (pour MediaMonitor).
     /// </summary>
     public class MediaItem
     {
@@ -45,7 +45,7 @@ namespace MCEMonitorClient.Service.Models
         public int Saison { get; set; }
         public int Episode { get; set; }
 
-        /// <summary>Clé unique pour identifier un média (client + titre + saison + épisode).</summary>
+        /// <summary>ClÃ© unique pour identifier un mÃ©dia (client + titre + saison + Ã©pisode).</summary>
         public string Key => $"{Client}|{Type}|{Title}|{Saison}|{Episode}";
     }
     
