@@ -131,6 +131,45 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-19 (soir) — le processus d'une sortie, et WakeMonitor remis d'équerre
+
+**NetMonitor : qui provoque une sortie ?** Un paquet vu par WinDivert ne porte pas de PID :
+l'alerte sortante restait « Network Packet », sans processus, chemin ni PID dans la fiche.
+
+- `SocketOwner` (iphlpapi : `GetExtendedTcpTable` / `GetExtendedUdpTable`, OWNER_PID) :
+  propriétaire d'une connexion par ses extrémités ; à défaut, le processus qui écoute le port
+  local ; `EstEnEcoute(port)` (état LISTEN). `ProcessResolver.ResolvePath` (chemin complet).
+- `RaiseIntrusionPacket` : paquet sortant → PID, nom, chemin renseignés ; paquets sortants d'une
+  IP déjà bloquée → recherche au plus toutes les 5 s et complément de l'alerte existante
+  (`CompleterProcessusAlerte`, trace `[PROCESS]`) ; ETW sur IP bloquée → même complément.
+- `GetIpDetails` : le PID prend le dernier événement qui en porte un.
+
+**Le vrai sens d'un paquet.** Un paquet local → IP blacklistée était toujours « sortant ». Sur un
+port d'écoute (3306 = MySQL…), c'est en fait la réponse à une connexion entrante — c'est l'autre qui
+a demandé. `BlacklistIpDetector.Inspect` : SYN seul → « Connexion sortante » ; autre paquet d'un
+port d'écoute → « Réponse à une connexion entrante d'une IP blacklistée » ; sinon « Trafic sortant ».
+Drapeau `EstReponse` jusqu'à la fiche : la ligne Sens dit « Sortant — réponse à une connexion
+entrante ».
+
+**WakeMonitor.**
+- Lecture de l'événement Power-Troubleshooter 1 par ses champs **XML** (SleepTime, WakeTime,
+  WakeSourceType, WakeSourceText, WakeTimerOwner, durées d'hibernation) au lieu du texte localisé.
+- Verdict WOL honnête : `LegacyWolDetector` ne dit plus « WOL » sans test, la fausse « IP source »
+  lue dans `arp -a` est retirée (Windows ne journalise pas l'émetteur d'une trame magique), la
+  liste `AllowedWolMacs` ne sert plus de whitelist de source. En hibernation (S4), la demande
+  est reçue par le BIOS : verdict « hibernation », pas WOL probable.
+- Réveil depuis une **veille normale (S3)** : Windows n'écrit pas d'événement Power-Troubleshooter
+  sur MCE11-SALON (les seuls événements 1 viennent de l'hibernation ; vérifié sur l'historique —
+  les lancements passés de la tâche tombent tous sur des réveils S4, ce n'était pas une régression).
+  La tâche couvre maintenant aussi `Kernel-Power 130/131` ; `WakeEventReader` lit la reprise S3
+  (heure du 130/131, endormissement = dernier Kernel-Power 42), verdict « Veille S3 ».
+- Les six cases de l'onglet WakeMonitor (`WakeMonitor.config`) étaient enregistrées sans effet :
+  rebranchées sur le corps du mail ; le journal garde tout.
+- Log enrichi (Veille / Source / Verdict) ; suppressions : diagnostics morts (Timer, System,
+  KernelEvent, Driver, Network, USB), ArpResolver/WolIpDetector, WakeCauseDetector,
+  WakeTimerDetector, WOLLogHelper, WOLSuspectLogHelper, paquet TaskScheduler. La supposition
+  « Périphérique USB (probablement HID) » retirée : une cause inconnue reste Inconnue.
+
 ### Session 2026-12-19 — le réseau AS, la fiche en PDF, et la carte derrière le globe
 
 **L'arbre du réseau (AS) dans la fiche d'IP** (WPF et web, popup élargie à 760 px).
