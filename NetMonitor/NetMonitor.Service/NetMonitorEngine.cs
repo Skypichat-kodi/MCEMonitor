@@ -1175,6 +1175,20 @@ namespace NetMonitor.Service
                     }
                     d.DernierDetecteur = derniere.Source;
                     d.DerniereRaison   = derniere.Message;
+                    d.Voie             = string.IsNullOrWhiteSpace(derniere.Voie)
+                        ? evenements.Select(a => a.Voie).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? ""
+                        : derniere.Voie;
+
+                    // Alertes d'avant le champ Voie : la voie se devine au texte
+                    // (« Connexion … » = ETW, « Trafic … / Réponse … » = WinDivert).
+                    if (d.Voie.Length == 0)
+                    {
+                        foreach (var a in evenements)
+                        {
+                            d.Voie = VoieDepuisMessage(a.Message);
+                            if (d.Voie.Length > 0) break;
+                        }
+                    }
                     d.EstSortant       = d.EstSortant || derniere.IsOutbound;
                     d.EstReponse       = d.EstReponse || derniere.EstReponse;
                     d.EstScannerConnu  = d.EstScannerConnu || derniere.IsKnownScanner;
@@ -2782,6 +2796,41 @@ namespace NetMonitor.Service
             }
         }
 
+        /// <summary>
+        /// Voie d'une alerte enregistrée avant l'existence du champ Voie : les
+        /// détecteurs de paquets bruts (WinDivert) écrivent « Trafic … » ou
+        /// « Réponse … », ceux des connexions (ETW) « Connexion … », « Scan de ports ».
+        /// Les étiquettes '[SCANNER CONNU]' ou '[WHITELIST]' en tête sont ignorées.
+        /// </summary>
+        private static string VoieDepuisMessage(string? message)
+        {
+            if (string.IsNullOrWhiteSpace(message)) return "";
+
+            string m = message.Trim();
+
+            while (m.StartsWith("["))
+            {
+                int fin = m.IndexOf(']');
+                if (fin < 0) break;
+                m = m[(fin + 1)..].TrimStart();
+            }
+
+            if (m.StartsWith("Trafic ", StringComparison.OrdinalIgnoreCase)
+                || m.StartsWith("Réponse ", StringComparison.OrdinalIgnoreCase)
+                || m.StartsWith("Réponse DNS", StringComparison.OrdinalIgnoreCase)
+                || m.StartsWith("ICMP Flood", StringComparison.OrdinalIgnoreCase)
+                || m.StartsWith("SYN Flood", StringComparison.OrdinalIgnoreCase))
+                return "WinDivert";
+
+            if (m.StartsWith("Connexion ", StringComparison.OrdinalIgnoreCase)
+                || m.StartsWith("Scan de ports", StringComparison.OrdinalIgnoreCase)
+                || m.StartsWith("Comportement de type beaconing", StringComparison.OrdinalIgnoreCase)
+                || m.StartsWith("Processus ", StringComparison.OrdinalIgnoreCase))
+                return "ETW";
+
+            return "";
+        }
+
         private void RaiseIntrusion(string source, DetectorResult r, ConnectionInfo ci)
         {
             // IP déjà bloquée ? enregistre la tentative et ignore l'alerte
@@ -2839,6 +2888,7 @@ namespace NetMonitor.Service
                 TrustReason = r.TrustReason,               
                 Details     = r.Details,
                 IsOutbound  = ci.IsOutbound, 
+                Voie        = "ETW",
             };
 
             AddIntrusion(evt);
@@ -3321,7 +3371,8 @@ namespace NetMonitor.Service
                 ProcessPath = cheminProcessus,
                 Details = r.Details,
                 IsOutbound = evt.IsOutbound,
-                EstReponse = r.EstReponse
+                EstReponse = r.EstReponse,
+                Voie = "WinDivert"
             };
 
             AddIntrusion(intrusion);

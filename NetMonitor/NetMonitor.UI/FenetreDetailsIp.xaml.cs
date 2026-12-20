@@ -50,6 +50,7 @@ namespace NetMonitor.UI
             Carte.Definir(d.CodePays, d.Pays, severiteMax);
 
             AppliquerIpsum(d.IpsumNiveau);
+            AppliquerVoie(d.Voie, severiteMax);
             AppliquerFond();
             AppliquerOrigine();
 
@@ -75,6 +76,38 @@ namespace NetMonitor.UI
             LogoIpsum.ToolTip = niveau > 0
                 ? $"IPsum : niveau {niveau} / 10"
                 : "IPsum : absente des listes";
+        }
+
+        /// <summary>
+        /// Le logo de la voie de capture qui a produit l'alerte — ETW (connexion
+        /// établie, « Connexion vers… ») ou WinDivert (paquet brut) — teinté par la
+        /// sévérité comme le fond de la fiche. Rien si l'adresse n'a jamais eu d'alerte.
+        /// </summary>
+        private void AppliquerVoie(string? voie, string? severite)
+        {
+            if (string.IsNullOrWhiteSpace(voie))
+            {
+                LogoVoie.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            string prefixe = voie.Equals("WinDivert", StringComparison.OrdinalIgnoreCase)
+                ? "windivert" : "etw";
+
+            string ton = severite switch
+            {
+                "Critical" => "critical",
+                "High"     => "critical",
+                "Warning"  => "warning",
+                "Info"     => "warning",
+                "ToCheck"  => "warning",
+                _          => "ok"
+            };
+
+            LogoVoie.Source = new BitmapImage(
+                new Uri($"pack://application:,,,/Resources/Icons/{prefixe}-{ton}.png"));
+            LogoVoie.ToolTip = $"Voie : {(prefixe == "etw" ? "ETW" : "WinDivert")}";
+            LogoVoie.Visibility = Visibility.Visible;
         }
 
         // ─── L'AS arrive après coup ───

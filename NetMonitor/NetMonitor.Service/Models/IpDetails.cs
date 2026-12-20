@@ -77,6 +77,10 @@ namespace NetMonitor.Service.Models
         /// (0 si elle n'y est pas) — pour le logo coloré au-dessus du pays.</summary>
         public int IpsumNiveau { get; set; }
 
+        /// <summary>Voie de capture de la dernière alerte : « ETW » ou « WinDivert » —
+        /// pour le logo posé à droite de celui d'IPsum.</summary>
+        public string Voie { get; set; } = "";
+
         // ─── Réseau (AS) ───
         /// <summary>L'AS de l'adresse et son arbre de voisins (RIPE Stat), ou null
         /// tant qu'il n'est pas résolu — la fiche le demande en arrière-plan à la

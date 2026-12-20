@@ -221,6 +221,9 @@ namespace NetMonitor.UI
 
         // Réputation IPsum : nombre de listes noires où l'adresse figure (0 absente)
         public int IpsumNiveau            { get; set; }
+
+        // Voie de capture de la dernière alerte : "ETW" ou "WinDivert"
+        public string Voie                { get; set; } = "";
     }
 
     public class BlockedIpDto

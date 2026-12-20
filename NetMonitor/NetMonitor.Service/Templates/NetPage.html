@@ -461,12 +461,18 @@
         position: relative;
     }
     .fiche-pays { flex: 1; min-width: 0; }
-    /* Le logo IPsum, au-dessus du nom du pays */
-    .ipsum-logo {
-        width: 64px;
-        height: 64px;
-        display: block;
+    /* Les logos au-dessus du nom du pays : IPsum puis la voie de capture */
+    .logos-pays {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         margin-bottom: 8px;
+    }
+    .ipsum-logo,
+    .voie-logo {
+        width: 56px;
+        height: 56px;
+        display: block;
     }
     .fiche-pays .nom {
         font-size: 26px;
@@ -2744,11 +2750,26 @@ function afficherDetailsIp(d) {
                   : niveauIpsum >= 5 ? 'ipsum-warning'
                   : 'ipsum-ok';
 
+    // La voie de capture de la dernière alerte — ETW ou WinDivert — teintée par
+    // la sévérité comme le fond de la fiche.
+    var severiteVoie = severitePlusGraveIp(d);
+    var tonVoie = (severiteVoie === 'Critical' || severiteVoie === 'High') ? 'critical'
+                : (severiteVoie === 'Warning' || severiteVoie === 'Info' || severiteVoie === 'ToCheck') ? 'warning'
+                : 'ok';
+    var voieBrute = (d.voie || '').toLowerCase();
+    var logoVoie = (voieBrute === 'etw' || voieBrute === 'windivert')
+        ? '<img class="voie-logo" src="/Resources/Icons/' + voieBrute + '-' + tonVoie + '.png" alt="" title="' +
+          (voieBrute === 'etw' ? 'Voie : ETW' : 'Voie : WinDivert') + '">'
+        : '';
+
     var haut = '<canvas id="carteIp"></canvas>'
         + '<div class="fiche-haut">'
         + '<div class="fiche-pays">'
+        + '<div class="logos-pays">'
         + '<img class="ipsum-logo" src="/Resources/Icons/' + logoIpsum + '.png" alt="" title="' +
           (niveauIpsum > 0 ? 'IPsum : niveau ' + niveauIpsum + ' / 10' : 'IPsum : absente des listes') + '">'
+        + logoVoie
+        + '</div>'
         + '<div class="nom">' + escHtmlIp(d.pays || 'Pays inconnu') + '</div>'
         + '<div class="ville">' + escHtmlIp(ville) + '</div>'
         + '</div>'

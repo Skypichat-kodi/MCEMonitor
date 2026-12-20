@@ -26,6 +26,10 @@ public sealed class IntrusionEvent
     /// (port d'écoute local) : l'initiative vient de l'extérieur.</summary>
     public bool EstReponse      { get; set; }
 
+    /// <summary>Voie de capture qui a produit l'alerte : « ETW » (connexion
+    /// établie) ou « WinDivert » (paquet brut).</summary>
+    public string Voie          { get; set; } = "";
+
     /// <summary>Origine de l'IP (Scanner / Crawler / Bot / Microsoft / Blacklist / Whitelist).</summary>
     public IpOrigin Origin      { get; set; } = IpOrigin.Unknown;
 

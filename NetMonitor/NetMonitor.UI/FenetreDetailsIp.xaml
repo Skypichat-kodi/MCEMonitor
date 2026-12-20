@@ -233,12 +233,16 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <!-- Logo IPsum, coloré selon le niveau de l'adresse -->
-                        <Image x:Name="LogoIpsum"
-                               Width="64" Height="64"
-                               HorizontalAlignment="Left"
-                               Margin="0,0,0,8"
-                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <!-- IPsum à gauche, voie de capture (ETW ou WinDivert) à droite -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Image x:Name="LogoIpsum"
+                                   Width="56" Height="56"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                            <Image x:Name="LogoVoie"
+                                   Width="56" Height="56"
+                                   Margin="8,0,0,0"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </StackPanel>
                         <TextBlock x:Name="TextePays"
                                    FontSize="26"
                                    FontWeight="Bold"
