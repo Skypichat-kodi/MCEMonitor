@@ -169,6 +169,40 @@
 .play-btn:hover {
     background: #43a047;
 }
+
+/* === LECTEUR INTÉGRÉ (popup élargie) === */
+#overlayContent {
+    transition: width 0.25s ease;
+}
+#overlayContent.lecture {
+    width: 1500px;
+    max-width: 96vw;
+    display: flex;
+    gap: 22px;
+    align-items: flex-start;
+}
+#overlayContent.lecture #infoPane {
+    flex: 0 0 560px;
+    width: 560px;
+    min-width: 0;
+}
+#playerPane {
+    display: none;
+    flex: 1 1 0;
+    min-width: 0;
+}
+#overlayContent.lecture #playerPane {
+    display: block;
+    /* la croix de fermeture reste en haut à droite : on lui laisse la place */
+    padding-top: 22px;
+}
+#playerFrame {
+    width: 100%;
+    height: min(72vh, 560px);
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+}
 </style>
 
 </head>
@@ -178,6 +212,8 @@
     <div id="overlayContent">
 
         <div id="closeX" onclick="closeOverlay()">&#10006;</div>
+
+        <div id="infoPane">
 
         <!-- TITRE -->
         <div id="titleScrollContainer">
@@ -212,7 +248,7 @@
 
             {{#IfPlayable}}
             <div class="info-section">
-                <a class="play-btn" href="{{PlayUrl}}" target="_blank" rel="noopener">▶ {{tr:Lire}}</a>
+                <a class="play-btn" href="{{PlayUrl}}" onclick="lirePopup(event, this.href)">▶ {{tr:Lire}}</a>
             </div>
             {{/IfPlayable}}
 
@@ -227,6 +263,12 @@
             {{/IfFile}}
 
             {{#IfVideo}}
+
+                {{#IfDuration}}
+                <div class="info-section">
+                    <span class="info-label">{{tr:Durée}} :</span> {{DurationText}}
+                </div>
+                {{/IfDuration}}
 
                 {{#IfSeries}}
                 <div class="info-section">
@@ -354,10 +396,32 @@
 
         </div>
 
+        </div><!-- /infoPane -->
+
+        <div id="playerPane">
+            <iframe id="playerFrame" title="Lecteur" allow="autoplay; fullscreen"></iframe>
+        </div>
+
     </div>
 </div>
 
 <script>
+function lirePopup(event, url) {
+    if (event) event.preventDefault();
+    var oc = document.getElementById('overlayContent');
+    var frame = document.getElementById('playerFrame');
+    if (!oc || !frame) return;
+    oc.classList.add('lecture');
+    frame.src = url;
+}
+
+function fermerLecteur() {
+    var oc = document.getElementById('overlayContent');
+    if (oc) oc.classList.remove('lecture');
+    var frame = document.getElementById('playerFrame');
+    if (frame) frame.src = 'about:blank';
+}
+
 function closeOverlay() {
     document.getElementById('overlay').remove();
 

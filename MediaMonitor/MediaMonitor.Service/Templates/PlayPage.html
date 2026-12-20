@@ -33,6 +33,9 @@ html, body {
     background: #000;
     border: 1px solid #0d47a1;
     border-radius: 8px;
+    /* color-scheme dark SUR LE VIDEO seulement : sur html/body il rendrait
+       le canvas de l'iframe opaque (cadre noir derrière le lecteur). */
+    color-scheme: dark;
 }
 #etat {
     margin-top: 10px;
@@ -53,13 +56,30 @@ html, body {
 #stop:hover {
     background: #0d47a1;
 }
+#visu {
+    display: none;
+    width: min(100%, 1100px);
+    border: 1px solid #0d47a1;
+    border-radius: 8px;
+    background: #000;
+}
+#stop .carre-stop {
+    display: inline-block;
+    width: 0.72em;
+    height: 0.72em;
+    background: currentColor;
+    border-radius: 1px;
+    vertical-align: -0.05em;
+    margin-right: 2px;
+}
 </style>
 </head>
 <body>
 <div id="cadre">
     <div id="titre">{{FileName}}</div>
-    <video id="lecteur" controlsList="nofullscreen nodownload" playsinline preload="none"></video>
-    <button id="stop" type="button">■ {{tr:Arrêter}}</button>
+    <canvas id="visu" width="900" height="420"></canvas>
+    <video id="lecteur" controlsList="nofullscreen nodownload" playsinline preload="none" disablepictureinpicture></video>
+    <button id="stop" type="button"><span class="carre-stop"></span> {{tr:Arrêter}}</button>
     <div id="etat">{{tr:Préparation…}}</div>
 </div>
 <script src="/resources/js/hls.min.js"></script>
@@ -75,6 +95,114 @@ var minuterie = null;
 var forcer = false;
 var estDirect = false;
 var phase = 'preparation';
+
+// Dans la popup info (iframe), le titre est déjà sur la fiche à gauche :
+// on masque celui du lecteur.
+try {
+    if (window.parent && window.parent !== window) {
+        var t = document.getElementById('titre');
+        if (t) t.style.display = 'none';
+
+        // Fond transparent autour du cadre : on laisse voir le fond de la popup.
+        // Le lecteur vidéo garde son fond noir (CSS #lecteur) ; en audio,
+        // activerVisu() remet la barre <video> transparente.
+        document.documentElement.style.background = 'transparent';
+        document.body.style.background = 'transparent';
+        var v0 = document.getElementById('visu');
+        if (v0) v0.style.background = '#000';
+    }
+} catch (e) {}
+
+function jouer() {
+    try {
+        var pr = lecteur.play();
+        if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+    try { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {}
+}
+
+/* === Visualiseur audio (style MilkDrop : anneau de spectre + onde) === */
+var visu = document.getElementById('visu');
+var ctxV = visu ? visu.getContext('2d') : null;
+var audioCtx = null, analyseur = null, visuActive = false;
+var freqB = null, ondeB = null, teinteV = 0;
+
+function activerVisu() {
+    if (visuActive || !ctxV) return;
+    visuActive = true;
+    visu.style.display = 'block';
+    // la vidéo (enceinte) reste là pour ses contrôles, rétractée en barre
+    lecteur.style.width = 'min(100%, 760px)';
+    lecteur.style.maxHeight = '56px';
+    lecteur.style.background = 'transparent';
+    lecteur.style.border = 'none';
+
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+
+    try {
+        audioCtx = new AC();
+        var source = audioCtx.createMediaElementSource(lecteur);
+        analyseur = audioCtx.createAnalyser();
+        analyseur.fftSize = 2048;
+        source.connect(analyseur);
+        analyseur.connect(audioCtx.destination);
+        freqB = new Uint8Array(analyseur.frequencyBinCount);
+        ondeB = new Uint8Array(analyseur.fftSize);
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        requestAnimationFrame(animVisu);
+    } catch (e) {}
+}
+
+function animVisu() {
+    if (!visuActive) return;
+    requestAnimationFrame(animVisu);
+    if (!analyseur) return;
+
+    analyseur.getByteFrequencyData(freqB);
+    analyseur.getByteTimeDomainData(ondeB);
+
+    var W = visu.width, H = visu.height;
+    // Traînée en effaçant progressivement (destination-out) : le canvas est
+    // transparent, le fond de la popup reste visible derrière.
+    ctxV.globalCompositeOperation = 'destination-out';
+    ctxV.fillStyle = 'rgba(0,0,0,0.30)';
+    ctxV.fillRect(0, 0, W, H);
+    ctxV.globalCompositeOperation = 'source-over';
+
+    teinteV = (teinteV + 0.6) % 360;
+
+    var cx = W / 2, cy = H / 2;
+    var R = Math.min(W, H) / 2 - 26;
+    var n = 96, r0 = R * 0.35;
+
+    for (var i = 0; i < n; i++) {
+        var v = freqB[i + 2] / 255;
+        var a = (i / n) * Math.PI * 2;
+        var r1 = r0 + R * (0.12 + v * 1.05);
+        ctxV.strokeStyle = 'hsl(' + ((teinteV + i * 3) % 360) + ', 85%, ' + (45 + v * 30) + '%)';
+        ctxV.lineWidth = Math.max(2, (Math.PI * 2 * r0 / n) * 0.75);
+        ctxV.beginPath();
+        ctxV.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        ctxV.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        ctxV.stroke();
+    }
+
+    ctxV.strokeStyle = 'rgba(144,202,249,0.9)';
+    ctxV.lineWidth = 2;
+    ctxV.beginPath();
+    for (var j = 0; j < ondeB.length; j += 4) {
+        var x = (j / ondeB.length) * W;
+        var y = cy + ((ondeB[j] - 128) / 128) * R * 0.35;
+        if (j === 0) ctxV.moveTo(x, y); else ctxV.lineTo(x, y);
+    }
+    ctxV.stroke();
+}
+
+// Un flux audio (sans image) déclenche le visualiseur dès que le média est connu.
+lecteur.addEventListener('loadedmetadata', function () {
+    if (lecteur.videoWidth === 0) activerVisu();
+});
 
 function erreurLecture() {
     if (arrete) return;
@@ -122,6 +250,13 @@ function arreter() {
 
     envoyerStop();
     etat.textContent = '{{tr:Lecture arrêtée.}}';
+
+    // Dans la popup info : rendre sa forme à la popup (le lecteur est intégré
+    // dans un iframe de la fiche, la fiche restaure la largeur).
+    try {
+        if (window.parent && window.parent !== window && window.parent.fermerLecteur)
+            window.parent.fermerLecteur();
+    } catch (e) {}
 }
 
 document.getElementById('stop').addEventListener('click', arreter);
@@ -137,6 +272,7 @@ function demarrer(rep) {
 
     if (rep.direct) {
         lecteur.src = '/stream?path=' + encodeURIComponent(chemin);
+        jouer();
         return;
     }
 
@@ -146,6 +282,7 @@ function demarrer(rep) {
         // démarre au bord de ce qui est déjà converti.
         hls = new Hls({ startPosition: 0 });
         hls.on(Hls.Events.ERROR, function (ev, data) { if (data && data.fatal) erreurLecture(); });
+        hls.on(Hls.Events.MANIFEST_PARSED, function () { jouer(); });
         hls.loadSource(rep.hls);
         hls.attachMedia(lecteur);
         return;
@@ -153,6 +290,7 @@ function demarrer(rep) {
 
     if (lecteur.canPlayType('application/vnd.apple.mpegurl')) {
         lecteur.src = rep.hls;
+        jouer();
     } else {
         phase = 'echec';
         etat.textContent = 'Lecture HLS non supportée par ce navigateur.';

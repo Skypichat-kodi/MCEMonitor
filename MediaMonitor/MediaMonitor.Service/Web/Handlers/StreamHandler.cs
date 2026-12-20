@@ -591,22 +591,16 @@ namespace MediaMonitor.Service.Web.Handlers
             if (_arrets.ContainsKey(dossier))
                 throw new Exception("conversion annulée");
 
-            bool h264 = codecSource == "h264" && !_transcodage.ContainsKey(dossier);
-
+            // Toutes les vidéos non directes passent par le recodage : même en
+            // H.264, le décodeur du navigateur refuse ces flux (1080p50, GOP bancal)
+            // — la tentative de copie ne faisait que retarder le démarrage.
             // Ce ffmpeg est compilé sans libx264 (--disable-libx264) : libopenh264
             // (Cisco) est l'encodeur H.264 logiciel disponible dans cette version.
-            // -g 50 : sans ça libopenh264 n'insère pas d'image clé périodique sur
-            // certains épisodes (18x10 : une seule en 90 s) et le muxer HLS ne peut
-            // pas découper — la playlist n'apparaît qu'à la fin. À 25 i/s, 50
-            // images = une clé toutes les 2 s, donc des segments de 4 s.
-            // Plafond à 480 px de haut (sans agrandir un source plus petit) : le
-            // temps d'encodage suit le nombre de pixels, 720×576 → 600×480.
-            string codecVideo = h264
-                ? "-c:v copy "
-                : "-c:v libopenh264 -b:v 2M -pix_fmt yuv420p -threads 2 -g 50 -vf \"scale=-2:'min(480,ih)'\" ";
+            // -g 50 : image clé toutes les 2 s (sortie 25 i/s) pour que le muxer HLS
+            // puisse découper en segments de 4 s. Plafond à 480 px de haut.
+            string codecVideo = "-c:v libopenh264 -b:v 2M -pix_fmt yuv420p -threads 2 -g 50 -vf \"scale=-2:'min(480,ih)'\" ";
 
-            Trace($"{Path.GetFileName(source)} : vidéo {codecSource} → " +
-                  (h264 ? "copie vidéo (sans réencodage)" : "transcodage libopenh264") + " (HLS)");
+            Trace($"{Path.GetFileName(source)} : vidéo {codecSource} → transcodage libopenh264 (HLS)");
 
             string args =
                 $"-y -hide_banner -loglevel error -progress pipe:1 -nostats -i \"{source}\" " +
