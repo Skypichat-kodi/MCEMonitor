@@ -96,6 +96,15 @@ _(rien)_
 
 ### 🟡 Planifié
 
+- [ ] **MediaMonitor : OTP à la connexion web, sur le modèle de NetMonitor**
+  - **C'est nécessaire maintenant** : MediaMonitor expose désormais la lecture des médias (popup élargie, `/play`, `/hls/…`, `/stop` hors session, lecture automatique) — la connexion web simple ne suffit plus.
+  - Se baser sur **NetMonitor** (`Web/LoginService.cs`, `LoginPages.cs`, `NetMonitorSettings.cs`) :
+    - IP locale → session directe (bypass OTP) ; IP distante + `OtpEnabled` → code envoyé par e-mail (SMTP existant), formulaire de code réaffiché ;
+    - réglages : `OtpEnabled`, `OtpSessionMinutes` (15), `OtpCodeLength` (6) dans `NetMonitor.Web.config` ; code valable 5 min, 3 essais max, codes en mémoire + purge périodique ;
+    - cases `OtpEnabled` dans l'interface WPF, comptes liés à la session.
+  - À reprendre dans `MediaMonitor/MediaMonitor.Service/Web/` (LoginService n'existe pas encore : la session est créée directement après le formulaire) + `MediaMonitor.Web.config` + UI WPF.
+  - **Priorité** : 🔴 haute (demandé le 2026-12-20)
+
 - [ ] **Site : des adresses propres par page, pour les sitelinks**
   - Le site est une page unique à ancres JS (`#home`, `#docs`, `#sujet/…`) : Google n'y voit qu'une
     page, et les onglets sous le résultat (sitelinks) ne peuvent pas apparaître
