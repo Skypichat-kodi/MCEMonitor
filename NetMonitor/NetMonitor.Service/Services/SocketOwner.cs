@@ -19,6 +19,7 @@ namespace NetMonitor.Service.Services;
 public static class SocketOwner
 {
     private const int AF_INET = 2;
+    private const int AF_INET6 = 23;
     private const int TCP_TABLE_OWNER_PID_ALL = 5;
     private const int UDP_TABLE_OWNER_PID = 1;
     private const int ETAT_ECOUTE = 2;
@@ -104,6 +105,11 @@ public static class SocketOwner
     {
         if (localPort <= 0) return false;
 
+        return EcouteV4(localPort) || EcouteV6(localPort);
+    }
+
+    private static bool EcouteV4(int localPort)
+    {
         IntPtr buf = IntPtr.Zero;
 
         try
@@ -123,6 +129,40 @@ public static class SocketOwner
             {
                 if (Marshal.ReadInt32(p) != ETAT_ECOUTE) continue;
                 if (LirePort(Marshal.ReadInt32(p + 8)) == localPort) return true;
+            }
+
+            return false;
+        }
+        catch { return false; }
+        finally { if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf); }
+    }
+
+    /// <summary>
+    /// Un service peut écouter en IPv6 double pile (Caddy le fait sur :443) : la
+    /// table IPv4 seule ne voit alors aucun écouteur. Entrées MIB_TCP6ROW_OWNER_PID :
+    /// 56 octets, port local à +20, état à +48.
+    /// </summary>
+    private static bool EcouteV6(int localPort)
+    {
+        IntPtr buf = IntPtr.Zero;
+
+        try
+        {
+            int taille = 0;
+            GetExtendedTcpTable(IntPtr.Zero, ref taille, false, AF_INET6, TCP_TABLE_OWNER_PID_ALL, 0);
+            if (taille <= 0) return false;
+
+            buf = Marshal.AllocHGlobal(taille);
+            if (GetExtendedTcpTable(buf, ref taille, false, AF_INET6, TCP_TABLE_OWNER_PID_ALL, 0) != 0)
+                return false;
+
+            int nb = Marshal.ReadInt32(buf);
+            IntPtr p = buf + 4;
+
+            for (int i = 0; i < nb; i++, p += 56)
+            {
+                if (Marshal.ReadInt32(p + 48) != ETAT_ECOUTE) continue;
+                if (LirePort(Marshal.ReadInt32(p + 20)) == localPort) return true;
             }
 
             return false;
