@@ -92,6 +92,43 @@ namespace NetMonitor.UI
             // latitude), la carte apparaissait écrasée à plat.
             double lonSpan = 56;
             double cosLat = Math.Max(0.25, Math.Cos(latC * Math.PI / 180.0));
+
+            // Un grand pays (les États-Unis, la Russie…) dépasse la fenêtre par défaut
+            // de 56° : on l'élargit pour qu'il y tienne entier. La boîte englobante se
+            // lit sur son plus grand anneau — la métropole, pas l'Alaska ni les îles
+            // lointaines.
+            if (cible != null)
+            {
+                double minLonT = double.MaxValue, maxLonT = double.MinValue;
+                double minLatT = double.MaxValue, maxLatT = double.MinValue;
+                double aireMax = -1;
+
+                foreach (var anneau in cible.Anneaux)
+                {
+                    if (anneau.Lon.Length < 3) continue;
+
+                    double aMinLon = anneau.Lon.Min(), aMaxLon = anneau.Lon.Max();
+                    double aMinLat = anneau.Lat.Min(), aMaxLat = anneau.Lat.Max();
+                    double aire = (aMaxLon - aMinLon) * (aMaxLat - aMinLat);
+
+                    if (aire > aireMax)
+                    {
+                        aireMax = aire;
+                        minLonT = aMinLon; maxLonT = aMaxLon;
+                        minLatT = aMinLat; maxLatT = aMaxLat;
+                    }
+                }
+
+                if (aireMax > 0)
+                {
+                    const double marge = 1.2;
+                    double lonNeeded = (maxLonT - minLonT) * marge;
+                    double latNeeded = (maxLatT - minLatT) * marge * w / (cosLat * h);
+
+                    lonSpan = Math.Max(lonSpan, Math.Max(lonNeeded, latNeeded));
+                }
+            }
+
             double latSpan = lonSpan * cosLat * h / w;
 
             double latMax = latC + latSpan / 2;

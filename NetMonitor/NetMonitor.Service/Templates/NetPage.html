@@ -3081,6 +3081,35 @@ function dessinerFondCarteIp(codeCible, nomCible, severite) {
 
         var lonSpan = 56;
         var cosLat = Math.max(0.25, Math.cos(latC * Math.PI / 180));
+
+        // Un grand pays (USA, Russie...) dépasse la fenêtre par défaut de 56° : on
+        // l'élargit pour qu'il y tienne entier, d'après la boîte englobante de son
+        // plus grand anneau — la métropole, pas l'Alaska ni les îles lointaines.
+        if (cible && cible.rings) {
+            var aireMax = -1, minLonT = 0, maxLonT = 0, minLatT = 0, maxLatT = 0;
+            cible.rings.forEach(function (r) {
+                var aMinLon = 1e9, aMaxLon = -1e9, aMinLat = 1e9, aMaxLat = -1e9;
+                for (var i = 0; i < r.length; i++) {
+                    if (r[i][0] < aMinLon) aMinLon = r[i][0];
+                    if (r[i][0] > aMaxLon) aMaxLon = r[i][0];
+                    if (r[i][1] < aMinLat) aMinLat = r[i][1];
+                    if (r[i][1] > aMaxLat) aMaxLat = r[i][1];
+                }
+                var aire = (aMaxLon - aMinLon) * (aMaxLat - aMinLat);
+                if (aire > aireMax) {
+                    aireMax = aire;
+                    minLonT = aMinLon; maxLonT = aMaxLon;
+                    minLatT = aMinLat; maxLatT = aMaxLat;
+                }
+            });
+            if (aireMax > 0) {
+                var marge = 1.2;
+                var lonNeeded = (maxLonT - minLonT) * marge;
+                var latNeeded = (maxLatT - minLatT) * marge * w / (cosLat * h);
+                lonSpan = Math.max(lonSpan, Math.max(lonNeeded, latNeeded));
+            }
+        }
+
         var latSpan = lonSpan * cosLat * h / w;
 
         var latMax = latC + latSpan / 2;
