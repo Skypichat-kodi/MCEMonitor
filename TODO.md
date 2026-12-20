@@ -121,6 +121,63 @@ _(rien)_
 
 ## ✅ Terminé récent
 
+### Session 2026-12-20 — la lecture d'un média depuis la fiche web (HLS)
+
+**But** : lancer la lecture d'un média depuis la popup d'infos de MediaMonitor, dans le navigateur
+— les `.ts` (MPEG-TS) n'étant pas lisibles tels quels, il faut les convertir en flux que le
+navigateur sait lire, sans attendre la fin de la conversion.
+
+**Chaîne serveur** (`StreamHandler.cs` + `WebServer.cs`) :
+
+- routes `GET /play` (page lecteur), `GET /prepare` (état JSON, lance la conversion au besoin),
+  `GET /hls/<clé>/<fichier>` (playlist + segments), `GET /stop`, `GET /stream` (fichiers directs,
+  Range 206) ;
+- cache sous `StreamCache\<hash>` (SHA256 de chemin|taille|date) : dossier HLS — playlist `event`
+  + segments de 4 s (`-f hls -hls_time 4 -hls_playlist_type event`), marqueur `complet` ;
+  ménage > 7 jours ; un dossier sans marqueur est repris de zéro ;
+- ffmpeg embarqué (sans libx264) : **libopenh264 480p** (`-b:v 2M -pix_fmt yuv420p -threads 2
+  -g 50 -vf scale=-2:'min(480,ih)'`), audio AAC 192k ; **`-g 50`** : sans lui libopenh264
+  n'émet pas d'image clé périodique sur certains épisodes (18x10 : une seule en 90 s) → un seul
+  segment → playlist écrite seulement à la fin ;
+- **copie H.264 supprimée** : le décodeur des navigateurs refuse ces flux 1080p50
+  (`PIPELINE_ERROR_DECODE`) — tout passe en recodage, directement ;
+- progression : `-progress pipe:1` (`out_time_us`) rapporté à la durée ffprobe ; `/prepare`
+  répond tout de suite, la page sonde toutes les 700 ms et démarre dès le premier segment ;
+- un seul forçage par fichier (`_transcodage`), arrêt volontaire (`_arrets`, checked avant
+  ffmpeg), `Wait(20000)` le temps que la tâche annulée termine ses ffprobe, continuation protégée
+  (n'efface plus `_enCours` de la nouvelle tâche), **`TuerFfmpegOrphelins`** au démarrage (le
+  service tué par la tâche planifiée ne tue pas ses enfants) ;
+- `/stop` : tue ffmpeg, efface le cache ; appelé par le bouton Arrêter et par un
+  `navigator.sendBeacon` sur `pagehide` (fermeture d'onglet) ; route hors session (cookie
+  expiré) ; **session glissante** (chaque requête valide prolonge de 15 min) pour qu'une lecture
+  de 40 min ne coupe pas à 15 min ; traces `stop reçu` / `stop : chemin refusé` ;
+- journal dédié `MediaMonitor.Stream.log` (toujours écrit, même service log coupé), vidé au
+  démarrage (`ClearTrace`) comme `MediaMonitor.Service.log` et `MediaMonitor.Schedule.log`.
+
+**HLS côté navigateur** : `hls.js` 1.5.20 light embarqué (`Resources/Js/hls.min.js`, servi par
+`/resources/js/`), `startPosition: 0` (playlist EVENT sans ENDLIST sinon traitée comme direct).
+**Patch AAC-LC** dans `getAudioConfig` : sur Chrome/Edge, hls.js déclarait l'AAC en HE-AAC
+(`mp4a.40.5`) — le décodeur de Chromium se verrouille alors en mode SBR sur certains flux (trame
+de silence aux discontinuités) et la voix tombe d'une octave ; on déclare l'AAC-LC (`a=2`).
+
+**Page de lecture** (`PlayPage.html`) : `<video>` contrôles natifs, barre sombre
+(`color-scheme: dark` **sur #lecteur seulement** — sur `html, body` il rend le canvas de l'iframe
+opaque → cadre noir), bouton Arrêter avec carré CSS à la hauteur d'une majuscule, PiP désactivé
+(`disablepictureinpicture`), lecture automatique (`MANIFEST_PARSED`), titre masqué dans l'iframe.
+
+**Visualiseur audio** : détecté par `videoWidth === 0` sur `loadedmetadata` → canvas + WebAudio
+`AnalyserNode` (fftSize 2048) : anneau de spectre (96 barres, teinte qui tourne) + onde centrale,
+traînée par `destination-out` ; cadre bleu à fond noir, reste de l'iframe transparent.
+
+**Popup d'infos** (`InfoPage.html`) : clic sur ▶ Lire → la popup s'élargit (600 → **1500 px**, ~2,5×)
+en deux colonnes — infos à gauche (560 px), lecteur en iframe à droite — et le lecteur démarre
+seul ; **■ Arrêter** rend sa forme à la popup (`window.parent.fermerLecteur`) ; croix de fermeture
+toujours à droite (place réservée au-dessus du lecteur) ; **durée affichée** dans la fiche
+(`DurationText`, déjà calculé par ffprobe via `FileAnalyzer`) ; switch log MediaMonitor persisté
+dans `MediaMonitor.config` (`LogEnabled`, défaut false) et relu au démarrage du service.
+
+Commits `a9958b4`, `e48bb9a`, `b6cd6a0`.
+
 ### Session 2026-12-19 (nuit) — le chantier Windows-1252 refermé
 
 Au relevé du 25/11 : 124 fichiers en Windows-1252. Au 19/12 : 82. Tous convertis en **UTF-8 avec
