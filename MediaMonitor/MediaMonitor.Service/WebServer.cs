@@ -251,6 +251,15 @@ namespace MediaMonitor.Service
                     return;
                 }
 
+                // L'arrêt de lecture ne dépend pas de la session : le beacon envoyé
+                // à la fermeture de l'onglet peut partir après l'expiration du
+                // cookie (lecture longue). Le chemin reste validé par CheminValide
+                // (média connu du moteur et présent sur le disque).
+                else if (path == "/stop")
+                {
+                    // pas de contrôle de session : on passe au routage
+                }
+
                 // ============================================================
                 //  3. Routes protégées : session requise
                 // ============================================================

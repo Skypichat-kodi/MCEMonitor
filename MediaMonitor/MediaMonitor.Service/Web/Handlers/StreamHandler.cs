@@ -182,7 +182,7 @@ namespace MediaMonitor.Service.Web.Handlers
                         {
                             try { if (!proces.HasExited) proces.Kill(entireProcessTree: true); } catch { }
                         }
-                        try { enCours.Wait(3000); } catch { }
+                        try { enCours.Wait(20000); } catch { }
 
                         lock (_lock)
                         {
@@ -357,9 +357,12 @@ namespace MediaMonitor.Service.Web.Handlers
             string? chemin = CheminValide(ctx);
             if (chemin == null)
             {
+                Trace("stop : chemin refusé (" + (ctx.Http.Request.QueryString["path"] ?? "") + ")");
                 HttpWriter.WriteJson(ctx.Http, new { ok = false });
                 return;
             }
+
+            Trace("stop reçu : " + Path.GetFileName(chemin));
 
             string dossier = DossierCache(chemin);
 
@@ -542,10 +545,14 @@ namespace MediaMonitor.Service.Web.Handlers
 
                 _enCours[dossier] = tache;
 
-                // Retire l'entrée une fois terminée (succès ou échec).
-                tache.ContinueWith(_ =>
+                // Retire l'entrée une fois terminée (succès ou échec) — seulement si
+                // c'est toujours la nôtre : sinon la continuation de l'ancienne tâche
+                // effacerait l'entrée de la nouvelle (lancée par un forçage).
+                tache.ContinueWith(t =>
                 {
-                    lock (_lock) _enCours.Remove(dossier);
+                    lock (_lock)
+                        if (_enCours.TryGetValue(dossier, out var courante) && ReferenceEquals(courante, t))
+                            _enCours.Remove(dossier);
                 });
 
                 return tache;
@@ -572,16 +579,31 @@ namespace MediaMonitor.Service.Web.Handlers
 
             Directory.CreateDirectory(dossier);
 
+            // Le forçage peut tomber pendant les ffprobe (aucun ffmpeg lancé encore,
+            // donc rien à tuer) : le drapeau _arrets posé par /prepare?forcer=1 est
+            // vérifié avant de lancer ffmpeg, sinon deux conversions écriraient
+            // dans le même dossier.
+            if (_arrets.ContainsKey(dossier))
+                throw new Exception("conversion annulée");
+
             string codecSource = CodecVideo(source);
+
+            if (_arrets.ContainsKey(dossier))
+                throw new Exception("conversion annulée");
+
             bool h264 = codecSource == "h264" && !_transcodage.ContainsKey(dossier);
 
             // Ce ffmpeg est compilé sans libx264 (--disable-libx264) : libopenh264
             // (Cisco) est l'encodeur H.264 logiciel disponible dans cette version.
+            // -g 50 : sans ça libopenh264 n'insère pas d'image clé périodique sur
+            // certains épisodes (18x10 : une seule en 90 s) et le muxer HLS ne peut
+            // pas découper — la playlist n'apparaît qu'à la fin. À 25 i/s, 50
+            // images = une clé toutes les 2 s, donc des segments de 4 s.
             // Plafond à 480 px de haut (sans agrandir un source plus petit) : le
             // temps d'encodage suit le nombre de pixels, 720×576 → 600×480.
             string codecVideo = h264
                 ? "-c:v copy "
-                : "-c:v libopenh264 -b:v 2M -pix_fmt yuv420p -threads 2 -vf \"scale=-2:'min(480,ih)'\" ";
+                : "-c:v libopenh264 -b:v 2M -pix_fmt yuv420p -threads 2 -g 50 -vf \"scale=-2:'min(480,ih)'\" ";
 
             Trace($"{Path.GetFileName(source)} : vidéo {codecSource} → " +
                   (h264 ? "copie vidéo (sans réencodage)" : "transcodage libopenh264") + " (HLS)");
@@ -596,6 +618,9 @@ namespace MediaMonitor.Service.Web.Handlers
                 "\"" + Path.Combine(dossier, "index.m3u8") + "\"";
 
             double dureeSource = DureeSecondes(source);
+
+            if (_arrets.ContainsKey(dossier))
+                throw new Exception("conversion annulée");
 
             var psi = new ProcessStartInfo
             {

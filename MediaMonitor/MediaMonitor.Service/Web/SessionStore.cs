@@ -24,6 +24,11 @@ namespace MediaMonitor.Service.Web
                 _sessions.TryRemove(token, out _);
                 return false;
             }
+
+            // Session glissante : la lecture d'un épisode en HLS dure souvent plus
+            // que les 15 minutes d'origine (les requêtes de segments passent par
+            // la même session) — chaque requête valide la prolonge d'autant.
+            _sessions[token] = DateTime.UtcNow.AddMinutes(15);
             return true;
         }
 
