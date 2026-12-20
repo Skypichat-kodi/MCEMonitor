@@ -218,6 +218,9 @@ namespace NetMonitor.UI
 
         // Réseau (AS)
         public AsInfoDto? As              { get; set; }
+
+        // Réputation IPsum : nombre de listes noires où l'adresse figure (0 absente)
+        public int IpsumNiveau            { get; set; }
     }
 
     public class BlockedIpDto

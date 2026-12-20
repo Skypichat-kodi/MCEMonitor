@@ -73,6 +73,10 @@ namespace NetMonitor.Service.Models
         public bool      SafeManuel         { get; set; }
         public List<AppartenanceListe> Listes { get; set; } = new();
 
+        /// <summary>Niveau IPsum de l'adresse : nombre de listes noires où elle figure
+        /// (0 si elle n'y est pas) — pour le logo coloré au-dessus du pays.</summary>
+        public int IpsumNiveau { get; set; }
+
         // ─── Réseau (AS) ───
         /// <summary>L'AS de l'adresse et son arbre de voisins (RIPE Stat), ou null
         /// tant qu'il n'est pas résolu — la fiche le demande en arrière-plan à la

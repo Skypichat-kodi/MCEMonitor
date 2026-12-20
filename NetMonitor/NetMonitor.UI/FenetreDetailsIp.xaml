@@ -233,6 +233,12 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <!-- Logo IPsum, coloré selon le niveau de l'adresse -->
+                        <Image x:Name="LogoIpsum"
+                               Width="64" Height="64"
+                               HorizontalAlignment="Left"
+                               Margin="0,0,0,8"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
                         <TextBlock x:Name="TextePays"
                                    FontSize="26"
                                    FontWeight="Bold"

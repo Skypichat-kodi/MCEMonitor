@@ -17,9 +17,13 @@ namespace NetMonitor.Service.Services
         private static readonly TimeSpan IntervalleRafraichissement = TimeSpan.FromHours(24);
         private static readonly TimeSpan IntervalleVerification     = TimeSpan.FromMinutes(15);
         private const string UrlModele =
-            "https://raw.githubusercontent.com/stamparm/ipsum/master/levels/{0}.txt";
+            "https://raw.githubusercontent.com/stamparm/ipsum/master/ipsum.txt";
 
         private HashSet<string> _blacklist = new();
+
+        // Niveau IPsum de chaque adresse : le nombre de listes noires où elle
+        // figure dans ipsum.txt (3 à 10). Sert au score affiché dans la fiche.
+        private Dictionary<string, int> _niveaux = new();
         private readonly object _lock = new();
         private readonly string _manualBlacklistFile;
         private readonly string _autoBlacklistFile;
@@ -133,6 +137,8 @@ namespace NetMonitor.Service.Services
             try
             {
                 var tempList = new HashSet<string>();
+                var niveaux = new Dictionary<string, int>();
+                int niveauFichier = 1;
 
                 // --- 1. Charge la liste manuelle ---
                 if (!File.Exists(_manualBlacklistFile))
@@ -152,34 +158,57 @@ namespace NetMonitor.Service.Services
                 }
 
                 // --- 2. Charge la liste auto (cache local) ---
+                // Format : « IP<TAB>niveau », avec la ligne « # ipsum level=N » qui
+                // retient le réglage seuil. Un ancien cache (une IP par ligne, sans
+                // niveau) est relu au niveau du seuil.
                 if (File.Exists(_autoBlacklistFile))
                 {
+                    bool ancienFormat = false;
+
                     foreach (var line in File.ReadLines(_autoBlacklistFile))
                     {
                         var ip = line.Trim();
 
-                        // Le cache porte le niveau qui l'a produit : au redémarrage,
-                        // on sait s'il correspond encore au réglage, sans rien
-                        // télécharger inutilement.
                         if (ip.StartsWith("# ipsum level="))
                         {
                             if (int.TryParse(ip.Substring("# ipsum level=".Length), out int niveauCache))
+                            {
                                 _niveauEnCache = niveauCache;
+                                niveauFichier = Math.Max(1, niveauCache);
+                            }
                             continue;
                         }
 
-                        if (!string.IsNullOrWhiteSpace(ip) && !ip.StartsWith("#"))
-                            tempList.Add(ip);
+                        if (string.IsNullOrWhiteSpace(ip) || ip.StartsWith("#")) continue;
+
+                        int tab = ip.IndexOf('\t');
+                        if (tab > 0 && int.TryParse(ip[(tab + 1)..], out int lvl) && lvl > 0)
+                            niveaux[ip[..tab]] = lvl;
+                        else
+                        {
+                            niveaux[ip] = niveauFichier;
+                            ancienFormat = true;
+                        }
                     }
+
+                    // Cache d'avant les niveaux : on force un téléchargement d'ipsum.txt
+                    // au prochain battement, pour obtenir les vrais niveaux.
+                    if (ancienFormat) _niveauEnCache = -1;
                 }
 
-                // --- 3. Met à jour la liste globale ---
+                // --- 3. Liste bloquante = manuelle + IPsum au niveau du seuil ---
+                int seuil = Math.Clamp(_lireNiveau(), 1, 10);
+                foreach (var kv in niveaux)
+                    if (kv.Value >= seuil) tempList.Add(kv.Key);
+
                 lock (_lock)
                 {
                     _blacklist = tempList;
+                    _niveaux = niveaux;
                 }
 
-                CoreLog.Info($"ThreatIntel : {_blacklist.Count} IP chargées au total.");
+                CoreLog.Info($"ThreatIntel : {_blacklist.Count} IP chargées au total " +
+                             $"({niveaux.Count} dans IPsum, seuil {seuil}).");
             }
             catch (Exception ex)
             {
@@ -192,22 +221,29 @@ namespace NetMonitor.Service.Services
             try
             {
                 string url = string.Format(UrlModele, niveau);
-                CoreLog.Info($"ThreatIntel : téléchargement de la liste IPsum (niveau {niveau})...");
+                CoreLog.Info("ThreatIntel : téléchargement de la liste IPsum (ipsum.txt)...");
 
                 string content = await _httpClient.GetStringAsync(url);
 
-                var newIps = new HashSet<string>();
+                // ipsum.txt : « IP<TAB>niveau » — le niveau est le nombre de listes
+                // noires où l'IP apparaît. On le garde pour la fiche.
+                var lignes = new List<string>();
                 foreach (var line in content.Split('\n'))
                 {
-                    var ip = line.Trim();
-                    if (!string.IsNullOrWhiteSpace(ip) && !ip.StartsWith("#"))
-                        newIps.Add(ip);
+                    var trimmed = line.Trim();
+                    if (trimmed.Length == 0 || trimmed.StartsWith("#")) continue;
+
+                    int tab = trimmed.IndexOf('\t');
+                    if (tab <= 0) continue;
+                    if (!int.TryParse(trimmed[(tab + 1)..], out int lvl) || lvl <= 0) continue;
+
+                    lignes.Add(trimmed[..tab] + "\t" + lvl);
                 }
 
                 // Sauvegarde locale pour les redémarrages hors-ligne. La première
-                // ligne retient le niveau utilisé.
+                // ligne retient le réglage seuil au moment du téléchargement.
                 await File.WriteAllTextAsync(_autoBlacklistFile,
-                    $"# ipsum level={niveau}\n" + string.Join("\n", newIps));
+                    $"# ipsum level={niveau}\n" + string.Join("\n", lignes));
 
                 _niveauEnCache = niveau;
 
@@ -218,9 +254,8 @@ namespace NetMonitor.Service.Services
                 // « inconnue » après une mise à jour réussie.
                 _enregistrerMaj(DateTime.UtcNow);
 
-                CoreLog.Info($"ThreatIntel : mise à jour réussie (niveau {niveau}). " +
-                             $"{newIps.Count} IP dans la liste auto, " +
-                             $"prochaine due dans {IntervalleRafraichissement.TotalHours:0} h.");
+                CoreLog.Info($"ThreatIntel : mise à jour réussie — {lignes.Count} IP dans ipsum.txt " +
+                             $"(seuil {niveau}), prochaine due dans {IntervalleRafraichissement.TotalHours:0} h.");
             }
             catch (Exception ex)
             {
@@ -234,6 +269,16 @@ namespace NetMonitor.Service.Services
         {
             if (string.IsNullOrWhiteSpace(ip)) return false;
             lock (_lock) return _blacklist.Contains(ip);
+        }
+
+        /// <summary>
+        /// Niveau IPsum d'une adresse : le nombre de listes noires où elle figure
+        /// (0 si elle n'y est pas). Sert au score de la fiche.
+        /// </summary>
+        public int GetIpsumLevel(string ip)
+        {
+            if (string.IsNullOrWhiteSpace(ip)) return 0;
+            lock (_lock) return _niveaux.TryGetValue(ip, out int niveau) ? niveau : 0;
         }
 
         public void Stop()

@@ -1272,9 +1272,15 @@ namespace NetMonitor.Service
                                              accepterNomDeFournisseur: true);
             d.EstScannerConnu = d.EstScannerConnu || scannerConnu;
 
+            // Niveau IPsum : nombre de listes noires où l'adresse figure (0 absente).
+            d.IpsumNiveau = _threatIntel?.GetIpsumLevel(ip) ?? 0;
+
             d.Listes = new List<AppartenanceListe>
             {
-                new() { Nom = "IPsum",              Presente = _threatIntel?.IsBlacklisted(ip) == true },
+                // « Présente » dès que l'adresse figure dans ipsum.txt, à n'importe quel
+                // niveau : le seuil de blocage (BlacklistLevel) ne fait que décider si
+                // elle est bloquée, pas si elle est dans la liste.
+                new() { Nom = "IPsum",              Presente = d.IpsumNiveau > 0 },
                 new() { Nom = "Microsoft",          Presente = _msRanges?.IsMicrosoftIp(ip) == true },
                 new() { Nom = "Google",             Presente = _googleRanges?.IsGoogleIp(ip) == true },
                 new() { Nom = "Amazon",             Presente = _awsRanges?.IsAwsIp(ip) == true },

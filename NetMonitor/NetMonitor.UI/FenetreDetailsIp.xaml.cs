@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using MCEMonitor.Languages;
 
@@ -48,11 +49,32 @@ namespace NetMonitor.UI
             Globe.CentrerSur(d.CodePays, d.Pays, severiteMax);
             Carte.Definir(d.CodePays, d.Pays, severiteMax);
 
+            AppliquerIpsum(d.IpsumNiveau);
             AppliquerFond();
             AppliquerOrigine();
 
             Construire();
             DemarrerAttenteAs();
+        }
+
+        // ─── Le logo IPsum au-dessus du pays ───
+
+        /// <summary>
+        /// Le logo IPsum coloré selon le niveau de l'adresse — le nombre de listes
+        /// noires où elle figure : 7 et plus rouge, 5-6 orange, sinon vert.
+        /// </summary>
+        private void AppliquerIpsum(int niveau)
+        {
+            string fichier = niveau >= 7 ? "ipsum-critical.png"
+                           : niveau >= 5 ? "ipsum-warning.png"
+                           : "ipsum-ok.png";
+
+            LogoIpsum.Source = new BitmapImage(
+                new Uri($"pack://application:,,,/Resources/Icons/{fichier}"));
+
+            LogoIpsum.ToolTip = niveau > 0
+                ? $"IPsum : niveau {niveau} / 10"
+                : "IPsum : absente des listes";
         }
 
         // ─── L'AS arrive après coup ───

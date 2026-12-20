@@ -461,6 +461,13 @@
         position: relative;
     }
     .fiche-pays { flex: 1; min-width: 0; }
+    /* Le logo IPsum, au-dessus du nom du pays */
+    .ipsum-logo {
+        width: 64px;
+        height: 64px;
+        display: block;
+        margin-bottom: 8px;
+    }
     .fiche-pays .nom {
         font-size: 26px;
         font-weight: bold;
@@ -2731,9 +2738,17 @@ function afficherDetailsIp(d) {
         ? (d.codePays ? d.ville + ' (' + d.codePays + ')' : d.ville)
         : (d.codePays || '');
 
+    // Le logo IPsum, coloré selon le niveau de l'adresse (7+ rouge, 5-6 orange, sinon vert)
+    var niveauIpsum = d.ipsumNiveau || 0;
+    var logoIpsum = niveauIpsum >= 7 ? 'ipsum-critical'
+                  : niveauIpsum >= 5 ? 'ipsum-warning'
+                  : 'ipsum-ok';
+
     var haut = '<canvas id="carteIp"></canvas>'
         + '<div class="fiche-haut">'
         + '<div class="fiche-pays">'
+        + '<img class="ipsum-logo" src="/Resources/Icons/' + logoIpsum + '.png" alt="" title="' +
+          (niveauIpsum > 0 ? 'IPsum : niveau ' + niveauIpsum + ' / 10' : 'IPsum : absente des listes') + '">'
         + '<div class="nom">' + escHtmlIp(d.pays || 'Pays inconnu') + '</div>'
         + '<div class="ville">' + escHtmlIp(ville) + '</div>'
         + '</div>'
