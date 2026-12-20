@@ -160,6 +160,7 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
                                 ProblemKind.DiskSpace => "Disque (espace) ✓",
                                 ProblemKind.DiskSmart => "Disque (SMART) ✓",
                                 ProblemKind.DiskTemp  => "Disque (température) ✓",
+                                ProblemKind.DiskIo    => "Disque (E/S) ✓",
                                 ProblemKind.CpuUsage  => "CPU (surcharge) ✓",
                                 ProblemKind.CpuTemp   => "CPU (température) ✓",
                                 ProblemKind.RamUsage  => "RAM ✓",
@@ -623,7 +624,7 @@ namespace MCEMonitorClient.Maui.Platforms.Android.Services
                 foreach (var p in alert.Problems)
                 {
                     var k = Classify(p);
-                    if      (k == ProblemKind.DiskSpace || k == ProblemKind.DiskSmart || k == ProblemKind.DiskTemp) disk++;
+                    if      (IsDiskKind(k)) disk++;
                     else if (k == ProblemKind.CpuTemp)   cpuT++;
                     else if (k == ProblemKind.CpuUsage)  cpuU++;
                     else if (k == ProblemKind.RamUsage)  ram++;

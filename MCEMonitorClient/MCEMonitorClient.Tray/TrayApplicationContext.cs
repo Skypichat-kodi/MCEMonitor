@@ -516,6 +516,7 @@ namespace MCEMonitorClient.Tray
                                     ProblemKind.DiskSpace => "Disque (espace) ✓",
                                     ProblemKind.DiskSmart => "Disque (SMART) ✓",
                                     ProblemKind.DiskTemp  => "Disque (température) ✓",
+                                    ProblemKind.DiskIo    => "Disque (E/S) ✓",
                                     ProblemKind.CpuUsage  => "CPU (surcharge) ✓",
                                     ProblemKind.CpuTemp   => "CPU (température) ✓",
                                     ProblemKind.RamUsage  => "RAM ✓",
@@ -1037,7 +1038,7 @@ namespace MCEMonitorClient.Tray
         private enum ProblemKind
         {
             Unknown, CpuUsage, CpuTemp, RamUsage,
-            DiskSpace, DiskSmart, DiskTemp, GpuTemp, Bsod
+            DiskSpace, DiskSmart, DiskTemp, DiskIo, GpuTemp, Bsod
         }
 
         private static ProblemKind Classify(Ipc.ProblemItem p)
@@ -1046,6 +1047,7 @@ namespace MCEMonitorClient.Tray
             {
                 case "smart":       return ProblemKind.DiskSmart;
                 case "diskspace":   return ProblemKind.DiskSpace;
+                case "diskio":      return ProblemKind.DiskIo;
                 case "cpuhigh":     return ProblemKind.CpuUsage;
                 case "ramhigh":     return ProblemKind.RamUsage;
                 case "temphigh":    return ProblemKind.CpuTemp;
@@ -1065,7 +1067,7 @@ namespace MCEMonitorClient.Tray
         }
 
         private static bool IsDiskKind(ProblemKind k) =>
-            k == ProblemKind.DiskSpace || k == ProblemKind.DiskSmart || k == ProblemKind.DiskTemp;
+            k == ProblemKind.DiskSpace || k == ProblemKind.DiskSmart || k == ProblemKind.DiskTemp || k == ProblemKind.DiskIo;
 
         private static bool IsCpuKind(ProblemKind k) =>
             k == ProblemKind.CpuUsage || k == ProblemKind.CpuTemp;
@@ -1136,7 +1138,7 @@ namespace MCEMonitorClient.Tray
                 foreach (var p in alert.Problems)
                 {
                     var k = Classify(p);
-                    if      (k == ProblemKind.DiskSpace || k == ProblemKind.DiskSmart || k == ProblemKind.DiskTemp) disk++;
+                    if      (IsDiskKind(k)) disk++;
                     else if (k == ProblemKind.CpuTemp)   cpuT++;
                     else if (k == ProblemKind.CpuUsage)  cpuU++;
                     else if (k == ProblemKind.RamUsage)  ram++;
