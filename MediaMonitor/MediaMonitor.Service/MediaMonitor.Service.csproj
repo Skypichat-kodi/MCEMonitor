@@ -46,6 +46,9 @@
     <Content Include="Resources\Images\*.*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Resources\Js\hls.min.js">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <!-- ffmpeg : attaché au Service (seul consommateur via FileAnalyzer)

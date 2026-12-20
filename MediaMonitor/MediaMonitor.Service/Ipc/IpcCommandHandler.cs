@@ -6,6 +6,7 @@ using System.Threading;
 using MediaMonitor.Core.Services;
 using MCEMonitor.Languages;
 using MediaMonitor.Service.Reports;
+using MediaMonitor.Service.Service;
 
 namespace MediaMonitor.Service.Ipc
 {
@@ -102,6 +103,10 @@ namespace MediaMonitor.Service.Ipc
                     HandleGetEmailEnabled(writer, server);
                     break;
 
+                case "get-logging":
+                    HandleGetLogging(writer, server);
+                    break;
+
                 case "get-web-enabled":
                     HandleGetWebEnabled(writer, server);
                     break;
@@ -136,6 +141,7 @@ namespace MediaMonitor.Service.Ipc
                 bool enable = parts.Length > 1 && parts[1].Equals("true", StringComparison.OrdinalIgnoreCase);
 
                 ServiceIpcServer.ServiceLoggingEnabled = enable;
+                ConfigLoader.SaveBool("LogEnabled", enable);
 
                 IpcResponse.Ok(writer, server);
             }
@@ -343,6 +349,11 @@ namespace MediaMonitor.Service.Ipc
             IpcResponse.Json(writer, server, new { enabled = ServiceIpcServer.EmailSendingEnabled });
         }
 
+        private void HandleGetLogging(StreamWriter writer, NamedPipeServerStream server)
+        {
+            IpcResponse.Json(writer, server, new { enabled = ServiceIpcServer.ServiceLoggingEnabled });
+        }
+
         private void HandleGetWebEnabled(StreamWriter writer, NamedPipeServerStream server)
         {
             try
@@ -468,20 +479,7 @@ namespace MediaMonitor.Service.Ipc
 
         private void SaveEmailSetting(bool enabled)
         {
-            try
-            {
-                string folder = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-                    "MCEMonitor"
-                );
-
-                Directory.CreateDirectory(folder);
-
-                string path = Path.Combine(folder, "MediaMonitor.config");
-
-                File.WriteAllText(path, enabled ? "EmailEnabled=true" : "EmailEnabled=false");
-            }
-            catch { }
+            ConfigLoader.SaveBool("EmailEnabled", enabled);
         }
     }
 }

@@ -155,6 +155,20 @@
 .plus-btn:hover {
     background: #5393ff;
 }
+
+/* === BOUTON LIRE === */
+.play-btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: #2e7d32;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+}
+.play-btn:hover {
+    background: #43a047;
+}
 </style>
 
 </head>
@@ -195,6 +209,12 @@
                 <span class="info-label">{{tr:Chemin}} :</span> {{Path}}
             </div>
             {{/IfFile}}
+
+            {{#IfPlayable}}
+            <div class="info-section">
+                <a class="play-btn" href="{{PlayUrl}}" target="_blank" rel="noopener">▶ {{tr:Lire}}</a>
+            </div>
+            {{/IfPlayable}}
 
             <div class="info-section">
                 <span class="info-label">{{tr:Type}} :</span> {{MediaType}}

@@ -40,6 +40,7 @@ namespace MediaMonitor.Service
         private readonly LogoHandler _logoHandler;
         private readonly ResourceHandler _resourceHandler;
         private readonly ApiHandler _apiHandler;
+        private readonly StreamHandler _streamHandler;
 
         // --- Routeur ---
         private readonly Router _router = new();
@@ -58,6 +59,7 @@ namespace MediaMonitor.Service
             _logoHandler     = new LogoHandler();
             _resourceHandler = new ResourceHandler();
             _apiHandler      = new ApiHandler();
+            _streamHandler   = new StreamHandler();
 
             RegisterRoutes();
 
@@ -71,6 +73,14 @@ namespace MediaMonitor.Service
             _router.Map("/back",     ctx => HttpWriter.WriteHtml(ctx.Http, _homeHandler.Render(_requestCount, _lastRequestTime, _lastRequestIp, ctx.Http.Request.Url?.Host ?? "localhost")));
             _router.Map("/backup",   ctx => HttpWriter.WriteHtml(ctx.Http, _backupHandler.Render(BackupRequest.FromHttp(ctx.Http.Request))));
             _router.Map("/info",     ctx => _infoHandler.Show(ctx));
+
+            // Lecture d'un média : page du lecteur, préparation (conversion si
+            // besoin) et flux avec Range. Session requise comme les pages.
+            _router.Map("/play",     ctx => _streamHandler.Play(ctx));
+            _router.Map("/prepare",  ctx => _streamHandler.Prepare(ctx));
+            _router.Map("/stream",   ctx => _streamHandler.Stream(ctx));
+            _router.Map("/stop",     ctx => _streamHandler.Stop(ctx));
+            _router.MapPrefix("/hls/", ctx => _streamHandler.Hls(ctx));
 
             // Actions
             _router.Map("/download", ctx => _downloadHandler.Download(ctx));
@@ -93,6 +103,7 @@ namespace MediaMonitor.Service
             _router.Map("/favicon.ico",               ctx => _resourceHandler.Favicon(ctx));
             _router.MapPrefix("/resources/icons/",    ctx => _resourceHandler.Icon(ctx));
             _router.MapPrefix("/resources/images/",   ctx => _resourceHandler.Image(ctx));
+            _router.MapPrefix("/resources/js/",       ctx => _resourceHandler.Script(ctx));
         }
 
         /// <summary>

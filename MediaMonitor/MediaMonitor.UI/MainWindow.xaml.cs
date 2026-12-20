@@ -325,6 +325,7 @@ namespace MediaMonitor.UI
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             await LoadEmailSwitch();
+            await LoadLogSwitch();
             await InitBackupTabAsync();
         }
 
@@ -344,6 +345,7 @@ namespace MediaMonitor.UI
                 await Task.Delay(1500);
                 await RefreshStateSafe();
                 await LoadEmailSwitch();
+                await LoadLogSwitch();
                 await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background);
             }
             catch (Exception ex)
@@ -359,7 +361,10 @@ namespace MediaMonitor.UI
                 var enabled = await ServiceIpcClient.GetEmailEnabled();
                 if (enabled != null)
                 {
-                    ToggleEmail.IsChecked = enabled.Value;
+                    _chargementReglages = true;
+                    try { ToggleEmail.IsChecked = enabled.Value; }
+                    finally { _chargementReglages = false; }
+
                     UiLog("État email chargé depuis le service : " + enabled.Value);
                 }
                 else UiLog("Impossible de lire l'état email depuis le service");
@@ -367,6 +372,29 @@ namespace MediaMonitor.UI
             catch (Exception ex)
             {
                 UiLog("Erreur LoadEmailSwitch : " + ex.Message);
+            }
+        }
+
+        private async Task LoadLogSwitch()
+        {
+            try
+            {
+                var enabled = await ServiceIpcClient.GetLogging();
+                if (enabled != null)
+                {
+                    // Comme au chargement des réglages DVB : cocher la case ne doit
+                    // pas relancer un set-logging en retour.
+                    _chargementReglages = true;
+                    try { ToggleLog.IsChecked = enabled.Value; }
+                    finally { _chargementReglages = false; }
+
+                    UiLog("État du journal chargé depuis le service : " + enabled.Value);
+                }
+                else UiLog("Impossible de lire l'état du journal depuis le service");
+            }
+            catch (Exception ex)
+            {
+                UiLog("Erreur LoadLogSwitch : " + ex.Message);
             }
         }
 
@@ -385,6 +413,8 @@ namespace MediaMonitor.UI
 
         private async void ToggleLog_Checked(object sender, RoutedEventArgs e)
         {
+            if (_chargementReglages) return;
+
             IsLoggingEnabled = true;
             UiLog("Log activé");
             try { await ServiceIpcClient.SetLogging(true); UiLog("Service : log activé"); }
@@ -393,6 +423,8 @@ namespace MediaMonitor.UI
 
         private async void ToggleLog_Unchecked(object sender, RoutedEventArgs e)
         {
+            if (_chargementReglages) return;
+
             UiLog("Log désactivé");
             IsLoggingEnabled = false;
             try { await ServiceIpcClient.SetLogging(false); UiLog("Service : log désactivé"); }
@@ -401,6 +433,8 @@ namespace MediaMonitor.UI
 
         private async void ToggleEmail_Checked(object sender, RoutedEventArgs e)
         {
+            if (_chargementReglages) return;
+
             UiLog("Envoi automatique du rapport activé");
             try { await ServiceIpcClient.SetEmailSending(true); UiLog("Service : envoi email activé"); }
             catch (Exception ex) { UiLog("Erreur IPC SetEmailSending(true) : " + ex.Message); }
@@ -408,6 +442,8 @@ namespace MediaMonitor.UI
 
         private async void ToggleEmail_Unchecked(object sender, RoutedEventArgs e)
         {
+            if (_chargementReglages) return;
+
             UiLog("Envoi automatique du rapport désactivé");
             try { await ServiceIpcClient.SetEmailSending(false); UiLog("Service : envoi email désactivé"); }
             catch (Exception ex) { UiLog("Erreur IPC SetEmailSending(false) : " + ex.Message); }

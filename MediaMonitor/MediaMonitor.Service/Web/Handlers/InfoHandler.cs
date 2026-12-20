@@ -70,8 +70,13 @@ namespace MediaMonitor.Service.Web.Handlers
                 ? TimeSpan.FromSeconds(rec.Duration).ToString(@"hh\:mm\:ss")
                 : "—";
 
+            string cheminRec = Convert.ToString(rec.Path) ?? "";
+            bool jouableRec = !string.IsNullOrWhiteSpace(cheminRec) && File.Exists(cheminRec);
+
             var m = new Dictionary<string, object?>
             {
+                ["IfPlayable"]  = jouableRec,
+                ["PlayUrl"]     = jouableRec ? "/play?path=" + Uri.EscapeDataString(cheminRec) : "",
                 ["IconPath"]    = IconBase64("webicon_serie.png"),
                 ["FileName"]    = WebUtility.HtmlEncode(rec.Nom),
                 ["Title"]       = WebUtility.HtmlEncode(rec.Nom),
@@ -199,7 +204,10 @@ namespace MediaMonitor.Service.Web.Handlers
                 ["IfVideoCodec"]    = !string.IsNullOrEmpty(info.VideoCodec),
                 ["IfAudioCodec"]    = !string.IsNullOrEmpty(info.AudioCodec),
                 ["IfRec"]           = false,
-                ["IfFile"]          = true
+                ["IfFile"]          = true,
+                ["IfPlayable"]      = File.Exists((string)info.Path)
+                                      && (info.MediaType == "Video" || info.MediaType == "Audio"),
+                ["PlayUrl"]         = "/play?path=" + Uri.EscapeDataString((string)info.Path)
             };
 
             // REC-only flags
@@ -280,7 +288,12 @@ namespace MediaMonitor.Service.Web.Handlers
                 ["IfMovie"]         = string.Equals(item.MediaType, "video", StringComparison.OrdinalIgnoreCase)
                                       && string.IsNullOrEmpty(item.SeriesName),
                 ["IfSeasonEpisode"] = item.Saison > 0 || item.Episode > 0,
-                ["IfEpisodeName"]   = !string.IsNullOrEmpty(item.EpisodeName)
+                ["IfEpisodeName"]   = !string.IsNullOrEmpty(item.EpisodeName),
+                ["IfPlayable"]      = !string.IsNullOrWhiteSpace(item.Path) && File.Exists(item.Path)
+                                      && (string.Equals(item.MediaType, "video", StringComparison.OrdinalIgnoreCase)
+                                       || string.Equals(item.MediaType, "audio", StringComparison.OrdinalIgnoreCase)
+                                       || string.Equals(item.MediaType, "rec", StringComparison.OrdinalIgnoreCase)),
+                ["PlayUrl"]         = "/play?path=" + Uri.EscapeDataString(item.Path ?? "")
             };
 
             // Flags vides (non applicables)

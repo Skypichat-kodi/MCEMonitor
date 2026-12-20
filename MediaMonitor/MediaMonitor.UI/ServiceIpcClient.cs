@@ -214,6 +214,24 @@ public class DvbConfig
             }
         }
 
+        public static async Task<bool?> GetLogging()
+        {
+            string? json = await SendCommand("get-logging");
+            if (json == null)
+                return null;
+
+            try
+            {
+                var obj = JsonSerializer.Deserialize<Dictionary<string, bool>>(json);
+                return obj != null && obj.ContainsKey("enabled") ? obj["enabled"] : null;
+            }
+            catch (Exception ex)
+            {
+                MainWindow.StaticUiLog("ERREUR JSON get-logging : " + ex.Message);
+                return null;
+            }
+        }
+
         // ============================================================
         // EMAIL
         // ============================================================

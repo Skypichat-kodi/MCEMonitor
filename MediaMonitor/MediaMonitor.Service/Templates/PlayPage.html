@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>{{FileName}}</title>
+<style>
+html, body {
+    margin: 0;
+    height: 100%;
+    background: #121212;
+    color: #fff;
+    font-family: Arial, sans-serif;
+}
+#cadre {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 16px;
+    box-sizing: border-box;
+}
+#titre {
+    font-size: 15px;
+    color: #90caf9;
+    margin-bottom: 10px;
+    text-align: center;
+    word-break: break-all;
+}
+#lecteur {
+    width: min(100%, 1100px);
+    max-height: calc(100vh - 140px);
+    background: #000;
+    border: 1px solid #0d47a1;
+    border-radius: 8px;
+}
+#etat {
+    margin-top: 10px;
+    min-height: 18px;
+    font-size: 13px;
+    color: #9aa0a6;
+}
+#stop {
+    margin-top: 10px;
+    padding: 6px 16px;
+    background: #1e1e1e;
+    color: #e0e0e0;
+    border: 1px solid #0d47a1;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+}
+#stop:hover {
+    background: #0d47a1;
+}
+</style>
+</head>
+<body>
+<div id="cadre">
+    <div id="titre">{{FileName}}</div>
+    <video id="lecteur" controlsList="nofullscreen nodownload" playsinline preload="none"></video>
+    <button id="stop" type="button">■ {{tr:Arrêter}}</button>
+    <div id="etat">{{tr:Préparation…}}</div>
+</div>
+<script src="/resources/js/hls.min.js"></script>
+<script>
+var chemin = {{PathJs}};
+var lecteur = document.getElementById('lecteur');
+var etat = document.getElementById('etat');
+var hls = null;
+var demarre = false;
+var arrete = false;
+var stopEnvoye = false;
+var minuterie = null;
+var forcer = false;
+var estDirect = false;
+var phase = 'preparation';
+
+function erreurLecture() {
+    if (arrete) return;
+
+    if (phase === 'lecture' && !forcer) {
+        // Le navigateur a refusé le flux copié (H.264 d'origine bancal) : on
+        // repart en transcodage, le serveur efface le cache et recode.
+        phase = 'recodage';
+        forcer = true;
+        demarre = false;
+        try { if (hls) hls.destroy(); } catch (e) {}
+        hls = null;
+        lecteur.controls = false;
+        try { lecteur.removeAttribute('src'); lecteur.load(); } catch (e) {}
+        etat.textContent = '{{tr:Flux illisible — recodage en cours…}}';
+        interroger();
+        return;
+    }
+
+    if (phase === 'lecture' || phase === 'recodage') {
+        phase = 'echec';
+        etat.textContent = '{{tr:Lecture impossible.}}';
+    }
+}
+
+lecteur.addEventListener('error', erreurLecture);
+
+function envoyerStop() {
+    if (stopEnvoye) return;
+    stopEnvoye = true;
+    try { navigator.sendBeacon('/stop?path=' + encodeURIComponent(chemin)); } catch (e) {}
+}
+
+function arreter() {
+    if (arrete) return;
+    arrete = true;
+    if (minuterie) clearTimeout(minuterie);
+
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    try {
+        lecteur.pause();
+        lecteur.removeAttribute('src');
+        lecteur.load();
+    } catch (e) {}
+
+    envoyerStop();
+    etat.textContent = '{{tr:Lecture arrêtée.}}';
+}
+
+document.getElementById('stop').addEventListener('click', arreter);
+window.addEventListener('pagehide', envoyerStop);
+
+function demarrer(rep) {
+    if (demarre || arrete) return;
+    demarre = true;
+    estDirect = !!rep.direct;
+    phase = 'lecture';
+    etat.textContent = '';
+    lecteur.controls = true;
+
+    if (rep.direct) {
+        lecteur.src = '/stream?path=' + encodeURIComponent(chemin);
+        return;
+    }
+
+    if (window.Hls && Hls.isSupported()) {
+        // startPosition 0 : la playlist est de type EVENT (pas encore d'ENDLIST
+        // pendant la conversion) ; sans ça hls.js la traite comme un direct et
+        // démarre au bord de ce qui est déjà converti.
+        hls = new Hls({ startPosition: 0 });
+        hls.on(Hls.Events.ERROR, function (ev, data) { if (data && data.fatal) erreurLecture(); });
+        hls.loadSource(rep.hls);
+        hls.attachMedia(lecteur);
+        return;
+    }
+
+    if (lecteur.canPlayType('application/vnd.apple.mpegurl')) {
+        lecteur.src = rep.hls;
+    } else {
+        phase = 'echec';
+        etat.textContent = 'Lecture HLS non supportée par ce navigateur.';
+    }
+}
+
+function interroger() {
+    if (arrete) return;
+    fetch('/prepare?path=' + encodeURIComponent(chemin) + (forcer ? '&forcer=1' : ''))
+        .then(function (r) { return r.json(); })
+        .then(function (rep) {
+            if (arrete) return;
+            if (rep.erreur) { etat.textContent = rep.erreur; return; }
+            if (rep.pret) { demarrer(rep); return; }
+            etat.textContent = 'Préparation… ' + (rep.progression || 0) + ' %';
+            minuterie = setTimeout(interroger, 700);
+        })
+        .catch(function (e) { if (!arrete) etat.textContent = 'Erreur : ' + e.message; });
+}
+
+interroger();
+</script>
+</body>
+</html>

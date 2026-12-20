@@ -63,6 +63,8 @@ namespace MediaMonitor.Service
             CoreLog.IsLoggingEnabled = () => ServiceIpcServer.ServiceLoggingEnabled;
             CoreLog.Clear();
             ScheduleLogger.Clear();
+            MediaMonitor.Service.Web.Handlers.StreamHandler.ClearTrace();
+            MediaMonitor.Service.Web.Handlers.StreamHandler.TuerFfmpegOrphelins();
             CoreLog.Write("=== MediaMonitor.Service démarré (SYSTEM) ===");
 
             MediaMonitor.Service.Web.PeerStatusService.StartBackgroundRefresh("MediaMonitor");
@@ -114,6 +116,11 @@ namespace MediaMonitor.Service
             // ============================================================
             ServiceIpcServer.EmailSendingEnabled = ConfigLoader.LoadEmailEnabled();
             CoreLog.Write("EmailSendingEnabled = " + ServiceIpcServer.EmailSendingEnabled);
+
+            // Journal du service : relu depuis MediaMonitor.config, sinon la case de
+            // l'interface se décochait au redémarrage du service.
+            ServiceIpcServer.ServiceLoggingEnabled = ConfigLoader.LoadLogEnabled();
+            CoreLog.Write("ServiceLoggingEnabled = " + ServiceIpcServer.ServiceLoggingEnabled);
 
             // ============================================================
             //  Backup

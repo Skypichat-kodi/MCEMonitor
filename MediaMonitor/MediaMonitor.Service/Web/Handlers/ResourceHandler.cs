@@ -8,6 +8,7 @@ namespace MediaMonitor.Service.Web.Handlers
     {
         private const string IconsDir  = @"C:\ProgramData\MCEMonitor\Resources\Icons";
         private const string ImagesDir = @"C:\ProgramData\MCEMonitor\Resources\Images";
+        private const string JsDir     = @"C:\ProgramData\MCEMonitor\Resources\Js";
         private const string IcoPath   = @"C:\ProgramData\MCEMonitor\MediaMonitor.ico";
 
         public void Favicon(HandlerContext ctx)
@@ -29,6 +30,11 @@ namespace MediaMonitor.Service.Web.Handlers
         public void Image(HandlerContext ctx)
         {
             ServeFromDirectory(ctx, ImagesDir, "image/png");
+        }
+
+        public void Script(HandlerContext ctx)
+        {
+            ServeFromDirectory(ctx, JsDir, "application/javascript; charset=utf-8");
         }
 
         private static void ServeFromDirectory(HandlerContext ctx, string dir, string contentType)
