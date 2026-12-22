@@ -436,6 +436,12 @@
         <div class="chart-container agressifs"><canvas id="chartAgressifs"></canvas></div>
     </div>
 
+    <!-- Top FAI : IP bloquées « toutes en rouge » -->
+    <div class="chart-card large">
+        <h3>🔴 {{tr:Top FAI — IP toutes en rouge}}</h3>
+        <div class="chart-container agressifs"><canvas id="chartTopIspsRouges"></canvas></div>
+    </div>
+
     <!-- Top 10 ports ciblés -->
     <div class="chart-card">
         <h3>🎯 {{tr:Top 10 ports locaux ciblés}}</h3>
@@ -614,6 +620,7 @@
     var topProcesses         = {{TopProcessesJson}};
     var severityDistribution = {{SeverityDistributionJson}};
     var aggressifs           = {{TopAggressifsJson}};
+    var topIspsRouges        = {{TopIspsRougesJson}};
 
     // ============================================================
     //  Configuration globale Chart.js (thème sombre)
@@ -791,6 +798,57 @@
     }
 
     // ============================================================
+    //  Top FAI — IP bloquées « toutes en rouge »
+    //  (Origine Blacklist + IPsum ≥ 7 + sévérité Critical/High)
+    // ============================================================
+    var topIspsRougesChart = null;
+
+    function dessinerTopIspsRouges() {
+        var canvas = document.getElementById('chartTopIspsRouges');
+        if (!canvas) return;
+
+        if (topIspsRougesChart) topIspsRougesChart.destroy();
+
+        var liste = (topIspsRouges || []).slice(0, 12);
+        if (liste.length === 0) return;
+
+        topIspsRougesChart = new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: liste.map(function (i) { return i.isp; }),
+                datasets: [{
+                    label: '{{tr:IP toutes en rouge}}',
+                    data: liste.map(function (i) { return i.count; }),
+                    backgroundColor: '#FF6347',
+                    borderWidth: 0,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function (ctx) {
+                                var i = liste[ctx.dataIndex];
+                                return (i.country ? i.country + (i.countryCode ? ' (' + i.countryCode + ')' : '') : '')
+                                     + (i.country ? ' · ' : '') + i.count + ' IP';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { beginAtZero: true, ticks: { precision: 0 } },
+                    y: { ticks: { autoSkip: false, maxRotation: 0 } }
+                }
+            }
+        });
+    }
+
+    // ============================================================
     //  Rafraîchissement automatique, en pause dès qu'un filtre agit
     // ============================================================
     // Sans cela, la page se rechargeait toutes les soixante secondes et la
@@ -824,6 +882,7 @@
     }, 60000);
 
     dessinerAgressifs(false);
+    dessinerTopIspsRouges();
 
     // ============================================================
     //  3. Activité par période (multi-granularités)

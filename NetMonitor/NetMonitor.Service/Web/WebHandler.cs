@@ -600,6 +600,11 @@ namespace NetMonitor.Service.Web
                     ["TopAggressifsJson"] = System.Text.Json.JsonSerializer.Serialize(
                         stats.TopAggressifs,
                         new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }),
+
+                    // --- Top FAI des IP « toutes en rouge » ---
+                    ["TopIspsRougesJson"] = System.Text.Json.JsonSerializer.Serialize(
+                        stats.TopIspsRouges,
+                        new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }),
                     
                     // --- Granularités temporelles ---
                     ["ActivityByGranularityJson"] = System.Text.Json.JsonSerializer.Serialize(

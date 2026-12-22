@@ -395,6 +395,9 @@ namespace NetMonitor.UI
         /// <summary>Organisations classées par agressivité.</summary>
         public List<OrgAggressiviteDto> TopAggressifs       { get; set; } = new();
 
+        /// <summary>Top FAI des IP bloquées « toutes en rouge » (Blacklist + IPsum ≥ 7 + Critical/High).</summary>
+        public List<IspStatDto> TopIspsRouges              { get; set; } = new();
+
         /// <summary>Pays sur l'ensemble des alertes, toutes périodes.</summary>
         public List<CountryStatDto> TopCountries            { get; set; } = new();
         public Dictionary<string, int> AlertsByCountryCode  { get; set; } = new();

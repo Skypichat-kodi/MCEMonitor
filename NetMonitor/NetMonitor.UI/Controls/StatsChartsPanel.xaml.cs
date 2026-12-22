@@ -108,6 +108,7 @@ namespace NetMonitor.UI.Controls
 
             UpdateDaysChart(ChartDays, stats.ActivityByDay);          // répartition hebdo conservée
             UpdateAggressifsChart(ChartAggressifs, stats.TopAggressifs);
+            UpdateTopIspsRougesChart(ChartTopIspsRouges, stats.TopIspsRouges);
         }
 
         /// <summary>
@@ -244,6 +245,65 @@ namespace NetMonitor.UI.Controls
                     // Un libelle par barre. Sans ces deux reglages, LiveCharts saute
                     // un nom sur deux quand les barres sont serrees : six noms pour
                     // douze barres, et plus moyen de savoir a qui elles sont.
+                    MinStep = 1,
+                    ForceStepToMin = true
+                }
+            };
+        }
+
+        /// <summary>
+        /// Top des FAI des IP bloquées « toutes en rouge » : Origine Blacklist,
+        /// niveau IPsum ≥ 7 et sévérité Critical/High.
+        /// </summary>
+        private void UpdateTopIspsRougesChart(CartesianChart chart, List<IspStatDto> data)
+        {
+            if (chart == null) return;
+
+            var liste = (data ?? new List<IspStatDto>()).Take(12).ToList();
+
+            if (liste.Count == 0)
+            {
+                chart.Series = Array.Empty<ISeries>();
+                return;
+            }
+
+            // Croissant : LiveCharts place la premiere valeur en bas.
+            var ordonnees = liste.OrderBy(i => i.Count).ToList();
+
+            chart.Series = new ISeries[]
+            {
+                new RowSeries<double>
+                {
+                    Values = ordonnees.Select(i => (double)i.Count).ToArray(),
+                    Fill = new SolidColorPaint(Red),
+                    Name = "IP",
+                    DataLabelsPaint = new SolidColorPaint(SKColors.White),
+                    DataLabelsSize = 11,
+                    DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.End,
+                    Rx = 4,
+                    Ry = 4
+                }
+            };
+
+            chart.XAxes = new[]
+            {
+                new Axis
+                {
+                    MinLimit = 0,
+                    LabelsPaint = new SolidColorPaint(TextColor),
+                    SeparatorsPaint = new SolidColorPaint(AxisColor),
+                    TextSize = 11
+                }
+            };
+
+            chart.YAxes = new[]
+            {
+                new Axis
+                {
+                    Labels = ordonnees.Select(i => i.Isp).ToArray(),
+                    LabelsPaint = new SolidColorPaint(TextColor),
+                    SeparatorsPaint = new SolidColorPaint(AxisColor),
+                    TextSize = 11,
                     MinStep = 1,
                     ForceStepToMin = true
                 }

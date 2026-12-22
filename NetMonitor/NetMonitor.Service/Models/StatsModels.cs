@@ -89,6 +89,13 @@ public sealed class GlobalStats
     /// beaucoup d adresses dit plus sur la qualite de son hebergement qu une IP isolee.
     /// </summary>
     public List<OrgAggressivite> TopAggressifs      { get; set; } = new();
+
+    /// <summary>
+    /// Top des FAI des IP bloquées « toutes en rouge » : Origine Blacklist,
+    /// niveau IPsum ≥ 7 et sévérité Critical/High (la pastille de voie est rouge)
+    /// — les adresses à considérer comme réellement malveillantes.
+    /// </summary>
+    public List<IspStats> TopIspsRouges             { get; set; } = new();
 }
 public sealed class PortStats
 {

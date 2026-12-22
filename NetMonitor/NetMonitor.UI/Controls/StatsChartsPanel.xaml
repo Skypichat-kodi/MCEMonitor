@@ -21,6 +21,7 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
@@ -93,6 +94,17 @@
                      dans 240 px, soit 24 px chacune. Douze barres demandent donc
                      288 px, et non 440 ou elles seraient une fois et demie plus epaisses. -->
                 <lvc:CartesianChart x:Name="ChartAggressifs" Height="290"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Ligne 5 : Top FAI des IP « toutes en rouge », sur toute la largeur -->
+        <Border Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                Style="{StaticResource CardBorder}" Margin="0,8,0,0">
+            <StackPanel>
+                <TextBlock Text="🔴 Top FAI — IP toutes en rouge" FontSize="13" FontWeight="SemiBold" Foreground="#4CC2FF" Margin="0,0,0,4"/>
+                <TextBlock Text="Adresses bloquées Origine Blacklist, niveau IPsum ≥ 7 et sévérité Critical/High."
+                           FontSize="11" Foreground="#888888" Margin="0,0,0,6"/>
+                <lvc:CartesianChart x:Name="ChartTopIspsRouges" Height="290"/>
             </StackPanel>
         </Border>
 

@@ -283,8 +283,49 @@ public static class StatsBuilder
 
         // --- Agressivité par organisation ---
         stats.TopAggressifs = ConstruireAgressivite(engine, validAlerts);
+        stats.TopIspsRouges = ConstruireTopIspsRouges(engine);
 
         return stats;
+    }
+
+    /// <summary>
+    /// Top des FAI des IP bloquées « toutes en rouge » : Origine Blacklist, niveau
+    /// IPsum ≥ 7 et sévérité Critical/High (la pastille de voie est rouge).
+    /// Ce sont les adresses à considérer comme réellement malveillantes.
+    /// </summary>
+    private static List<IspStats> ConstruireTopIspsRouges(NetMonitorEngine engine)
+    {
+        var parCle = new Dictionary<string, IspStats>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var b in engine.GetBlockedIps())
+        {
+            if (b.IsProcess || string.IsNullOrWhiteSpace(b.Ip)) continue;
+            if (b.Origin != IpOrigin.Blacklist) continue;
+            if (b.Severity != "Critical" && b.Severity != "High") continue;
+            if (string.IsNullOrWhiteSpace(b.Isp)) continue;
+            if (engine.GetIpsumLevel(b.Ip) < 7) continue;
+
+            string cle = $"{b.Isp.Trim()}|{b.Country}|{b.CountryCode}";
+
+            if (!parCle.TryGetValue(cle, out var stat))
+            {
+                stat = new IspStats
+                {
+                    Isp         = b.Isp.Trim(),
+                    Country     = (b.Country ?? "").Trim(),
+                    CountryCode = b.CountryCode ?? "",
+                };
+                parCle[cle] = stat;
+            }
+
+            stat.Count++;
+        }
+
+        return parCle.Values
+            .OrderByDescending(x => x.Count)
+            .ThenBy(x => x.Isp)
+            .Take(15)
+            .ToList();
     }
 
     /// <summary>
