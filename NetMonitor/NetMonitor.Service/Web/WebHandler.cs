@@ -63,7 +63,10 @@ namespace NetMonitor.Service.Web
                             ReverseDns      = mostRecent.ReverseDns,                              
                             IsKnownScanner  = g.Any(x => x.IsKnownScanner),
                             IsOutbound      = mostRecent.IsOutbound,
-                            Origin          = mostRecent.Origin
+                            Origin          = mostRecent.Origin,
+                            Voie            = string.IsNullOrWhiteSpace(mostRecent.Voie)
+                                                ? NetMonitorEngine.VoieDepuisMessage(mostRecent.Message) : mostRecent.Voie,
+                            IpsumNiveau     = engine.GetIpsumLevel(g.Key)
                         };
                     })
                         .OrderByDescending(x => (int)x.Severity)
@@ -113,6 +116,7 @@ namespace NetMonitor.Service.Web
                             <td>{WebUtility.HtmlEncode(FormatCountry(item.Country, item.CountryCode))}</td>
                             <td>{WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(item.Isp) ? "-" : item.Isp)}</td>
                             <td>{WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(item.Org) ? "-" : item.Org)}</td>
+                            {BuildPastillesCell(item.IpsumNiveau, engine.VoiesDe(item.Ip), item.Severity.ToString())}
                             <td class='info-cell'>{BuildIpInfoLink(item.Ip, lookupUrl)}</td>                           
                             <td>{WebUtility.HtmlEncode(item.Message)}</td>
                         </tr>");
@@ -138,13 +142,16 @@ namespace NetMonitor.Service.Web
                             <td></td>
                             <td></td>
                             <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
                             <td>[PID {a.Pid}] {WebUtility.HtmlEncode(a.Message)}</td>
                         </tr>");
                     }
                 }
                 else
                 {
-                    activeRows.Append("<tr><td colspan='14' style='text-align:center;color:#888;padding:20px'>Aucune intrusion active</td></tr>");
+                    activeRows.Append("<tr><td colspan='17' style='text-align:center;color:#888;padding:20px'>Aucune intrusion active</td></tr>");
                 }
 
                 // --- Tableau 1bis : Processus en attente d'examen ---
@@ -207,6 +214,9 @@ namespace NetMonitor.Service.Web
                         string display = b.IsProcess ? (b.ProcessPath ?? b.Ip) : b.Ip;
                         string displayEnc = WebUtility.HtmlEncode(display);
                         string infoCell = b.IsProcess ? "" : BuildIpInfoLink(b.Ip, lookupUrl);
+                        string pastilles = BuildPastillesCell(
+                            b.IsProcess ? -1 : engine.GetIpsumLevel(b.Ip),
+                            b.IsProcess ? new List<string>() : engine.VoiesDe(b.Ip), b.Severity);
 
                         // ⚠ 1. Déclarations AVANT le Append
                         string manualLock = b.ManualSeverity.HasValue
@@ -228,6 +238,7 @@ namespace NetMonitor.Service.Web
                             <td>{WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(b.Isp) ? "-" : b.Isp)}</td>
                             <td>{WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(b.Org) ? "-" : b.Org)}</td>
                             <td title='{WebUtility.HtmlEncode(b.ReverseDns ?? "")}'>{WebUtility.HtmlEncode(Truncate(b.ReverseDns, 40))}</td>
+                            {pastilles}
                             <td class='info-cell'>{infoCell}</td>
                             <td><span class='badge {sevClass}'>{WebUtility.HtmlEncode(badgeText)}</span>{manualLock}</td>
                             <td><span class='badge {originClass}'>{WebUtility.HtmlEncode(originText)}</span></td>
@@ -236,7 +247,7 @@ namespace NetMonitor.Service.Web
                         </tr>");
                     }
                 }
-                else blockedRows.Append("<tr><td colspan='14' style='text-align:center;color:#888;padding:20px'>Aucune IP bloquée</td></tr>");
+                else blockedRows.Append("<tr><td colspan='17' style='text-align:center;color:#888;padding:20px'>Aucune IP bloquée</td></tr>");
 
                 // --- Tableau 3 : Historique (enrichi) ---
                 var historyRows = new System.Text.StringBuilder();
@@ -266,6 +277,7 @@ namespace NetMonitor.Service.Web
                             <td>{WebUtility.HtmlEncode(FormatCountry(h.Country, h.CountryCode))}</td>  
                             <td>{WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(h.Isp) ? "-" : h.Isp)}</td>
                             <td>{WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(h.Org) ? "-" : h.Org)}</td>                         
+                            {BuildPastillesCell(engine.GetIpsumLevel(h.RemoteIp), engine.VoiesDe(h.RemoteIp), h.Severity.ToString())}
                             <td class='info-cell'>{BuildIpInfoLink(h.RemoteIp, lookupUrl)}</td>
                             <td>{h.RemotePort}</td>
                             <td>{h.LocalPort}</td>
@@ -276,7 +288,7 @@ namespace NetMonitor.Service.Web
                 }
                 else
                 {
-                    historyRows.Append("<tr><td colspan='14' style='text-align:center;color:#888;padding:20px'>Historique vide</td></tr>");
+                    historyRows.Append("<tr><td colspan='17' style='text-align:center;color:#888;padding:20px'>Historique vide</td></tr>");
                 }
 
                 // --- Tableau 4 : Audit (groupé) ---
@@ -317,6 +329,7 @@ namespace NetMonitor.Service.Web
                             <td>{WebUtility.HtmlEncode(FormatCountry(a.Country, a.CountryCode))}</td>
                             <td>{WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(a.Isp) ? "-" : a.Isp)}</td>
                             <td>{WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(a.Org) ? "-" : a.Org)}</td>                         
+                            {BuildPastillesCell(engine.GetIpsumLevel(a.RemoteIp), engine.VoiesDe(a.RemoteIp), a.Severity.ToString())}
                             <td class='info-cell'>{BuildIpInfoLink(a.RemoteIp, lookupUrl)}</td>
                             <td>{a.RemotePort}</td>
                             <td>{a.LocalPort}</td>
@@ -330,7 +343,7 @@ namespace NetMonitor.Service.Web
                 }
                 else
                 {
-                    auditRows.Append("<tr><td colspan='20' style='text-align:center;color:#888;padding:20px'>Aucune alerte ignorée</td></tr>");
+                    auditRows.Append("<tr><td colspan='23' style='text-align:center;color:#888;padding:20px'>Aucune alerte ignorée</td></tr>");
                 }
 
                  // --- Tableau 5 : tentatives sur IP bloquée ---
@@ -379,6 +392,7 @@ namespace NetMonitor.Service.Web
                             <td>{WebUtility.HtmlEncode(isp)}</td>
                             <td>{WebUtility.HtmlEncode(org)}</td>
                             <td title='{WebUtility.HtmlEncode(info?.ReverseDns ?? "")}'>{WebUtility.HtmlEncode(Truncate(rDns, 40))}</td>
+                            {BuildPastillesCell(engine.GetIpsumLevel(r.Ip), engine.VoiesDe(r.Ip), sev)}
                             <td class='info-cell'>{BuildIpInfoLink(r.Ip, lookupUrl)}</td>
                             <td class='text-center'><span class='badge {sevClass}'>{WebUtility.HtmlEncode(badgeText)}</span></td>
                             <td class='text-center'><span class='badge {originClass}'>{WebUtility.HtmlEncode(originText)}</span></td>
@@ -391,7 +405,7 @@ namespace NetMonitor.Service.Web
                 }
                 else
                 {
-                    blockedRetriesRows.Append("<tr><td colspan='15' style='text-align:center;color:#888;padding:20px'>" + "Aucune tentative détectée sur les IP bloquées</td></tr>");
+                    blockedRetriesRows.Append("<tr><td colspan='18' style='text-align:center;color:#888;padding:20px'>" + "Aucune tentative détectée sur les IP bloquées</td></tr>");
                 }
 
                 // --- Modèle ---
@@ -428,6 +442,45 @@ namespace NetMonitor.Service.Web
         /// Retourne le badge "i" cliquable qui ouvre la fiche AbuseIPDB de l'IP.
         /// Pure ASCII ("i" + CSS) pour éviter tout problème d'encodage.
         /// </summary>
+        /// <summary>
+        /// Trois cellules de pastilles (IPsum, WinDivert, ETW), juste avant la colonne
+        /// Info : mêmes tons que les logos de la fiche. IPsum selon le niveau de
+        /// l'adresse (rouge ≥ 7, orange 5-6, vert sinon) ; la voie de capture n'a de
+        /// pastille que dans sa colonne, teintée par la sévérité de l'alerte
+        /// (Critical/High → rouge, Warning/Info/ToCheck → orange, sinon vert).
+        /// niveauIpsum &lt; 0 : pas d'adresse (processus) → cellules vides.
+        /// </summary>
+        private static string BuildPastillesCell(int niveauIpsum, List<string>? voies, string? severite)
+        {
+            if (niveauIpsum < 0)
+                return "<td class='dot-cell'></td><td class='dot-cell'></td><td class='dot-cell'></td>";
+
+            string tonIpsum = niveauIpsum >= 7 ? "dot-red"
+                            : niveauIpsum >= 5 ? "dot-orange"
+                            : "dot-green";
+
+            string tonVoie = (severite == "Critical" || severite == "High") ? "dot-red"
+                           : (severite == "Warning" || severite == "Info" || severite == "ToCheck") ? "dot-orange"
+                           : "dot-green";
+
+            bool aWindivert = voies != null && voies.Any(v => string.Equals(v, "WinDivert", StringComparison.OrdinalIgnoreCase));
+            bool aEtw      = voies != null && voies.Any(v => string.Equals(v, "ETW", StringComparison.OrdinalIgnoreCase));
+
+            string titreIpsum = niveauIpsum > 0
+                ? $"IPsum : niveau {niveauIpsum} / 10"
+                : "IPsum : absente des listes";
+
+            string tdIpsum = $"<td class='dot-cell'><span class='dot {tonIpsum}' title='{WebUtility.HtmlEncode(titreIpsum)}'></span></td>";
+            string tdW = aWindivert
+                ? $"<td class='dot-cell'><span class='dot {tonVoie}' title='WinDivert'></span></td>"
+                : "<td class='dot-cell'><span class='dot dot-vide' title='WinDivert : jamais vue'></span></td>";
+            string tdE = aEtw
+                ? $"<td class='dot-cell'><span class='dot {tonVoie}' title='ETW'></span></td>"
+                : "<td class='dot-cell'><span class='dot dot-vide' title='ETW : jamais vue'></span></td>";
+
+            return tdIpsum + tdW + tdE;
+        }
+
         private static string BuildIpInfoLink(string? ip, string lookupUrlTemplate)
         {
             if (string.IsNullOrWhiteSpace(ip)) return "";

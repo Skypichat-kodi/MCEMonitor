@@ -77,7 +77,7 @@
 
     /* Troncature propre pour les longues valeurs (chemin, raison) */
     td {
-        max-width: 250px;
+        max-width: 333px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -122,6 +122,20 @@
 
     /* Compat : anciens noms de classes */
     .badge.ok     { background: #6CCB5F; color: black; }
+    /* Pastilles de couleur (IPsum, WinDivert, ETW) dans les tableaux */
+    .dot-cell { text-align: center; }
+    .dot {
+        display: inline-block;
+        box-sizing: border-box;
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        vertical-align: middle;
+        box-shadow: 0 0 4px rgba(0,0,0,0.5);
+    }
+    .dot-green  { background: #6CCB5F; }
+    .dot-orange { background: #FFB900; }
+    .dot-red    { background: #D32F2F; }
+    .dot-vide   { background: transparent; border: 1px solid #5A6B7C; box-shadow: none; }
     .badge.danger { background: #FF6347; color: white; }
 
     .safe-btn {
@@ -693,9 +707,9 @@
     /*  Fix tableau Historique (9 colonnes, forcer la largeur fixe)  */
     /* ============================================================ */
     .table-wrapper.table-history table {
-        table-layout: fixed;
-        width: 100%;
-        min-width: 0;
+        table-layout: auto;
+        width: max-content;
+        min-width: 100%;
     }
 
     .table-wrapper.table-history td {
@@ -1051,10 +1065,13 @@
                 <th style="width:120px">{{tr:Processus}}</th>
                 <th>{{tr:IP}}</th>
                 <th>{{tr:Pays}}</th>
-                <th>{{tr:FAI (ASN)}}</th>
-                <th>{{tr:Organisation}}</th>
+                <th style="width:200px">{{tr:FAI (ASN)}}</th>
+                <th style="width:200px">{{tr:Organisation}}</th>
+                <th style="width:44px">IPsum</th>
+                <th style="width:52px">WinDivert</th>
+                <th style="width:40px">ETW</th>
                 <th style="width:64px">{{tr:Info}}</th>
-                <th>{{tr:Message}}</th>
+                <th style="width:333px">{{tr:Message}}</th>
             </tr>
         </thead>
         <tbody>
@@ -1174,9 +1191,12 @@
                 <th>{{tr:Type}}</th>
                 <th>{{tr:IP}} / {{tr:Processus}}</th>
                 <th>{{tr:Pays}}</th>
-                <th>{{tr:FAI (ASN)}}</th>
-                <th>{{tr:Organisation}}</th>
+                <th style="width:200px">{{tr:FAI (ASN)}}</th>
+                <th style="width:200px">{{tr:Organisation}}</th>
                 <th>{{tr:Reverse DNS}}</th>
+                <th style="width:44px">IPsum</th>
+                <th style="width:52px">WinDivert</th>
+                <th style="width:40px">ETW</th>
                 <th style="width:64px">{{tr:Info}}</th>
                 <th>{{tr:Sévérité}}</th>
                 <th>{{tr:Origine}}</th>
@@ -1217,9 +1237,12 @@
                 <th style="width:60px">{{tr:Nb/T}}</th>
                 <th style="width:150px">{{tr:IP}}</th>
                 <th>{{tr:Pays}}</th>
-                <th>{{tr:FAI (ASN)}}</th>
-                <th>{{tr:Organisation}}</th>
+                <th style="width:200px">{{tr:FAI (ASN)}}</th>
+                <th style="width:200px">{{tr:Organisation}}</th>
                 <th>{{tr:Reverse DNS}}</th>
+                <th style="width:44px">IPsum</th>
+                <th style="width:52px">WinDivert</th>
+                <th style="width:40px">ETW</th>
                 <th style="width:64px">{{tr:Info}}</th>
                 <th class="text-center">{{tr:Sévérité}}</th>
                 <th>{{tr:Origine}}</th>
@@ -1255,13 +1278,16 @@
                 <th style="width:100px">{{tr:Détecteur}}</th>
                 <th style="width:110px">{{tr:IP}}</th>
                 <th style="width:95px">{{tr:Pays}}</th>
-                <th style="width:120px">{{tr:FAI (ASN)}}</th>
-                <th style="width:140px">{{tr:Organisation}}</th>
+                <th style="width:160px">{{tr:FAI (ASN)}}</th>
+                <th style="width:187px">{{tr:Organisation}}</th>
+                <th style="width:44px">IPsum</th>
+                <th style="width:52px">WinDivert</th>
+                <th style="width:40px">ETW</th>
                 <th style="width:64px">{{tr:Info}}</th>
                 <th style="width:56px">{{tr:Port dst}}</th>
                 <th style="width:56px">{{tr:Port loc}}</th>
                 <th style="width:110px">{{tr:Processus}}</th>
-                <th>{{tr:Détails}}</th>
+                <th style="width:333px">{{tr:Détails}}</th>
             </tr>
         </thead>
         <tbody>
@@ -1293,8 +1319,11 @@
                 <th>{{tr:Détecteur}}</th>
                 <th>{{tr:IP}}</th>
                 <th>{{tr:Pays}}</th>    
-                <th>{{tr:FAI (ASN)}}</th>
-                <th>{{tr:Organisation}}</th>
+                <th style="width:200px">{{tr:FAI (ASN)}}</th>
+                <th style="width:200px">{{tr:Organisation}}</th>
+                <th style="width:44px">IPsum</th>
+                <th style="width:52px">WinDivert</th>
+                <th style="width:40px">ETW</th>
                 <th style="width:64px">{{tr:Info}}</th>
                 <th>{{tr:Port dst}}</th>
                 <th>{{tr:Port loc}}</th>
@@ -1302,7 +1331,7 @@
                 <th>{{tr:Processus}}</th>
                 <th>{{tr:Chemin}}</th>
                 <th>{{tr:Raison}}</th>
-                <th>{{tr:Détails}}</th>
+                <th style="width:333px">{{tr:Détails}}</th>
             </tr>
         </thead>
         <tbody>
@@ -1316,6 +1345,23 @@
 </div>
 
 <script>
+// Session expirée pendant une requête fetch : le serveur renvoie une redirection
+// vers /login (page HTML) que le code prendrait pour du JSON. On intercepte et on
+// bascule sur la page de connexion, avec la page courante en « original ».
+(function () {
+    var _fetch = window.fetch;
+    if (!_fetch) return;
+    window.fetch = function (input, init) {
+        return _fetch.call(window, input, init).then(function (r) {
+            if (r.redirected && r.url.indexOf('/login') !== -1) {
+                window.location.href = '/login?original=' + encodeURIComponent(window.location.pathname + window.location.search);
+                return new Promise(function () {});
+            }
+            return r;
+        });
+    };
+})();
+
 // ============================================================
 //  Actions globales (purge / historique)
 // ============================================================
@@ -1642,7 +1688,9 @@ document.getElementById('btnReanalyzeBlocked').addEventListener('click', functio
                         "{{tr:Obsolètes :}} " + ((d.obsolete || []).length) + "\n" +
                         "{{tr:Sévérité forcée, préservées :}} " + d.manualOverrides;
             alert(bilan);
-            location.reload();
+            // Le rattrapage GeoIP des IPs sans géoloc tourne en fond côté service :
+            // on laisse quelques secondes avant de recharger pour qu'elles apparaissent.
+            setTimeout(function () { location.reload(); }, 5000);
         })
         .catch(function (e) { alert('Erreur de communication avec le service : ' + e.message); });
 });
@@ -2528,17 +2576,21 @@ function construireSectionAsIp(a) {
 
     var dispo = W - LABEL_W;
     var boxW = Math.min(160, (dispo - (nMax - 1) * GAP) / nMax);
+    // La boîte « ce réseau » prend horizontalement la largeur de son nom (dans
+    // la limite de la place disponible) : le nom complet de l'AS y tient.
+    var centreW = Math.min(dispo, Math.max(boxW, centre.nom.length * 6.6 + 18));
 
     var y = 0;
     groupes.forEach(function (g) {
         var n = g.boites.length;
-        var total = n * boxW + (n - 1) * GAP;
+        var bw = g.boites[0].centre ? centreW : boxW;
+        var total = n * bw + (n - 1) * GAP;
         var x0 = LABEL_W + (dispo - total) / 2;
         g.y = y;
         g.boites.forEach(function (b, i) {
-            b.x = x0 + i * (boxW + GAP);
+            b.x = x0 + i * (bw + GAP);
             b.y = y;
-            b.l = boxW;
+            b.l = bw;
         });
         y += BOX_H + GAP_COUCHE;
     });
@@ -2567,8 +2619,8 @@ function construireSectionAsIp(a) {
     var s = '<svg viewBox="-2 -2 ' + (W + 4) + ' ' + (H + 4) + '" width="100%" style="display:block" xmlns="http://www.w3.org/2000/svg">';
 
     liens.forEach(function (l) {
-        var x1 = l[0].x + boxW / 2, y1 = l[0].y + BOX_H;
-        var x2 = l[1].x + boxW / 2, y2 = l[1].y;
+        var x1 = l[0].x + l[0].l / 2, y1 = l[0].y + BOX_H;
+        var x2 = l[1].x + l[1].l / 2, y2 = l[1].y;
         var dy = y2 - y1;
         var d = 'M' + x1.toFixed(1) + ',' + y1.toFixed(1)
               + ' C' + x1.toFixed(1) + ',' + (y1 + dy * 0.55).toFixed(1)
@@ -2756,11 +2808,15 @@ function afficherDetailsIp(d) {
     var tonVoie = (severiteVoie === 'Critical' || severiteVoie === 'High') ? 'critical'
                 : (severiteVoie === 'Warning' || severiteVoie === 'Info' || severiteVoie === 'ToCheck') ? 'warning'
                 : 'ok';
-    var voieBrute = (d.voie || '').toLowerCase();
-    var logoVoie = (voieBrute === 'etw' || voieBrute === 'windivert')
-        ? '<img class="voie-logo" src="/Resources/Icons/' + voieBrute + '-' + tonVoie + '.png" alt="" title="' +
-          (voieBrute === 'etw' ? 'Voie : ETW' : 'Voie : WinDivert') + '">'
-        : '';
+    // Toutes les voies de l'adresse (ETW et/ou WinDivert) : les deux logos
+    // s'affichent quand l'IP a été vue par les deux.
+    var voiesIp = (Array.isArray(d.voies) && d.voies.length) ? d.voies : (d.voie ? [d.voie] : []);
+    var logoVoie = '';
+    ['ETW', 'WinDivert'].forEach(function (v) {
+        var present = voiesIp.some(function (x) { return String(x).toLowerCase() === v.toLowerCase(); });
+        if (present)
+            logoVoie += '<img class="voie-logo" src="/Resources/Icons/' + v.toLowerCase() + '-' + tonVoie + '.png" alt="" title="Voie : ' + v + '">';
+    });
 
     var haut = '<canvas id="carteIp"></canvas>'
         + '<div class="fiche-haut">'

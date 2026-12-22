@@ -15,6 +15,11 @@ namespace NetMonitor.Service.Models
         public string? ProcessPath  { get; set; }
         public bool IsOutbound      { get; set; }      
 
+        /// <summary>Voie de capture de l'alerte qui a provoqué le blocage (« ETW » ou
+        /// « WinDivert »). Gardée ici car l'alerte peut sortir de la fenêtre de 500
+        /// entrées d'historique — sans elle, les pastilles disparaissaient.</summary>
+        public string Voie          { get; set; } = "";
+
         public string? Country          { get; set; }
         public string? CountryCode      { get; set; }
         public string? City             { get; set; }

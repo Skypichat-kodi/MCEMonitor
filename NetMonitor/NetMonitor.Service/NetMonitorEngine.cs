@@ -256,7 +256,8 @@ namespace NetMonitor.Service
 
             if (BlockIp(ip, out string erreur, evt.Source, evt.Message, evt.Details,
                         sev.ToString(), isAutomatic: true, origin: evt.Origin,
-                        isOutbound: evt.IsOutbound))
+                        isOutbound: evt.IsOutbound,
+                        voie: string.IsNullOrWhiteSpace(evt.Voie) ? VoieDepuisMessage(evt.Message) : evt.Voie))
             {
                 CoreLog.Write($"[AUTO-BLOCK] {ip} bloquée après enrichissement (sévérité : {sev})");
             }
@@ -1189,6 +1190,20 @@ namespace NetMonitor.Service
                             if (d.Voie.Length > 0) break;
                         }
                     }
+
+                    // Toutes les voies de l'adresse : la fiche affiche les deux logos
+                    // quand elle a été vue par ETW et par WinDivert.
+                    d.Voies = evenements
+                        .Select(a => string.IsNullOrWhiteSpace(a.Voie) ? VoieDepuisMessage(a.Message) : a.Voie)
+                        .Where(v => v.Length > 0)
+                        .Distinct(comparaison)
+                        .OrderBy(v => string.Equals(v, "ETW", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                        .ToList();
+
+                    // Voie du blocage (l'alerte d'origine peut avoir quitté l'historique)
+                    { string vBloque = bloque == null ? ""
+                        : (string.IsNullOrWhiteSpace(bloque.Voie) ? VoieDepuisMessage(bloque.Message) : bloque.Voie);
+                      if (vBloque.Length > 0 && !d.Voies.Contains(vBloque, comparaison)) d.Voies.Add(vBloque); }
                     d.EstSortant       = d.EstSortant || derniere.IsOutbound;
                     d.EstReponse       = d.EstReponse || derniere.EstReponse;
                     d.EstScannerConnu  = d.EstScannerConnu || derniere.IsKnownScanner;
@@ -1226,6 +1241,11 @@ namespace NetMonitor.Service
                 }
 
                 d.NombreActives  = _activeIntrusions.Count(a => comparaison.Equals(a.RemoteIp, ip));
+
+                // Voie du blocage même sans alerte en mémoire (historique purgé)
+                { string vBloque = bloque == null ? ""
+                    : (string.IsNullOrWhiteSpace(bloque.Voie) ? VoieDepuisMessage(bloque.Message) : bloque.Voie);
+                  if (vBloque.Length > 0 && !d.Voies.Contains(vBloque, comparaison)) d.Voies.Add(vBloque); }
             }
 
             if (_blockedIpRetries.TryGetValue(ip, out var tentatives))
@@ -1347,7 +1367,8 @@ namespace NetMonitor.Service
                             bool isAutomatic = false,
                             bool forceManual = false,
                             IpOrigin origin = IpOrigin.Unknown,
-                            bool isOutbound = false)
+                            bool isOutbound = false,
+                            string? voie = null)
         {
                     errorMessage = "";
 
@@ -1401,6 +1422,7 @@ namespace NetMonitor.Service
                         Severity        = severity ?? "-",
                         IsKnownScanner  = isKnownScanner,
                         IsOutbound      = isOutbound,
+                        Voie            = voie ?? "",
 
                         // L'origine était perdue au blocage : le tableau des IP bloquées
                         // affichait « — » alors que la ligne des intrusions l'indiquait.
@@ -1743,6 +1765,39 @@ namespace NetMonitor.Service
             CoreLog.Info($"[REEVALUATE] Terminé : {report.Analysed} IP(s) analysée(s), " +
                          $"{report.Reclassified} reclassée(s), {report.Obsolete.Count} obsolète(s), " +
                          $"{report.ManualOverrides} override(s) manuel(s) préservé(s)");
+
+            // Rattrapage de la géolocalisation : les IP bloquées sans géoloc (celles
+            // bloquées pendant un quota GeoIP épuisé, par exemple) sont retentées ici,
+            // comme au démarrage du service. Sans cela, « Réanalyser les blocages »
+            // ne les localisait jamais — il fallait redémarrer le service.
+            if (_geoIp != null && _geoIp.IsEnabled && !_geoIp.IsQuotaExceeded)
+            {
+                List<string> sansGeo;
+                lock (_alertsLock)
+                {
+                    sansGeo = _blockedIps
+                        .Where(b => !b.IsProcess
+                                    && !b.GeoResolvedAt.HasValue
+                                    && !string.IsNullOrWhiteSpace(b.Ip))
+                        .Select(b => b.Ip)
+                        .Distinct()
+                        .ToList();
+                }
+
+                if (sansGeo.Count > 0)
+                {
+                    CoreLog.Info($"[REEVALUATE] {sansGeo.Count} IP(s) sans géolocalisation — rattrapage lancé");
+                    _ = Task.Run(async () =>
+                    {
+                        foreach (string ip in sansGeo)
+                        {
+                            if (_geoIp.IsQuotaExceeded) break;
+                            await FinalizeBlockedIpGeoAsync(ip);
+                            await Task.Delay(300);
+                        }
+                    });
+                }
+            }
 
             return report;
         }
@@ -2802,7 +2857,7 @@ namespace NetMonitor.Service
         /// « Réponse … », ceux des connexions (ETW) « Connexion … », « Scan de ports ».
         /// Les étiquettes '[SCANNER CONNU]' ou '[WHITELIST]' en tête sont ignorées.
         /// </summary>
-        private static string VoieDepuisMessage(string? message)
+        public static string VoieDepuisMessage(string? message)
         {
             if (string.IsNullOrWhiteSpace(message)) return "";
 
@@ -2829,6 +2884,79 @@ namespace NetMonitor.Service
                 return "ETW";
 
             return "";
+        }
+
+        /// <summary>
+        /// Niveau IPsum d'une adresse (0 si absente des listes ou liste indisponible).
+        /// </summary>
+        public int GetIpsumLevel(string? ip)
+            => string.IsNullOrWhiteSpace(ip) ? 0 : (_threatIntel?.GetIpsumLevel(ip) ?? 0);
+
+        /// <summary>
+        /// Voie de capture de la dernière alerte connue pour une adresse ("" si
+        /// aucune alerte). Même logique que la fiche : dernière alerte, sinon
+        /// déduction depuis le message pour les alertes antérieures au champ Voie.
+        /// </summary>
+        public string VoieDe(string? ip)
+        {
+            if (string.IsNullOrWhiteSpace(ip)) return "";
+
+            var comparaison = StringComparer.OrdinalIgnoreCase;
+
+            lock (_alertsLock)
+            {
+                var evenements = _alerts.Concat(_auditHistory)
+                    .Where(a => comparaison.Equals(a.RemoteIp, ip))
+                    .OrderByDescending(a => a.Timestamp)
+                    .ToList();
+
+                if (evenements.Count == 0) return "";
+
+                var derniere = evenements[0];
+                if (!string.IsNullOrWhiteSpace(derniere.Voie)) return derniere.Voie;
+
+                foreach (var a in evenements)
+                {
+                    string v = VoieDepuisMessage(a.Message);
+                    if (v.Length > 0) return v;
+                }
+            }
+
+            return "";
+        }
+
+        /// <summary>
+        /// Toutes les voies de capture qui ont vu une adresse (ETW et/ou WinDivert),
+        /// sur l'ensemble de ses alertes (historique + ignorées). ETW en premier.
+        /// </summary>
+        public List<string> VoiesDe(string? ip)
+        {
+            var voies = new List<string>();
+            if (string.IsNullOrWhiteSpace(ip)) return voies;
+
+            var comparaison = StringComparer.OrdinalIgnoreCase;
+
+            lock (_alertsLock)
+            {
+                foreach (var a in _alerts.Concat(_auditHistory)
+                                        .Where(a => comparaison.Equals(a.RemoteIp, ip)))
+                {
+                    string v = string.IsNullOrWhiteSpace(a.Voie)
+                        ? VoieDepuisMessage(a.Message) : a.Voie;
+                    if (v.Length > 0 && !voies.Contains(v, comparaison)) voies.Add(v);
+                }
+
+                // La voie du blocage, gardée dans l'entrée bloquée : l'alerte
+                // d'origine peut avoir quitté la fenêtre de 500 entrées.
+                var bloque = _blockedIps.FirstOrDefault(b =>
+                    !b.IsProcess && comparaison.Equals(b.Ip, ip));
+                string vBloque = bloque == null ? ""
+                    : (string.IsNullOrWhiteSpace(bloque.Voie) ? VoieDepuisMessage(bloque.Message) : bloque.Voie);
+                if (vBloque.Length > 0 && !voies.Contains(vBloque, comparaison))
+                    voies.Add(vBloque);
+            }
+
+            return voies.OrderBy(v => string.Equals(v, "ETW", StringComparison.OrdinalIgnoreCase) ? 0 : 1).ToList();
         }
 
         private void RaiseIntrusion(string source, DetectorResult r, ConnectionInfo ci)
@@ -3664,7 +3792,8 @@ namespace NetMonitor.Service
                     if (BlockIp(evt.RemoteIp, out string fwError,
                                 evt.Source, evt.Message, evt.Details, evt.Severity.ToString(),
                                 isAutomatic: true, origin: evt.Origin,
-                                isOutbound: evt.IsOutbound))
+                                isOutbound: evt.IsOutbound,
+                                voie: string.IsNullOrWhiteSpace(evt.Voie) ? VoieDepuisMessage(evt.Message) : evt.Voie))
                     {
                         CoreLog.Write($"[AUTO-BLOCK] IP {evt.RemoteIp} bloquée automatiquement " +
                                       $"(détecteur: {evt.Source}, sévérité: {evt.Severity})");

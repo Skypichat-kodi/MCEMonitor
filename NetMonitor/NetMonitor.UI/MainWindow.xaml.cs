@@ -583,7 +583,10 @@ namespace NetMonitor.UI
                                     Isp                 = mostRecent.isp,            
                                     Org                 = mostRecent.org,            
                                     ReverseDns          = mostRecent.reverseDns,
-                                    Origin              = mostRecent.origin ?? "Unknown"                                          
+                                    Origin              = mostRecent.origin ?? "Unknown",
+                                    Voie                = mostRecent.voie ?? "",
+                                    Voies               = mostRecent.voies ?? new List<string>(),
+                                    IpsumNiveau         = mostRecent.ipsumNiveau
                                 };
                             })
                             .OrderByDescending(x => SeverityRank(x.Severity))
@@ -705,7 +708,10 @@ namespace NetMonitor.UI
                             Isp                 = b.Isp,
                             Org                 = b.Org,  
                             ReverseDns          = b.ReverseDns,
-                            Origin              = b.Origin ?? "Unknown"                                       
+                            Origin              = b.Origin ?? "Unknown",
+                            Voie                = b.Voie,
+                            Voies               = b.Voies,
+                            IpsumNiveau         = b.IpsumNiveau
                         })
                         .ToList();
 
@@ -745,7 +751,10 @@ namespace NetMonitor.UI
                             Isp             = a.isp,
                             Org             = a.org,            
                             ReverseDns      = a.reverseDns,
-                            Origin          = a.origin ?? "Unknown"                                                                        
+                            Origin          = a.origin ?? "Unknown",
+                            Voie            = a.voie ?? "",
+                            Voies           = a.voies ?? new List<string>(),
+                            IpsumNiveau     = a.ipsumNiveau
                         })
                         .ToList();
 
@@ -788,7 +797,10 @@ namespace NetMonitor.UI
                             Org             = a.Org,            
                             ReverseDns      = a.ReverseDns,
                             Origin          = a.Origin ?? "Unknown",
-                            TrustedList     = a.TrustedList
+                            TrustedList     = a.TrustedList,
+                            Voie            = a.Voie,
+                            Voies           = a.Voies,
+                            IpsumNiveau     = a.IpsumNiveau
                         })
                         .OrderByDescending(x => x.Count)
                         .ThenByDescending(x => x.LastSeen)
@@ -839,7 +851,10 @@ namespace NetMonitor.UI
                             ReverseDns          = r.ReverseDns,
                             ManualSeverity      = r.ManualSeverity,
                             ManualSeveritySetAt = r.ManualSeveritySetAt,
-                            Origin              = r.Origin ?? "Unknown"                     
+                            Origin              = r.Origin ?? "Unknown",
+                            Voie                = r.Voie,
+                            Voies               = r.Voies,
+                            IpsumNiveau         = r.IpsumNiveau
                         });
                     }
 
@@ -4429,6 +4444,51 @@ namespace NetMonitor.UI
     //  ViewModels
     // ============================================================
 
+
+    /// <summary>
+    /// Pastilles de couleur des tableaux (IPsum, WinDivert, ETW) : mêmes tons que
+    /// les logos de la fiche d'IP — vert / orange / rouge.
+    /// </summary>
+    public static class Pastilles
+    {
+        public static readonly Brush Vert   = Figee(0x6C, 0xCB, 0x5F);
+        public static readonly Brush Orange = Figee(0xFF, 0xB9, 0x00);
+        public static readonly Brush Rouge  = Figee(0xD3, 0x2F, 0x2F);
+
+        private static Brush Figee(byte r, byte g, byte b)
+        {
+            var br = new SolidColorBrush(Color.FromRgb(r, g, b));
+            br.Freeze();
+            return br;
+        }
+
+        /// <summary>IPsum : niveau 7+ rouge, 5-6 orange, sinon vert.</summary>
+        public static Brush Ipsum(int niveau)
+            => niveau >= 7 ? Rouge : niveau >= 5 ? Orange : Vert;
+
+        /// <summary>Voie : Critical/High rouge, Warning/Info/ToCheck orange, sinon vert.</summary>
+        public static Brush TonVoie(string? severite)
+            => severite == "Critical" || severite == "High" ? Rouge
+             : severite == "Warning" || severite == "Info" || severite == "ToCheck" ? Orange
+             : Vert;
+
+        public static readonly Brush Contour = Figee(0x5A, 0x6B, 0x7C);
+
+        /// <summary>Remplissage d'une pastille de voie : la couleur de sévérité si la
+        /// voie a vu l'IP, sinon transparent (le contour du thème dessine le rond vide).</summary>
+        public static Brush Remplissage(IEnumerable<string>? voies, string attendue, string? severite)
+            => voies != null && voies.Any(v => string.Equals(v, attendue, StringComparison.OrdinalIgnoreCase))
+                   ? TonVoie(severite) : Brushes.Transparent;
+
+        public static Visibility VisVoie(IEnumerable<string>? voies, string attendue)
+            => voies != null && voies.Any(v => string.Equals(v, attendue, StringComparison.OrdinalIgnoreCase))
+                   ? Visibility.Visible : Visibility.Hidden;
+
+        public static string TooltipIpsum(int niveau)
+            => niveau > 0 ? $"IPsum : niveau {niveau} / 10" : "IPsum : absente des listes";
+    }
+
+
     public class AlertRow
     {
         public DateTime Timestamp   { get; set; }
@@ -4452,6 +4512,20 @@ namespace NetMonitor.UI
         public string? ReverseDns   { get; set; }            
         public bool IsOutbound      { get; set; }
         public string Origin        { get; set; } = "Unknown";
+        public string Voie { get; set; } = "";
+        public List<string> Voies { get; set; } = new();
+        public int IpsumNiveau { get; set; }
+
+        // Pastilles des tableaux (mêmes tons que les logos de la fiche).
+        public Brush CouleurIpsum      => Pastilles.Ipsum(IpsumNiveau);
+        public Brush CouleurVoie       => Pastilles.TonVoie(Severity);
+        public Visibility VisWinDivert => Pastilles.VisVoie(Voies, "WinDivert");
+        public Visibility VisEtw       => Pastilles.VisVoie(Voies, "ETW");
+        public Brush RemplissageWinDivert => Pastilles.Remplissage(Voies, "WinDivert", Severity);
+        public Brush RemplissageEtw       => Pastilles.Remplissage(Voies, "ETW", Severity);
+        public Brush ContourPastille      => Pastilles.Contour;
+        public string TooltipIpsum     => Pastilles.TooltipIpsum(IpsumNiveau);
+        public string TooltipVoie      => Voies.Count > 0 ? "Voie : " + string.Join(", ", Voies) : "";
                 
         public string TrafficDirectionIcon      => IsOutbound ? "→" : "←";
         public string TrafficDirectionTooltip   => IsOutbound ? "Trafic sortant" : "Trafic entrant";
@@ -4531,6 +4605,20 @@ namespace NetMonitor.UI
         public string? Org                      { get; set; }
         public string? ReverseDns               { get; set; }
         public string Origin                    { get; set; } = "Unknown";                
+        public string Voie { get; set; } = "";
+        public List<string> Voies { get; set; } = new();
+        public int IpsumNiveau { get; set; }
+
+        // Pastilles des tableaux (mêmes tons que les logos de la fiche).
+        public Brush CouleurIpsum      => Pastilles.Ipsum(IpsumNiveau);
+        public Brush CouleurVoie       => Pastilles.TonVoie(Severity);
+        public Visibility VisWinDivert => Pastilles.VisVoie(Voies, "WinDivert");
+        public Visibility VisEtw       => Pastilles.VisVoie(Voies, "ETW");
+        public Brush RemplissageWinDivert => Pastilles.Remplissage(Voies, "WinDivert", Severity);
+        public Brush RemplissageEtw       => Pastilles.Remplissage(Voies, "ETW", Severity);
+        public Brush ContourPastille      => Pastilles.Contour;
+        public string TooltipIpsum     => Pastilles.TooltipIpsum(IpsumNiveau);
+        public string TooltipVoie      => Voies.Count > 0 ? "Voie : " + string.Join(", ", Voies) : "";
 
         public string CountryDisplay
         {
@@ -4594,6 +4682,20 @@ namespace NetMonitor.UI
         public string? Org                      { get; set; }    
         public string? ReverseDns               { get; set; }
         public string Origin                    { get; set; } = "Unknown";
+        public string Voie { get; set; } = "";
+        public List<string> Voies { get; set; } = new();
+        public int IpsumNiveau { get; set; }
+
+        // Pastilles des tableaux (mêmes tons que les logos de la fiche).
+        public Brush CouleurIpsum      => Pastilles.Ipsum(IpsumNiveau);
+        public Brush CouleurVoie       => Pastilles.TonVoie(Severity);
+        public Visibility VisWinDivert => Pastilles.VisVoie(Voies, "WinDivert");
+        public Visibility VisEtw       => Pastilles.VisVoie(Voies, "ETW");
+        public Brush RemplissageWinDivert => Pastilles.Remplissage(Voies, "WinDivert", Severity);
+        public Brush RemplissageEtw       => Pastilles.Remplissage(Voies, "ETW", Severity);
+        public Brush ContourPastille      => Pastilles.Contour;
+        public string TooltipIpsum     => Pastilles.TooltipIpsum(IpsumNiveau);
+        public string TooltipVoie      => Voies.Count > 0 ? "Voie : " + string.Join(", ", Voies) : "";
             
         public string TrafficDirectionIcon      => IsOutbound ? "→" : "←";
         public string TrafficDirectionTooltip   => IsOutbound ? "Trafic sortant" : "Trafic entrant";
@@ -4732,6 +4834,20 @@ namespace NetMonitor.UI
         public string? ReverseDns               { get; set; }        
         public bool IsOutbound                  { get; set; }
         public string Origin                    { get; set; } = "Unknown";
+        public string Voie { get; set; } = "";
+        public List<string> Voies { get; set; } = new();
+        public int IpsumNiveau { get; set; }
+
+        // Pastilles des tableaux (mêmes tons que les logos de la fiche).
+        public Brush CouleurIpsum      => Pastilles.Ipsum(IpsumNiveau);
+        public Brush CouleurVoie       => Pastilles.TonVoie(Severity);
+        public Visibility VisWinDivert => Pastilles.VisVoie(Voies, "WinDivert");
+        public Visibility VisEtw       => Pastilles.VisVoie(Voies, "ETW");
+        public Brush RemplissageWinDivert => Pastilles.Remplissage(Voies, "WinDivert", Severity);
+        public Brush RemplissageEtw       => Pastilles.Remplissage(Voies, "ETW", Severity);
+        public Brush ContourPastille      => Pastilles.Contour;
+        public string TooltipIpsum     => Pastilles.TooltipIpsum(IpsumNiveau);
+        public string TooltipVoie      => Voies.Count > 0 ? "Voie : " + string.Join(", ", Voies) : "";
         
         public string TrafficDirectionIcon      => IsOutbound ? "→" : "←";
         public string TrafficDirectionTooltip   => IsOutbound ? "Trafic sortant" : "Trafic entrant";
@@ -4810,6 +4926,20 @@ namespace NetMonitor.UI
         public string? ReverseDns               { get; set; }         
         public bool IsOutbound                  { get; set; }
         public string Origin                    { get; set; } = "Unknown";
+        public string Voie { get; set; } = "";
+        public List<string> Voies { get; set; } = new();
+        public int IpsumNiveau { get; set; }
+
+        // Pastilles des tableaux (mêmes tons que les logos de la fiche).
+        public Brush CouleurIpsum      => Pastilles.Ipsum(IpsumNiveau);
+        public Brush CouleurVoie       => Pastilles.TonVoie(Severity);
+        public Visibility VisWinDivert => Pastilles.VisVoie(Voies, "WinDivert");
+        public Visibility VisEtw       => Pastilles.VisVoie(Voies, "ETW");
+        public Brush RemplissageWinDivert => Pastilles.Remplissage(Voies, "WinDivert", Severity);
+        public Brush RemplissageEtw       => Pastilles.Remplissage(Voies, "ETW", Severity);
+        public Brush ContourPastille      => Pastilles.Contour;
+        public string TooltipIpsum     => Pastilles.TooltipIpsum(IpsumNiveau);
+        public string TooltipVoie      => Voies.Count > 0 ? "Voie : " + string.Join(", ", Voies) : "";
 
         /// <summary>Liste de confiance à l'origine du retrait : Microsoft, Google, ou vide.</summary>
         public string? TrustedList              { get; set; }

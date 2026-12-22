@@ -50,6 +50,9 @@ namespace NetMonitor.UI
         public string? reverseDns   { get; set; }              
         public bool isOutbound      { get; set; }
         public string? origin       { get; set; }           
+        public string voie          { get; set; } = "";
+        public List<string> voies { get; set; } = new List<string>();
+        public int ipsumNiveau      { get; set; }
     }
 
     public class NetConnection
@@ -224,6 +227,7 @@ namespace NetMonitor.UI
 
         // Voie de capture de la dernière alerte : "ETW" ou "WinDivert"
         public string Voie                { get; set; } = "";
+        public List<string> Voies         { get; set; } = new List<string>();
     }
 
     public class BlockedIpDto
@@ -246,6 +250,9 @@ namespace NetMonitor.UI
         public string? Org                      { get; set; }
         public string? ReverseDns               { get; set; }
         public string? Origin                   { get; set; }        
+        public string Voie                      { get; set; } = "";
+        public List<string> Voies { get; set; } = new List<string>();
+        public int IpsumNiveau                  { get; set; }
     }
 
     /// <summary>
@@ -294,6 +301,9 @@ namespace NetMonitor.UI
         public DateTime? ManualSeveritySetAt    { get; set; }
         public bool IsOutbound                  { get; set; }
         public string? Origin                   { get; set; }     
+        public string Voie                      { get; set; } = "";
+        public List<string> Voies { get; set; } = new List<string>();
+        public int IpsumNiveau                  { get; set; }
     }
 
     // ============================================================
@@ -443,6 +453,9 @@ namespace NetMonitor.UI
         public bool IsOutbound      { get; set; }
         public string? Origin       { get; set; }        
         public string? TrustedList  { get; set; }
+        public string Voie          { get; set; } = "";
+        public List<string> Voies { get; set; } = new List<string>();
+        public int IpsumNiveau      { get; set; }
     }    
 
     public class PersistentProblemDto

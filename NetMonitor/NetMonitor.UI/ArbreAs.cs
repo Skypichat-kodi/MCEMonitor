@@ -134,20 +134,24 @@ namespace NetMonitor.UI
             int nMax = rangees.Max(r => r.Nodes.Count);
             double dispo = Math.Max(80, w - LabelW);
             double boxW = Math.Min(160, (dispo - (nMax - 1) * Gap) / nMax);
+            // La boîte « ce réseau » prend horizontalement la largeur de son nom
+            // (dans la limite de la place disponible) : le nom complet de l'AS y tient.
+            double centreW = Math.Min(dispo, Math.Max(boxW, centre.Ligne1.Length * 6.8 + 20));
 
             // ── Placement ──
             double y = 0;
             foreach (var (label, nodes) in rangees)
             {
                 int n = nodes.Count;
-                double total = n * boxW + (n - 1) * Gap;
+                double bw = nodes[0].Centre ? centreW : boxW;
+                double total = n * bw + (n - 1) * Gap;
                 double x0 = LabelW + (dispo - total) / 2;
 
                 for (int i = 0; i < n; i++)
                 {
-                    nodes[i].X = x0 + i * (boxW + Gap);
+                    nodes[i].X = x0 + i * (bw + Gap);
                     nodes[i].Y = y;
-                    nodes[i].L = boxW;
+                    nodes[i].L = bw;
                     nodes[i].H = BoxH;
                     _noeuds.Add(nodes[i]);
                 }

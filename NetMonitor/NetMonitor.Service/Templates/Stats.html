@@ -492,6 +492,16 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
+    var _fetch = window.fetch;
+    if (_fetch) window.fetch = function (input, init) {
+        return _fetch.call(window, input, init).then(function (r) {
+            if (r.redirected && r.url.indexOf('/login') !== -1) {
+                window.location.href = '/login?original=' + encodeURIComponent(window.location.pathname + window.location.search);
+                return new Promise(function () {});
+            }
+            return r;
+        });
+    };
     var dataActive  = {{ActiveMapData}};
     var dataBlocked = {{BlockedMapData}};
 

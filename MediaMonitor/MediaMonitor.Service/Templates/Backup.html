@@ -356,6 +356,20 @@
 </div>
 
 <script>
+(function () {
+    var _fetch = window.fetch;
+    if (!_fetch) return;
+    window.fetch = function (input, init) {
+        return _fetch.call(window, input, init).then(function (r) {
+            if (r.redirected && r.url.indexOf('/login') !== -1) {
+                window.location.href = '/login?original=' + encodeURIComponent(window.location.pathname + window.location.search);
+                return new Promise(function () {});
+            }
+            return r;
+        });
+    };
+})();
+
 const audio  = {{AUDIO}};
 const series = {{SERIES}};
 const videos = {{VIDEOS}};

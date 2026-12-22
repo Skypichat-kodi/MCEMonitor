@@ -496,6 +496,9 @@ namespace NetMonitor.Service.Ipc
                     // sur toutes ses lignes : le DTO côté UI n'avait rien à lire.
                     origin         = a.Origin.ToString(),
                     trustedList    = a.TrustedList,
+                    voie           = string.IsNullOrWhiteSpace(a.Voie) ? NetMonitorEngine.VoieDepuisMessage(a.Message) : a.Voie,
+                    voies  = _engine.VoiesDe(a.RemoteIp),
+                    ipsumNiveau    = _engine.GetIpsumLevel(a.RemoteIp),
                 }).ToList();
 
                 IpcResponse.Json(server, projected);
@@ -778,6 +781,9 @@ namespace NetMonitor.Service.Ipc
                     reverseDns      = a.ReverseDns,                    
                     isOutbound      = a.IsOutbound,
                     origin          = a.Origin.ToString(),
+                    voie            = string.IsNullOrWhiteSpace(a.Voie) ? NetMonitorEngine.VoieDepuisMessage(a.Message) : a.Voie,
+                    voies  = _engine.VoiesDe(a.RemoteIp),
+                    ipsumNiveau     = _engine.GetIpsumLevel(a.RemoteIp),
                 }).ToList();
 
                 IpcResponse.Json(server, projected);
@@ -871,6 +877,9 @@ namespace NetMonitor.Service.Ipc
                     ReverseDns          = b.ReverseDns,
                     IsOutbound          = b.IsOutbound,
                     Origin              = b.Origin.ToString(),   // ← AJOUT
+                    Voie                = _engine.VoieDe(b.Ip),
+                    Voies  = _engine.VoiesDe(b.Ip),
+                    IpsumNiveau         = _engine.GetIpsumLevel(b.Ip),
                 }).ToList();
 
                 IpcResponse.Json(server, projected);
@@ -914,6 +923,9 @@ namespace NetMonitor.Service.Ipc
                         manualSeveritySetAt = info?.ManualSeveritySetAt,        
                         isOutbound          = info?.IsOutbound ?? false,
                         origin              = info?.Origin.ToString() ?? "Unknown",
+                        voie                = _engine.VoieDe(r.Ip),
+                        voies  = _engine.VoiesDe(r.Ip),
+                        ipsumNiveau         = _engine.GetIpsumLevel(r.Ip),
                     };
                 }).ToList();
 
@@ -1214,6 +1226,9 @@ namespace NetMonitor.Service.Ipc
                     reverseDns      = a.ReverseDns,               
                     isOutbound      = a.IsOutbound,
                     origin          = a.Origin.ToString(),
+                    voie            = string.IsNullOrWhiteSpace(a.Voie) ? NetMonitorEngine.VoieDepuisMessage(a.Message) : a.Voie,
+                    voies  = _engine.VoiesDe(a.RemoteIp),
+                    ipsumNiveau     = _engine.GetIpsumLevel(a.RemoteIp),
                 }).ToList();
                 IpcResponse.Json(server, projected);
             }
@@ -1254,6 +1269,9 @@ namespace NetMonitor.Service.Ipc
                     isOutbound     = a.IsOutbound,
                     origin         = a.Origin.ToString(),          
                     trustedList    = a.TrustedListEffective,
+                    voie           = _engine.VoieDe(a.RemoteIp),
+                    voies  = _engine.VoiesDe(a.RemoteIp),
+                    ipsumNiveau    = _engine.GetIpsumLevel(a.RemoteIp),
                 }).ToList();
 
                 IpcResponse.Json(server, projected);

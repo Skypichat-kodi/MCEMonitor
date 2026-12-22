@@ -50,7 +50,10 @@ namespace NetMonitor.UI
             Carte.Definir(d.CodePays, d.Pays, severiteMax);
 
             AppliquerIpsum(d.IpsumNiveau);
-            AppliquerVoie(d.Voie, severiteMax);
+            var voies = (d.Voies != null && d.Voies.Count > 0)
+                ? d.Voies
+                : (string.IsNullOrWhiteSpace(d.Voie) ? new List<string>() : new List<string> { d.Voie });
+            AppliquerVoies(voies, severiteMax);
             AppliquerFond();
             AppliquerOrigine();
 
@@ -79,21 +82,12 @@ namespace NetMonitor.UI
         }
 
         /// <summary>
-        /// Le logo de la voie de capture qui a produit l'alerte — ETW (connexion
-        /// établie, « Connexion vers… ») ou WinDivert (paquet brut) — teinté par la
-        /// sévérité comme le fond de la fiche. Rien si l'adresse n'a jamais eu d'alerte.
+        /// Les logos des voies de capture qui ont vu l'adresse — ETW (connexion
+        /// établie) et/ou WinDivert (paquet brut) — teintés par la sévérité comme le
+        /// fond de la fiche. Les deux s'affichent quand l'IP a été vue par les deux.
         /// </summary>
-        private void AppliquerVoie(string? voie, string? severite)
+        private void AppliquerVoies(List<string>? voies, string? severite)
         {
-            if (string.IsNullOrWhiteSpace(voie))
-            {
-                LogoVoie.Visibility = Visibility.Collapsed;
-                return;
-            }
-
-            string prefixe = voie.Equals("WinDivert", StringComparison.OrdinalIgnoreCase)
-                ? "windivert" : "etw";
-
             string ton = severite switch
             {
                 "Critical" => "critical",
@@ -104,10 +98,25 @@ namespace NetMonitor.UI
                 _          => "ok"
             };
 
-            LogoVoie.Source = new BitmapImage(
+            bool etw = voies != null && voies.Any(v => string.Equals(v, "ETW", StringComparison.OrdinalIgnoreCase));
+            bool wd  = voies != null && voies.Any(v => string.Equals(v, "WinDivert", StringComparison.OrdinalIgnoreCase));
+
+            AppliquerLogoVoie(LogoVoieEtw, etw, "etw", "ETW", ton);
+            AppliquerLogoVoie(LogoVoieWinDivert, wd, "windivert", "WinDivert", ton);
+        }
+
+        private static void AppliquerLogoVoie(Image image, bool visible, string prefixe, string libelle, string ton)
+        {
+            if (!visible)
+            {
+                image.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            image.Source = new BitmapImage(
                 new Uri($"pack://application:,,,/Resources/Icons/{prefixe}-{ton}.png"));
-            LogoVoie.ToolTip = $"Voie : {(prefixe == "etw" ? "ETW" : "WinDivert")}";
-            LogoVoie.Visibility = Visibility.Visible;
+            image.ToolTip = $"Voie : {libelle}";
+            image.Visibility = Visibility.Visible;
         }
 
         // ─── L'AS arrive après coup ───

@@ -1168,6 +1168,9 @@
                                        Foreground="#888" FontSize="11" Text=""/>
                         </StackPanel>
 
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      Padding="0,0,0,6">
                         <DataGrid x:Name="ActiveIntrusionsGrid" ColumnHeaderStyle="{StaticResource EntetesIntrusion}" CellStyle="{StaticResource CellulesIntrusion}" RowStyle="{StaticResource LignesIntrusion}"
                                   RowHeight="28"
                                   AutoGenerateColumns="False"
@@ -1177,7 +1180,7 @@
                                   SelectionMode="Single"
                                   AlternationCount="2"
                                   CanUserResizeColumns="True"
-                                  ScrollViewer.HorizontalScrollBarVisibility="Visible"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                   Margin="0,0,0,0">
                             
                             <DataGrid.Columns>
@@ -1282,8 +1285,32 @@
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
                                 <DataGridTextColumn Header="{loc:Tr 'Pays'}" Binding="{Binding CountryDisplay}" SortMemberPath="Country" Width="130" ElementStyle="{StaticResource TexteCellule}"/>
-                                <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="150" ElementStyle="{StaticResource TexteCellule}"/>
-                                <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="150" ElementStyle="{StaticResource TexteCellule}"/>
+                                <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="200" ElementStyle="{StaticResource TexteCellule}"/>
+                                <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="200" ElementStyle="{StaticResource TexteCellule}"/>
+                                <DataGridTemplateColumn Header="IPsum" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="IpsumNiveau">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Fill="{Binding CouleurIpsum}" ToolTip="{Binding TooltipIpsum}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="WinDivert" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="Voie">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Fill="{Binding RemplissageWinDivert}" Stroke="{Binding ContourPastille}" StrokeThickness="1" ToolTip="WinDivert"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="ETW" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="Voie">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Fill="{Binding RemplissageEtw}" Stroke="{Binding ContourPastille}" StrokeThickness="1" ToolTip="ETW"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                                 <DataGridTemplateColumn Width="80" CanUserResize="False" MinWidth="80">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -1326,7 +1353,7 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                                 <DataGridTextColumn Header="{loc:Tr 'Ports distants'}" Binding="{Binding RemotePortsDisplay}" SortMemberPath="RemotePortsDisplay" Width="110" ElementStyle="{StaticResource TexteCellule}"/>
-                                <DataGridTextColumn Header="{loc:Tr 'Détails'}" Binding="{Binding DetailsDisplay}" SortMemberPath="Details" Width="*" MinWidth="150">
+                                <DataGridTextColumn Header="{loc:Tr 'Détails'}" Binding="{Binding DetailsDisplay}" SortMemberPath="Details" Width="200">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -1336,6 +1363,7 @@
                                 </DataGridTextColumn>
                             </DataGrid.Columns>
                         </DataGrid>
+                        </ScrollViewer>
 
                         <StackPanel x:Name="panelActiveMore" Orientation="Horizontal"
                                     HorizontalAlignment="Center" Margin="0,4,0,0"
@@ -1718,6 +1746,9 @@
                                        Foreground="#888" FontSize="11" Text=""/>
                         </StackPanel>
 
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      Padding="0,0,0,6">
                         <DataGrid x:Name="BlockedIpsGrid" ColumnHeaderStyle="{StaticResource EntetesIntrusion}" CellStyle="{StaticResource CellulesIntrusion}" RowStyle="{StaticResource LignesIntrusion}"
                                   RowHeight="28"
                                   AutoGenerateColumns="False"
@@ -1726,7 +1757,7 @@
                                   HeadersVisibility="Column"
                                   SelectionMode="Single"
                                   AlternationCount="2"
-                                  ScrollViewer.HorizontalScrollBarVisibility="Visible"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                   Margin="0,0,0,0">
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn Width="26" CanUserResize="False" CanUserSort="False">
@@ -1763,8 +1794,8 @@
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
                                 <DataGridTextColumn Header="{loc:Tr 'Pays'}"  Binding="{Binding CountryDisplay}" SortMemberPath="Country" Width="150" ElementStyle="{StaticResource TexteCellule}"/>
-                                <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="160" ElementStyle="{StaticResource TexteCellule}"/>
-                                <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="160" ElementStyle="{StaticResource TexteCellule}"/>
+                                <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="213" ElementStyle="{StaticResource TexteCellule}"/>
+                                <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="213" ElementStyle="{StaticResource TexteCellule}"/>
                                 <DataGridTextColumn Header="{loc:Tr 'Reverse DNS'}" Binding="{Binding ReverseDnsDisplay}" SortMemberPath="ReverseDns" Width="190">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
@@ -1774,6 +1805,30 @@
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>                     
+                                <DataGridTemplateColumn Header="IPsum" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="IpsumNiveau">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Fill="{Binding CouleurIpsum}" ToolTip="{Binding TooltipIpsum}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="WinDivert" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="Voie">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Fill="{Binding RemplissageWinDivert}" Stroke="{Binding ContourPastille}" StrokeThickness="1" ToolTip="WinDivert"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="ETW" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="Voie">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Fill="{Binding RemplissageEtw}" Stroke="{Binding ContourPastille}" StrokeThickness="1" ToolTip="ETW"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                                 <DataGridTemplateColumn Width="80" MinWidth="80" CanUserResize="False">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -1814,7 +1869,7 @@
                                 <DataGridTemplateColumn Header="{loc:Tr 'Sévérité'}" SortMemberPath="Severity" Width="100" CellTemplate="{StaticResource SeverityBadgeTemplate}"/>
                                 <DataGridTemplateColumn Header="{loc:Tr 'Origine'}" SortMemberPath="Origin" Width="100" CellTemplate="{StaticResource OriginBadgeTemplate}"/>                             
                                 <DataGridTextColumn Header="{loc:Tr 'Détecteur'}" Binding="{Binding Source}" Width="120" ElementStyle="{StaticResource TexteCellule}"/>
-                                <DataGridTextColumn Header="{loc:Tr 'Raison'}" Binding="{Binding Message}" Width="*" MinWidth="250">
+                                <DataGridTextColumn Header="{loc:Tr 'Raison'}" Binding="{Binding Message}" Width="250">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -1824,6 +1879,7 @@
                                 </DataGridTextColumn>
                             </DataGrid.Columns>
                         </DataGrid>
+                        </ScrollViewer>
 
                         <StackPanel x:Name="panelBlockedMore" Orientation="Horizontal"
                                     HorizontalAlignment="Center" Margin="0,4,0,0"
@@ -1922,6 +1978,9 @@
                     </StackPanel>
 
                     <!-- DataGrid -->
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  Padding="0,0,0,6">
                     <DataGrid x:Name="BlockedRetriesGrid" Grid.Row="3"
                               CellStyle="{StaticResource CellulesInterception}"
                               RowHeight="28"
@@ -1931,7 +1990,7 @@
                               HeadersVisibility="Column"
                               SelectionMode="Single"
                               AlternationCount="2"
-                              ScrollViewer.HorizontalScrollBarVisibility="Visible">
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 
                         <DataGrid.ColumnHeaderStyle>
                             <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
@@ -1989,10 +2048,10 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="{loc:Tr 'Détecteur initial'}" Binding="{Binding OriginalDetector}" Width="150" ElementStyle="{StaticResource TexteCellule}"/>
-                            <DataGridTextColumn Header="{loc:Tr 'Pays'}" Binding="{Binding CountryDisplay}" SortMemberPath="Country" Width="*" MinWidth="130" ElementStyle="{StaticResource TexteCellule}"/>
-                            <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="*" MinWidth="150" ElementStyle="{StaticResource TexteCellule}"/>
-                            <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="*" MinWidth="150" ElementStyle="{StaticResource TexteCellule}"/>
-                            <DataGridTextColumn Header="{loc:Tr 'Reverse DNS'}" Binding="{Binding ReverseDnsDisplay}" SortMemberPath="ReverseDns" Width="*" MinWidth="200">
+                            <DataGridTextColumn Header="{loc:Tr 'Pays'}" Binding="{Binding CountryDisplay}" SortMemberPath="Country" Width="130" ElementStyle="{StaticResource TexteCellule}"/>
+                            <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="200" ElementStyle="{StaticResource TexteCellule}"/>
+                            <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="200" ElementStyle="{StaticResource TexteCellule}"/>
+                            <DataGridTextColumn Header="{loc:Tr 'Reverse DNS'}" Binding="{Binding ReverseDnsDisplay}" SortMemberPath="ReverseDns" Width="200">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -2041,6 +2100,30 @@
                             <DataGridTextColumn Header="{loc:Tr 'Dernière tentative'}" Binding="{Binding LastRetryAtText}" SortMemberPath="LastRetryAt" Width="150" ElementStyle="{StaticResource TexteCellule}"/>
 
                             <!-- Colonne Info (bouton ℹ par ligne) -->
+                            <DataGridTemplateColumn Header="IPsum" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="IpsumNiveau">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                 Fill="{Binding CouleurIpsum}" ToolTip="{Binding TooltipIpsum}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="WinDivert" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="Voie">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                 Fill="{Binding RemplissageWinDivert}" Stroke="{Binding ContourPastille}" StrokeThickness="1" ToolTip="WinDivert"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="ETW" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="Voie">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                 Fill="{Binding RemplissageEtw}" Stroke="{Binding ContourPastille}" StrokeThickness="1" ToolTip="ETW"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                             <DataGridTemplateColumn Width="80" CanUserResize="False" MinWidth="80">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -2063,6 +2146,7 @@
 
                         </DataGrid.Columns>
                     </DataGrid>
+                    </ScrollViewer>
                 </Grid>
             </TabItem>                    
             <!-- ====================================================== -->
@@ -2138,6 +2222,9 @@
                                        Foreground="#888" FontSize="11" Text=""/>
                         </StackPanel>
 
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      Padding="0,0,0,6">
                         <DataGrid x:Name="AlertsHistoryGrid" ColumnHeaderStyle="{StaticResource EntetesIntrusion}" CellStyle="{StaticResource CellulesIntrusion}" RowStyle="{StaticResource LignesIntrusion}"
                                   RowHeight="28"
                                   AutoGenerateColumns="False"
@@ -2145,7 +2232,7 @@
                                   IsReadOnly="True"
                                   HeadersVisibility="Column"
                                   SelectionMode="Single"
-                                  ScrollViewer.HorizontalScrollBarVisibility="Visible"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                   Margin="0,0,0,0">
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn Width="26" CanUserResize="False" CanUserSort="False">
@@ -2182,9 +2269,33 @@
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTextColumn Header="{loc:Tr 'Pays'}" Binding="{Binding CountryDisplay}" SortMemberPath="Country" Width="*" MinWidth="130" ElementStyle="{StaticResource TexteCellule}"/>
-                                <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="*" MinWidth="150" ElementStyle="{StaticResource TexteCellule}"/>
-                                <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="*" MinWidth="150" ElementStyle="{StaticResource TexteCellule}"/>                             
+                                <DataGridTextColumn Header="{loc:Tr 'Pays'}" Binding="{Binding CountryDisplay}" SortMemberPath="Country" Width="130" ElementStyle="{StaticResource TexteCellule}"/>
+                                <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="200" ElementStyle="{StaticResource TexteCellule}"/>
+                                <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="200" ElementStyle="{StaticResource TexteCellule}"/>                             
+                                <DataGridTemplateColumn Header="IPsum" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="IpsumNiveau">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Fill="{Binding CouleurIpsum}" ToolTip="{Binding TooltipIpsum}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="WinDivert" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="Voie">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Fill="{Binding RemplissageWinDivert}" Stroke="{Binding ContourPastille}" StrokeThickness="1" ToolTip="WinDivert"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="ETW" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="Voie">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Fill="{Binding RemplissageEtw}" Stroke="{Binding ContourPastille}" StrokeThickness="1" ToolTip="ETW"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                                 <DataGridTemplateColumn Width="80" CanUserResize="False" MinWidth="80">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -2236,7 +2347,7 @@
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTextColumn Header="{loc:Tr 'Détails'}" Binding="{Binding DetailsDisplay}" SortMemberPath="Details" Width="*" MinWidth="200">
+                                <DataGridTextColumn Header="{loc:Tr 'Détails'}" Binding="{Binding DetailsDisplay}" SortMemberPath="Details" Width="267">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -2246,6 +2357,7 @@
                                 </DataGridTextColumn>
                             </DataGrid.Columns>
                         </DataGrid>
+                        </ScrollViewer>
 
                         <StackPanel x:Name="panelHistoryMore" Orientation="Horizontal"
                                     HorizontalAlignment="Center" Margin="0,4,0,0"
@@ -2416,8 +2528,32 @@
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
                                 <DataGridTextColumn Header="{loc:Tr 'Pays'}" Binding="{Binding CountryDisplay}" SortMemberPath="Country" Width="130" ElementStyle="{StaticResource TexteCellule}" MinWidth="80"/>
-                                <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="150" ElementStyle="{StaticResource TexteCellule}" MinWidth="100"/>
-                                <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="150" ElementStyle="{StaticResource TexteCellule}" MinWidth="120"/>                               
+                                <DataGridTextColumn Header="{loc:Tr 'FAI (ASN)'}" Binding="{Binding IspDisplay}" SortMemberPath="Isp" Width="200" ElementStyle="{StaticResource TexteCellule}" MinWidth="100"/>
+                                <DataGridTextColumn Header="{loc:Tr 'Organisation'}" Binding="{Binding OrgDisplay}" SortMemberPath="Org" Width="200" ElementStyle="{StaticResource TexteCellule}" MinWidth="120"/>                               
+                                <DataGridTemplateColumn Header="IPsum" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="IpsumNiveau">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Fill="{Binding CouleurIpsum}" ToolTip="{Binding TooltipIpsum}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="WinDivert" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="Voie">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Fill="{Binding RemplissageWinDivert}" Stroke="{Binding ContourPastille}" StrokeThickness="1" ToolTip="WinDivert"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="ETW" Width="86" CanUserResize="False" CanUserSort="True" SortMemberPath="Voie">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Fill="{Binding RemplissageEtw}" Stroke="{Binding ContourPastille}" StrokeThickness="1" ToolTip="ETW"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                                 <DataGridTemplateColumn Width="80" CanUserResize="False" MinWidth="80">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -2520,7 +2656,7 @@
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
-                                <DataGridTextColumn Header="{loc:Tr 'Détails'}" Binding="{Binding DetailsDisplay}" SortMemberPath="Details" Width="140" MinWidth="90">
+                                <DataGridTextColumn Header="{loc:Tr 'Détails'}" Binding="{Binding DetailsDisplay}" SortMemberPath="Details" Width="187" MinWidth="90">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="VerticalAlignment" Value="Center"/>

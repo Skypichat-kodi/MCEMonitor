@@ -84,6 +84,22 @@ html, body {
 </div>
 <script src="/resources/js/hls.min.js"></script>
 <script>
+// Session expirée pendant une requête fetch : le serveur renvoie une redirection
+// vers /login (page HTML) que le code prendrait pour du JSON.
+(function () {
+    var _fetch = window.fetch;
+    if (!_fetch) return;
+    window.fetch = function (input, init) {
+        return _fetch.call(window, input, init).then(function (r) {
+            if (r.redirected && r.url.indexOf('/login') !== -1) {
+                window.location.href = '/login?original=' + encodeURIComponent(window.location.pathname + window.location.search);
+                return new Promise(function () {});
+            }
+            return r;
+        });
+    };
+})();
+
 var chemin = {{PathJs}};
 var lecteur = document.getElementById('lecteur');
 var etat = document.getElementById('etat');

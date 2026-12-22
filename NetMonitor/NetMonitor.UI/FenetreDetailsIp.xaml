@@ -233,12 +233,16 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <!-- IPsum à gauche, voie de capture (ETW ou WinDivert) à droite -->
+                            <!-- IPsum à gauche, voies de capture (ETW et/ou WinDivert) à droite -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <Image x:Name="LogoIpsum"
                                    Width="56" Height="56"
                                    RenderOptions.BitmapScalingMode="HighQuality" />
-                            <Image x:Name="LogoVoie"
+                            <Image x:Name="LogoVoieEtw"
+                                   Width="56" Height="56"
+                                   Margin="8,0,0,0"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                            <Image x:Name="LogoVoieWinDivert"
                                    Width="56" Height="56"
                                    Margin="8,0,0,0"
                                    RenderOptions.BitmapScalingMode="HighQuality" />

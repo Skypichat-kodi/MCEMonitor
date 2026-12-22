@@ -81,6 +81,11 @@ namespace NetMonitor.Service.Models
         /// pour le logo posé à droite de celui d'IPsum.</summary>
         public string Voie { get; set; } = "";
 
+        /// <summary>Toutes les voies de capture qui ont vu cette adresse (ETW,
+        /// WinDivert), sur l'ensemble de ses alertes : les deux logos de la fiche
+        /// sont affichés quand l'IP a été vue par les deux.</summary>
+        public List<string> Voies { get; set; } = new();
+
         // ─── Réseau (AS) ───
         /// <summary>L'AS de l'adresse et son arbre de voisins (RIPE Stat), ou null
         /// tant qu'il n'est pas résolu — la fiche le demande en arrière-plan à la
