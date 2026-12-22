@@ -23,6 +23,15 @@ public class DvbConfig
     public string pass { get; set; } = "";
 }
 
+    /// <summary>Un appareil de confiance (cookie « Se souvenir de moi ») — mêmes noms que le JSON du service.</summary>
+    public class TrustedDeviceDto
+    {
+        public string fingerprint { get; set; } = "";
+        public string userAgent { get; set; } = "";
+        public DateTime createdAt { get; set; }
+        public DateTime expiresAt { get; set; }
+    }
+
     public static class ServiceIpcClient
     {
         private const string PIPE_NAME = "MediaMonitorPipe";
@@ -443,6 +452,35 @@ public class DvbConfig
         {
             return SendCommand(command);
         }
+
+        // ============================================================
+        //  OTP / appareils de confiance
+        // ============================================================
+
+        public static Task SetOtpEnabled(bool enabled)
+            => SendCommand("set-otp-enabled " + (enabled ? "true" : "false"));
+
+        public static async Task<List<TrustedDeviceDto>?> GetTrustedDevicesAsync()
+        {
+            string? json = await SendCommand("get-trusted-devices");
+            if (json == null) return null;
+
+            try
+            {
+                return JsonSerializer.Deserialize<List<TrustedDeviceDto>>(json);
+            }
+            catch (Exception ex)
+            {
+                MainWindow.StaticUiLog("ERREUR JSON get-trusted-devices : " + ex.Message);
+                return null;
+            }
+        }
+
+        public static Task RevokeTrustedDeviceAsync(string fingerprint)
+            => SendCommand("revoke-trusted-device " + fingerprint);
+
+        public static Task RevokeAllTrustedDevicesAsync()
+            => SendCommand("revoke-trusted-devices");
     }
 }
 

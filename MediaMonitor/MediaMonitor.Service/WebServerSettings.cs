@@ -27,6 +27,12 @@ namespace MediaMonitor.Service
         public string DvbViewerPass { get; set; } = "";
         public bool DvbViewerSwitch { get; set; } = false;
 
+        // OTP à la connexion (modèle NetMonitor) : un code à 6 chiffres par e-mail
+        // pour les connexions distantes, pendant OtpSessionMinutes.
+        public bool OtpEnabled { get; set; } = false;
+        public int OtpSessionMinutes { get; set; } = 15;
+        public int OtpCodeLength { get; set; } = 6;
+
         private static string GetConfigPath()
         {
             string folder = Path.Combine(
@@ -94,6 +100,17 @@ namespace MediaMonitor.Service
 
                     if (line.StartsWith("DvbViewerSwitch=", StringComparison.OrdinalIgnoreCase))
                         settings.DvbViewerSwitch = line.Split('=', 2)[1].Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
+
+                    if (line.StartsWith("OtpEnabled=", StringComparison.OrdinalIgnoreCase))
+                        settings.OtpEnabled = line.Split('=', 2)[1].Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
+
+                    if (line.StartsWith("OtpSessionMinutes=", StringComparison.OrdinalIgnoreCase))
+                        if (int.TryParse(line.Split('=', 2)[1].Trim(), out int osm))
+                            settings.OtpSessionMinutes = osm;
+
+                    if (line.StartsWith("OtpCodeLength=", StringComparison.OrdinalIgnoreCase))
+                        if (int.TryParse(line.Split('=', 2)[1].Trim(), out int ocl))
+                            settings.OtpCodeLength = ocl;
                 }
 
                 // Une valeur hors plage vient d un fichier modifié à la main ou d une
@@ -132,6 +149,9 @@ namespace MediaMonitor.Service
                 sb.AppendLine("DvbViewerUser=" + DvbViewerUser);
                 sb.AppendLine("DvbViewerPass=" + DvbViewerPass);
                 sb.AppendLine("DvbViewerSwitch=" + (DvbViewerSwitch ? "true" : "false"));
+                sb.AppendLine("OtpEnabled=" + (OtpEnabled ? "true" : "false"));
+                sb.AppendLine("OtpSessionMinutes=" + OtpSessionMinutes);
+                sb.AppendLine("OtpCodeLength=" + OtpCodeLength);
 
                 File.WriteAllText(path, sb.ToString());
 

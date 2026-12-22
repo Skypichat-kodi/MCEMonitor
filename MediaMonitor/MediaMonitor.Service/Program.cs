@@ -196,6 +196,13 @@ namespace MediaMonitor.Service
             }
         }
 
+        /// <summary>Recharge les réglages du serveur web sans l'arrêter (OTP, credentials…).</summary>
+        internal static void ReloadWebServerSettings()
+        {
+            try { _webServer?.ReloadSettings(); }
+            catch (Exception ex) { CoreLog.Write("ERREUR ReloadWebServerSettings : " + ex); }
+        }
+
         // ---------------------------------------------------------------
         //  Wrappers pour compatibilité (appelés depuis IpcCommandHandler)
         // ---------------------------------------------------------------

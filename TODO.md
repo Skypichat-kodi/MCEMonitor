@@ -96,15 +96,6 @@ _(rien)_
 
 ### 🟡 Planifié
 
-- [ ] **MediaMonitor : OTP à la connexion web, sur le modèle de NetMonitor**
-  - **C'est nécessaire maintenant** : MediaMonitor expose désormais la lecture des médias (popup élargie, `/play`, `/hls/…`, `/stop` hors session, lecture automatique) — la connexion web simple ne suffit plus.
-  - Se baser sur **NetMonitor** (`Web/LoginService.cs`, `LoginPages.cs`, `NetMonitorSettings.cs`) :
-    - IP locale → session directe (bypass OTP) ; IP distante + `OtpEnabled` → code envoyé par e-mail (SMTP existant), formulaire de code réaffiché ;
-    - réglages : `OtpEnabled`, `OtpSessionMinutes` (15), `OtpCodeLength` (6) dans `NetMonitor.Web.config` ; code valable 5 min, 3 essais max, codes en mémoire + purge périodique ;
-    - cases `OtpEnabled` dans l'interface WPF, comptes liés à la session.
-  - À reprendre dans `MediaMonitor/MediaMonitor.Service/Web/` (LoginService n'existe pas encore : la session est créée directement après le formulaire) + `MediaMonitor.Web.config` + UI WPF.
-  - **Priorité** : 🔴 haute (demandé le 2026-12-20)
-
 - [ ] **Site : des adresses propres par page, pour les sitelinks**
   - Le site est une page unique à ancres JS (`#home`, `#docs`, `#sujet/…`) : Google n'y voit qu'une
     page, et les onglets sous le résultat (sitelinks) ne peuvent pas apparaître
@@ -129,6 +120,39 @@ _(rien)_
 ---
 
 ## ✅ Terminé récent
+
+### Session 2026-12-22 — pastilles de voies dans NetMonitor, et l'OTP arrive dans MediaMonitor
+
+**NetMonitor — pastilles IPsum / WinDivert / ETW dans les tableaux** (UI WPF + web) :
+
+- trois colonnes ajoutées juste avant `(i)` / `(+)` dans les 5 tableaux — Intrusions actives, IP bloquées,
+  Tentatives, Historique, Alertes ignorées — avec les tons des logos de la fiche : IPsum selon le niveau
+  (rouge ≥ 7, orange 5-6, vert sinon), voie selon la sévérité (Critical/High rouge, Warning/Info/ToCheck
+  orange, sinon vert) ; rond vide au contour du thème quand la voie n'a jamais vu l'IP ;
+- **les deux voies par IP** : `VoiesDe(ip)` cumule ETW et WinDivert sur tout l'historique ; la fiche
+  (WPF + web) affiche les deux logos ; `BlockedIpInfo.Voie` persistée au blocage (+ déduction depuis le
+  message pour les anciens) car `_alerts` est plafonné à 500 entrées ;
+- « Ce réseau » de l'arbre AS élargie à la largeur de son nom (WPF + web).
+
+**NetMonitor — autres** : « Réanalyser les blocages » relance la géoloc des IP bloquées sans géoloc
+(après un quota GeoIP épuisé) sans retaper les IP déjà localisées ; session expirée → les `fetch` JSON
+redirigent vers `/login` au lieu d'une erreur JSON (6 pages MediaMonitor + NetMonitor) ; UI : colonnes
+IPsum/WinDivert/ETW à 86 px, même ScrollViewer externe que l'Audit sur les 4 grilles (largeurs étoile
+passées en fixe), colonnes FAI/Organisation/Détails + 1/3 — et côté web : mêmes élargissements, tableau
+Historique défilable (`table-layout: auto`).
+
+**MediaMonitor — OTP (portage de NetMonitor, aucune dépendance)** :
+
+- `LoginService` (code 6 chiffres par e-mail via le SMTP existant, 5 min, 3 essais max),
+  `LoginPages` (étape code + « Se souvenir 30 jours »), `SessionStore` (appareils de confiance
+  persistés dans `MediaMonitor\trusted_devices.json`, empreinte HMAC), `WebServer` (IP locale directe,
+  `X-Forwarded-For` derrière Caddy, cookie de confiance) ; `OtpEnabled` / `OtpSessionMinutes` /
+  `OtpCodeLength` dans `MediaMonitor.web.config` ;
+- IPC `set-otp-enabled`, `get-trusted-devices`, `revoke-trusted-device(s)` + `ReloadWebServerSettings` ;
+- UI MediaMonitor : **nouvel onglet « Réglages »** (Serveur Web déplacé, **Appareils de confiance** avec
+  interrupteur OTP et tableau des appareils, **Serveur TV** sans Expander — plus de flèche) ; Surveillance
+  ne garde que Log/Email + tableaux ; colonne Action 130 px, texte centré verticalement ;
+- 12 traductions OTP ajoutées en `fr-FR` et `en-GB`.
 
 ### Session 2026-12-20 — la lecture d'un média depuis la fiche web (HLS)
 

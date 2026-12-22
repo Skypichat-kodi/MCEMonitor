@@ -596,11 +596,9 @@
                 <Grid Margin="0,10,0,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>  <!-- 0 : Switches Log / Email -->
-                        <RowDefinition Height="Auto"/>  <!-- 1 : Serveur Web -->
-                        <RowDefinition Height="Auto"/>  <!-- 2 : Serveur TV -->
-                        <RowDefinition Height="2*"/>    <!-- 3 : En cours -->
-                        <RowDefinition Height="Auto"/>  <!-- 4 : Dernière image -->
-                        <RowDefinition Height="3*"/>    <!-- 5 : Historique -->
+                        <RowDefinition Height="2*"/>    <!-- 1 : En cours -->
+                        <RowDefinition Height="Auto"/>  <!-- 2 : Dernière image -->
+                        <RowDefinition Height="3*"/>    <!-- 3 : Historique -->
                     </Grid.RowDefinitions>
 
                     <!-- SWITCHES LOG + EMAIL -->
@@ -683,266 +681,9 @@
                         </Border>
                     </StackPanel>
 
-                    <!-- SERVEUR WEB -->
-                    <GroupBox Grid.Row="1"
-                              Margin="0,0,0,10"
-                              Padding="10"
-                              Header="{loc:Tr 'Serveur Web'}"
-                              Background="{StaticResource PanelBackground}"
-                              BorderBrush="{StaticResource Bordure}"
-                              Foreground="{StaticResource Texte}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Grid Grid.Column="0" Margin="0,0,20,0">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-
-                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-                                    <TextBlock Text="{loc:Tr 'Activer le serveur Web'}"
-                                               VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <ToggleButton x:Name="ToggleWeb"
-                                                  Width="40" Height="20"
-                                                  Checked="ToggleWeb_Checked"
-                                                  Unchecked="ToggleWeb_Unchecked">
-                                        <ToggleButton.Style>
-                                            <Style TargetType="ToggleButton">
-                                                <Setter Property="Template">
-                                                    <Setter.Value>
-                                                        <ControlTemplate TargetType="ToggleButton">
-                                                            <Grid Width="40" Height="20">
-                                                                <Border x:Name="SwitchBackground"
-                                                                        CornerRadius="10" Background="{StaticResource Bordure}"/>
-                                                                <Ellipse x:Name="SwitchThumb"
-                                                                         Width="16" Height="16"
-                                                                         Margin="2" Fill="{StaticResource Texte}"
-                                                                         HorizontalAlignment="Left"/>
-                                                            </Grid>
-                                                            <ControlTemplate.Triggers>
-                                                                <Trigger Property="IsChecked" Value="True">
-                                                                    <Setter TargetName="SwitchBackground" Property="Background" Value="{StaticResource AccentBascule}"/>
-                                                                    <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right"/>
-                                                                </Trigger>
-                                                            </ControlTemplate.Triggers>
-                                                        </ControlTemplate>
-                                                    </Setter.Value>
-                                                </Setter>
-                                            </Style>
-                                        </ToggleButton.Style>
-                                    </ToggleButton>
-                                </StackPanel>
-
-                                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
-                                    <TextBlock Text="{loc:Tr 'Port :'}" Width="120" VerticalAlignment="Center"/>
-                                    <TextBox x:Name="txtWebPort" Width="200"
-                                             Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
-                                </StackPanel>
-
-                                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
-                                    <TextBlock Text="{loc:Tr 'Login :'}" Width="120" VerticalAlignment="Center"/>
-                                    <TextBox x:Name="txtWebLogin" Width="200"
-                                             Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
-                                </StackPanel>
-
-                                <Grid Grid.Row="3">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="120"/>
-                                        <ColumnDefinition Width="177"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <TextBlock Text="{loc:Tr 'Mot de passe :'}" Grid.Column="0" VerticalAlignment="Center"/>
-
-                                    <PasswordBox x:Name="txtWebPassword" Grid.Column="1" Width="177"
-                                                 Background="{StaticResource Fond}" Foreground="{StaticResource Texte}"
-                                                 BorderBrush="{StaticResource Bordure}" Visibility="Visible"/>
-
-                                    <TextBox x:Name="txtWebPasswordVisible" Grid.Column="1" Width="177"
-                                             Background="{StaticResource Fond}" Foreground="{StaticResource Texte}"
-                                             BorderBrush="{StaticResource Bordure}" Visibility="Collapsed"/>
-
-                                    <Button x:Name="btnShowPassword" Grid.Column="2"
-                                            Width="22" Height="22" Margin="6,0,0,0" Padding="0"
-                                            Click="btnShowPassword_Click"
-                                            Background="{StaticResource SurfaceEntete}" BorderBrush="{StaticResource Bordure}"
-                                            BorderThickness="1" Cursor="Hand">
-                                        <TextBlock Text="👁" FontSize="12"/>
-                                    </Button>
-                                </Grid>
-                            </Grid>
-
-                            <!-- ZONE RETENTION -->
-                            <Border Grid.Column="1"
-                                    BorderBrush="{StaticResource Bordure}" BorderThickness="1,0,1,0"
-                                    Padding="25,0"
-                                    Margin="20,0"
-                                    VerticalAlignment="Stretch">
-                                <StackPanel Orientation="Vertical"
-                                            VerticalAlignment="Center"
-                                            HorizontalAlignment="Center">
-
-                                    <TextBlock Text="{loc:Tr 'Garder une sauvegarde :'}"
-                                               FontSize="13"
-                                               FontWeight="SemiBold"
-                                               Foreground="{StaticResource Accent}"
-                                               HorizontalAlignment="Center"
-                                               Margin="0,0,0,10"/>
-
-                                    <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-                                        <CheckBox x:Name="chkNone" Content="{loc:Tr 'Aucune'}"
-                                                  Margin="0,4" Checked="BackupOption_Checked"/>
-                                        <CheckBox x:Name="chk1w" Content="{loc:Tr '1 semaine'}"
-                                                  Margin="0,4" Checked="BackupOption_Checked"/>
-                                        <CheckBox x:Name="chk2w" Content="{loc:Tr '2 semaines'}"
-                                                  Margin="0,4" Checked="BackupOption_Checked"/>
-                                        <CheckBox x:Name="chk1m" Content="{loc:Tr '1 mois'}"
-                                                  Margin="0,4" Checked="BackupOption_Checked"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
-                            <StackPanel Grid.Column="2"
-                                        HorizontalAlignment="Right"
-                                        VerticalAlignment="Bottom">
-                                <!-- « Ouvrir la sauvegarde » supprime : ce lien renvoyait vers
-                                     une page web dont la fonction est desormais integree a l'UI. -->
-                                <Button Content="{loc:Tr 'Appliquer'}"
-                                        Width="150" Height="28"
-                                        Padding="0" VerticalContentAlignment="Center"
-                                        Click="btnApplyWebAll_Click"/>
-                            </StackPanel>
-                        </Grid>
-                    </GroupBox>
-
-                    <!-- SERVEUR TV -->
-                    <Expander Grid.Row="2"
-                              Margin="0,0,0,10"
-                              Header="{loc:Tr 'Serveur TV'}"
-                              Background="{StaticResource PanelBackground}"
-                              Foreground="{StaticResource Texte}"
-                              BorderBrush="{StaticResource Bordure}"
-                              BorderThickness="1"
-                              IsExpanded="False">
-                        <GroupBox Padding="10"
-                                  Background="{StaticResource PanelBackground}"
-                                  BorderBrush="{StaticResource Bordure}"
-                                  Foreground="{StaticResource Texte}"
-                                  Margin="0">
-                            <TabControl Background="Transparent" BorderThickness="0">
-                                <TabItem Header="{loc:Tr 'DVBviewer RS'}">
-                                    <Grid Margin="10">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
-
-                                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-                                            <TextBlock Text="{loc:Tr 'Activer DVBViewer RS'}"
-                                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                            <ToggleButton x:Name="ToggleDvb" Width="40" Height="20"
-                                                          Checked="ToggleDvb_Checked"
-                                                          Unchecked="ToggleDvb_Unchecked">
-                                                <ToggleButton.Style>
-                                                    <Style TargetType="ToggleButton">
-                                                        <Setter Property="Template">
-                                                            <Setter.Value>
-                                                                <ControlTemplate TargetType="ToggleButton">
-                                                                    <Grid Width="40" Height="20">
-                                                                        <Border x:Name="SwitchBackground"
-                                                                                CornerRadius="10" Background="{StaticResource Bordure}"/>
-                                                                        <Ellipse x:Name="SwitchThumb"
-                                                                                 Width="16" Height="16"
-                                                                                 Margin="2" Fill="{StaticResource Texte}"
-                                                                                 HorizontalAlignment="Left"/>
-                                                                    </Grid>
-                                                                    <ControlTemplate.Triggers>
-                                                                        <Trigger Property="IsChecked" Value="True">
-                                                                            <Setter TargetName="SwitchBackground" Property="Background" Value="{StaticResource AccentBascule}"/>
-                                                                            <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right"/>
-                                                                        </Trigger>
-                                                                    </ControlTemplate.Triggers>
-                                                                </ControlTemplate>
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                    </Style>
-                                                </ToggleButton.Style>
-                                            </ToggleButton>
-                                        </StackPanel>
-
-                                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
-                                            <TextBlock Text="{loc:Tr 'Adresse des status :'}"
-                                                       Width="120" VerticalAlignment="Center"/>
-                                            <TextBox x:Name="txtDvbUrl" Width="400"
-                                                     Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
-                                        </StackPanel>
-
-                                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
-                                            <TextBlock Text="{loc:Tr 'Login :'}"
-                                                       Width="120" VerticalAlignment="Center"/>
-                                            <TextBox x:Name="txtDvbUser" Width="200"
-                                                     Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
-                                        </StackPanel>
-
-                                        <Grid Grid.Row="3" Margin="0,0,0,8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120"/>
-                                                <ColumnDefinition Width="177"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-
-                                            <TextBlock Text="{loc:Tr 'Mot de passe :'}"
-                                                       Grid.Column="0" VerticalAlignment="Center"/>
-
-                                            <PasswordBox x:Name="txtDvbPass" Grid.Column="1" Width="177"
-                                                         Background="{StaticResource Fond}" Foreground="{StaticResource Texte}"
-                                                         BorderBrush="{StaticResource Bordure}" Visibility="Visible"/>
-
-                                            <TextBox x:Name="txtDvbPassVisible" Grid.Column="1" Width="177"
-                                                     Background="{StaticResource Fond}" Foreground="{StaticResource Texte}"
-                                                     BorderBrush="{StaticResource Bordure}" Visibility="Collapsed"/>
-
-                                            <Button x:Name="btnShowDvbPass" Grid.Column="2"
-                                                    Width="22" Height="22" Margin="6,0,0,0" Padding="0"
-                                                    Click="btnShowDvbPass_Click"
-                                                    Background="{StaticResource SurfaceEntete}" BorderBrush="{StaticResource Bordure}"
-                                                    BorderThickness="1" Cursor="Hand">
-                                                <TextBlock Text="👁" FontSize="12"/>
-                                            </Button>
-                                        </Grid>
-
-                                        <Button Grid.Row="4"
-                                                Content="{loc:Tr 'Appliquer'}"
-                                                Width="150" Height="28" Padding="0"
-                                                HorizontalAlignment="Left"
-                                                VerticalContentAlignment="Center"
-                                                Click="btnApplyDvb_Click"/>
-                                    </Grid>
-                                </TabItem>
-
-                                <TabItem Header="MediaPortal">
-                                    <Grid Margin="10">
-                                        <TextBlock Text="{loc:Tr 'Support MediaPortal TV Server à venir'}"
-                                                   Foreground="#888" FontStyle="Italic"/>
-                                    </Grid>
-                                </TabItem>
-                            </TabControl>
-                        </GroupBox>
-                    </Expander>
-
                     <!-- TABLEAU EN COURS -->
                     <DataGrid x:Name="FilesGrid"
-                              Grid.Row="3"
+                              Grid.Row="1"
                               Margin="0,0,0,5"
                               AutoGenerateColumns="False"
                               CanUserAddRows="False"
@@ -1023,7 +764,7 @@
                     </DataGrid>
 
                     <!-- DERNIERE IMAGE -->
-                    <Border Grid.Row="4" Style="{StaticResource CardBorder}"
+                    <Border Grid.Row="2" Style="{StaticResource CardBorder}"
                             Padding="12,6" Margin="0,5,0,5">
                         <TextBlock x:Name="LastImageText"
                                    FontSize="13"
@@ -1033,7 +774,7 @@
 
                     <!-- TABLEAU HISTORIQUE -->
                     <DataGrid x:Name="HistoryGrid"
-                              Grid.Row="5"
+                              Grid.Row="3"
                               AutoGenerateColumns="False"
                               CanUserAddRows="False"
                               IsReadOnly="True"
@@ -1447,6 +1188,379 @@
                             </Border>
                         </Grid>
 
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+
+            <!-- ====================================================== -->
+            <!--  ONGLET REGLAGES : serveur web, OTP, serveur TV        -->
+            <!-- ====================================================== -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="⚙" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{loc:Tr 'Réglages'}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,5,0">
+                    <StackPanel Margin="0,10,0,0">
+                    <!-- SERVEUR WEB -->
+                    <GroupBox
+                              Margin="0,0,0,10"
+                              Padding="10"
+                              Header="{loc:Tr 'Serveur Web'}"
+                              Background="{StaticResource PanelBackground}"
+                              BorderBrush="{StaticResource Bordure}"
+                              Foreground="{StaticResource Texte}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Grid.Column="0" Margin="0,0,20,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="{loc:Tr 'Activer le serveur Web'}"
+                                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ToggleButton x:Name="ToggleWeb"
+                                                  Width="40" Height="20"
+                                                  Checked="ToggleWeb_Checked"
+                                                  Unchecked="ToggleWeb_Unchecked">
+                                        <ToggleButton.Style>
+                                            <Style TargetType="ToggleButton">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="ToggleButton">
+                                                            <Grid Width="40" Height="20">
+                                                                <Border x:Name="SwitchBackground"
+                                                                        CornerRadius="10" Background="{StaticResource Bordure}"/>
+                                                                <Ellipse x:Name="SwitchThumb"
+                                                                         Width="16" Height="16"
+                                                                         Margin="2" Fill="{StaticResource Texte}"
+                                                                         HorizontalAlignment="Left"/>
+                                                            </Grid>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsChecked" Value="True">
+                                                                    <Setter TargetName="SwitchBackground" Property="Background" Value="{StaticResource AccentBascule}"/>
+                                                                    <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </ToggleButton.Style>
+                                    </ToggleButton>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="{loc:Tr 'Port :'}" Width="120" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="txtWebPort" Width="200"
+                                             Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="{loc:Tr 'Login :'}" Width="120" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="txtWebLogin" Width="200"
+                                             Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
+                                </StackPanel>
+
+                                <Grid Grid.Row="3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="177"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="{loc:Tr 'Mot de passe :'}" Grid.Column="0" VerticalAlignment="Center"/>
+
+                                    <PasswordBox x:Name="txtWebPassword" Grid.Column="1" Width="177"
+                                                 Background="{StaticResource Fond}" Foreground="{StaticResource Texte}"
+                                                 BorderBrush="{StaticResource Bordure}" Visibility="Visible"/>
+
+                                    <TextBox x:Name="txtWebPasswordVisible" Grid.Column="1" Width="177"
+                                             Background="{StaticResource Fond}" Foreground="{StaticResource Texte}"
+                                             BorderBrush="{StaticResource Bordure}" Visibility="Collapsed"/>
+
+                                    <Button x:Name="btnShowPassword" Grid.Column="2"
+                                            Width="22" Height="22" Margin="6,0,0,0" Padding="0"
+                                            Click="btnShowPassword_Click"
+                                            Background="{StaticResource SurfaceEntete}" BorderBrush="{StaticResource Bordure}"
+                                            BorderThickness="1" Cursor="Hand">
+                                        <TextBlock Text="👁" FontSize="12"/>
+                                    </Button>
+                                </Grid>
+                            </Grid>
+
+                            <!-- ZONE RETENTION -->
+                            <Border Grid.Column="1"
+                                    BorderBrush="{StaticResource Bordure}" BorderThickness="1,0,1,0"
+                                    Padding="25,0"
+                                    Margin="20,0"
+                                    VerticalAlignment="Stretch">
+                                <StackPanel Orientation="Vertical"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Center">
+
+                                    <TextBlock Text="{loc:Tr 'Garder une sauvegarde :'}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource Accent}"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,0,0,10"/>
+
+                                    <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+                                        <CheckBox x:Name="chkNone" Content="{loc:Tr 'Aucune'}"
+                                                  Margin="0,4" Checked="BackupOption_Checked"/>
+                                        <CheckBox x:Name="chk1w" Content="{loc:Tr '1 semaine'}"
+                                                  Margin="0,4" Checked="BackupOption_Checked"/>
+                                        <CheckBox x:Name="chk2w" Content="{loc:Tr '2 semaines'}"
+                                                  Margin="0,4" Checked="BackupOption_Checked"/>
+                                        <CheckBox x:Name="chk1m" Content="{loc:Tr '1 mois'}"
+                                                  Margin="0,4" Checked="BackupOption_Checked"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Grid.Column="2"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Bottom">
+                                <!-- « Ouvrir la sauvegarde » supprime : ce lien renvoyait vers
+                                     une page web dont la fonction est desormais integree a l'UI. -->
+                                <Button Content="{loc:Tr 'Appliquer'}"
+                                        Width="150" Height="28"
+                                        Padding="0" VerticalContentAlignment="Center"
+                                        Click="btnApplyWebAll_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </GroupBox>
+
+                    <!-- OTP : appareils de confiance -->
+                    <GroupBox Margin="0,0,0,10"
+                              Padding="10"
+                              Header="{loc:Tr 'Appareils de confiance'}"
+                              Background="{StaticResource PanelBackground}"
+                              BorderBrush="{StaticResource Bordure}"
+                              Foreground="{StaticResource Texte}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="{loc:Tr 'OTP par email :'}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <ToggleButton x:Name="ToggleOtp" Width="40" Height="20"
+                                              Checked="ToggleOtp_Checked"
+                                              Unchecked="ToggleOtp_Unchecked">
+                                    <ToggleButton.Style>
+                                        <Style TargetType="ToggleButton">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ToggleButton">
+                                                        <Grid Width="40" Height="20">
+                                                            <Border x:Name="SwitchBackground" CornerRadius="10" Background="{StaticResource Bordure}"/>
+                                                            <Ellipse x:Name="SwitchThumb" Width="16" Height="16" Margin="2" Fill="{StaticResource Texte}" HorizontalAlignment="Left"/>
+                                                        </Grid>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsChecked" Value="True">
+                                                                <Setter TargetName="SwitchBackground" Property="Background" Value="#4CC2FF"/>
+                                                                <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ToggleButton.Style>
+                                </ToggleButton>
+                                <TextBlock Margin="12,0,0,0" Text="{loc:Tr 'Code envoyé par email.'}" FontSize="11" Foreground="#888" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TexteSecondaire}" Margin="0,0,0,8">
+                                <Run Text="ℹ  "/><Run Text="{loc:Tr 'Net.TrustedDevicesHelp'}"/>
+                            </TextBlock>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Button Width="130" Click="RefreshTrustedDevices_Click" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🔄" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{loc:Tr 'Actualiser'}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Width="160" Style="{StaticResource RedButton}" Click="RevokeAllTrustedDevices_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🚫" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{loc:Tr 'Tout révoquer'}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock x:Name="txtTrustedDevicesSummary" Foreground="#888" FontSize="12"
+                                           VerticalAlignment="Center" Margin="12,0,0,0" Text=""/>
+                            </StackPanel>
+
+                            <DataGrid x:Name="TrustedDevicesGrid"
+                                      RowHeight="30"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      IsReadOnly="True"
+                                      HeadersVisibility="Column"
+                                      SelectionMode="Single">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{loc:Tr 'Navigateur / Appareil'}" Binding="{Binding UserAgentDisplay}" Width="*" MinWidth="200">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                                <Setter Property="ToolTip" Value="{Binding UserAgent}"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="{loc:Tr 'Créé le'}" Binding="{Binding CreatedAtDisplay}" Width="150">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="{loc:Tr 'Expire le'}" Binding="{Binding ExpiresAtDisplay}" Width="150">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTemplateColumn Header="{loc:Tr 'Action'}" Width="130">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Width="110" Height="22" Padding="4,0"
+                                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                        Style="{StaticResource RedButton}"
+                                                        Click="RevokeTrustedDevice_Click" Tag="{Binding Fingerprint}"
+                                                        Content="{loc:Tr 'Révoquer'}"
+                                                        ToolTip="{loc:Tr 'Révoquer cet appareil'}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- SERVEUR TV -->
+                    <GroupBox
+                              Padding="10"
+                              Margin="0,0,0,10"
+                              Header="{loc:Tr 'Serveur TV'}"
+                              Background="{StaticResource PanelBackground}"
+                              Foreground="{StaticResource Texte}"
+                              BorderBrush="{StaticResource Bordure}"
+                              BorderThickness="1">
+                            <TabControl Background="Transparent" BorderThickness="0">
+                                <TabItem Header="{loc:Tr 'DVBviewer RS'}">
+                                    <Grid Margin="10">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                                            <TextBlock Text="{loc:Tr 'Activer DVBViewer RS'}"
+                                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <ToggleButton x:Name="ToggleDvb" Width="40" Height="20"
+                                                          Checked="ToggleDvb_Checked"
+                                                          Unchecked="ToggleDvb_Unchecked">
+                                                <ToggleButton.Style>
+                                                    <Style TargetType="ToggleButton">
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="ToggleButton">
+                                                                    <Grid Width="40" Height="20">
+                                                                        <Border x:Name="SwitchBackground"
+                                                                                CornerRadius="10" Background="{StaticResource Bordure}"/>
+                                                                        <Ellipse x:Name="SwitchThumb"
+                                                                                 Width="16" Height="16"
+                                                                                 Margin="2" Fill="{StaticResource Texte}"
+                                                                                 HorizontalAlignment="Left"/>
+                                                                    </Grid>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsChecked" Value="True">
+                                                                            <Setter TargetName="SwitchBackground" Property="Background" Value="{StaticResource AccentBascule}"/>
+                                                                            <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right"/>
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </ToggleButton.Style>
+                                            </ToggleButton>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBlock Text="{loc:Tr 'Adresse des status :'}"
+                                                       Width="120" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="txtDvbUrl" Width="400"
+                                                     Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBlock Text="{loc:Tr 'Login :'}"
+                                                       Width="120" VerticalAlignment="Center"/>
+                                            <TextBox x:Name="txtDvbUser" Width="200"
+                                                     Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}"/>
+                                        </StackPanel>
+
+                                        <Grid Grid.Row="3" Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="177"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Text="{loc:Tr 'Mot de passe :'}"
+                                                       Grid.Column="0" VerticalAlignment="Center"/>
+
+                                            <PasswordBox x:Name="txtDvbPass" Grid.Column="1" Width="177"
+                                                         Background="{StaticResource Fond}" Foreground="{StaticResource Texte}"
+                                                         BorderBrush="{StaticResource Bordure}" Visibility="Visible"/>
+
+                                            <TextBox x:Name="txtDvbPassVisible" Grid.Column="1" Width="177"
+                                                     Background="{StaticResource Fond}" Foreground="{StaticResource Texte}"
+                                                     BorderBrush="{StaticResource Bordure}" Visibility="Collapsed"/>
+
+                                            <Button x:Name="btnShowDvbPass" Grid.Column="2"
+                                                    Width="22" Height="22" Margin="6,0,0,0" Padding="0"
+                                                    Click="btnShowDvbPass_Click"
+                                                    Background="{StaticResource SurfaceEntete}" BorderBrush="{StaticResource Bordure}"
+                                                    BorderThickness="1" Cursor="Hand">
+                                                <TextBlock Text="👁" FontSize="12"/>
+                                            </Button>
+                                        </Grid>
+
+                                        <Button Grid.Row="4"
+                                                Content="{loc:Tr 'Appliquer'}"
+                                                Width="150" Height="28" Padding="0"
+                                                HorizontalAlignment="Left"
+                                                VerticalContentAlignment="Center"
+                                                Click="btnApplyDvb_Click"/>
+                                    </Grid>
+                                </TabItem>
+
+                                <TabItem Header="MediaPortal">
+                                    <Grid Margin="10">
+                                        <TextBlock Text="{loc:Tr 'Support MediaPortal TV Server à venir'}"
+                                                   Foreground="#888" FontStyle="Italic"/>
+                                    </Grid>
+                                </TabItem>
+                            </TabControl>
+                    </GroupBox>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

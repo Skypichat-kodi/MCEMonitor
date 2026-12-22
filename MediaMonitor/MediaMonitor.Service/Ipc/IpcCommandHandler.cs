@@ -1,11 +1,13 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.IO.Pipes;
 using System.Text.Json;
 using System.Threading;
 using MediaMonitor.Core.Services;
 using MCEMonitor.Languages;
 using MediaMonitor.Service.Reports;
+using MediaMonitor.Service.Web;
 using MediaMonitor.Service.Service;
 
 namespace MediaMonitor.Service.Ipc
@@ -70,6 +72,18 @@ namespace MediaMonitor.Service.Ipc
                 return;
             }
 
+            if (command.StartsWith("set-otp-enabled ", StringComparison.OrdinalIgnoreCase))
+            {
+                HandleSetOtpEnabled(command, writer, server);
+                return;
+            }
+
+            if (command.StartsWith("revoke-trusted-device ", StringComparison.OrdinalIgnoreCase))
+            {
+                HandleRevokeTrustedDevice(command, writer, server);
+                return;
+            }
+
             if (command.StartsWith("get-file-info ", StringComparison.OrdinalIgnoreCase))
             {
                 HandleGetFileInfo(command, writer, server);
@@ -123,6 +137,14 @@ namespace MediaMonitor.Service.Ipc
                     HandleGetDvbConfig(writer, server);
                     break;
 
+                case "get-trusted-devices":
+                    HandleGetTrustedDevices(writer, server);
+                    break;
+
+                case "revoke-trusted-devices":
+                    HandleRevokeAllTrustedDevices(writer, server);
+                    break;
+
                 default:
                     IpcResponse.Error(writer, server, "unknown command");
                     break;
@@ -132,6 +154,75 @@ namespace MediaMonitor.Service.Ipc
         // ===============================================================
         //  HANDLERS : SET
         // ===============================================================
+
+        private void HandleSetOtpEnabled(string command, StreamWriter writer, NamedPipeServerStream server)
+        {
+            try
+            {
+                string[] parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                bool enabled = parts.Length > 1 && parts[1].Equals("true", StringComparison.OrdinalIgnoreCase);
+
+                var settings = WebServerSettings.Load();
+                settings.OtpEnabled = enabled;
+                settings.Save();
+
+                Program.ReloadWebServerSettings();
+
+                IpcResponse.Ok(writer, server);
+            }
+            catch (Exception ex)
+            {
+                IpcResponse.Error(writer, server, ex.Message);
+            }
+        }
+
+        private void HandleGetTrustedDevices(StreamWriter writer, NamedPipeServerStream server)
+        {
+            try
+            {
+                var devices = SessionStore.GetAllTrustedDevices()
+                    .Select(d => new
+                    {
+                        fingerprint = d.Fingerprint,
+                        userAgent   = d.UserAgent,
+                        createdAt   = d.CreatedAt,
+                        expiresAt   = d.ExpiresAt
+                    }).ToList();
+
+                IpcResponse.Json(writer, server, devices);
+            }
+            catch (Exception ex)
+            {
+                IpcResponse.Error(writer, server, ex.Message);
+            }
+        }
+
+        private void HandleRevokeTrustedDevice(string command, StreamWriter writer, NamedPipeServerStream server)
+        {
+            try
+            {
+                string fingerprint = command.Substring("revoke-trusted-device ".Length).Trim();
+                SessionStore.RevokeTrustedDevice(fingerprint);
+                IpcResponse.Ok(writer, server);
+            }
+            catch (Exception ex)
+            {
+                IpcResponse.Error(writer, server, ex.Message);
+            }
+        }
+
+        private void HandleRevokeAllTrustedDevices(StreamWriter writer, NamedPipeServerStream server)
+        {
+            try
+            {
+                SessionStore.RevokeAllTrustedDevices();
+                IpcResponse.Ok(writer, server);
+            }
+            catch (Exception ex)
+            {
+                IpcResponse.Error(writer, server, ex.Message);
+            }
+        }
 
         private void HandleSetLogging(string command, StreamWriter writer, NamedPipeServerStream server)
         {

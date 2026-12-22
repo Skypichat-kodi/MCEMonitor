@@ -184,6 +184,7 @@ namespace MediaMonitor.UI
         // Onglet Backup
         private readonly ObservableCollection<MediaUsageItem> _backupAll      = new();
         private readonly ObservableCollection<MediaUsageItem> _backupFiltered = new();
+        private readonly ObservableCollection<TrustedDeviceRow> _trustedDevices = new();
         private BackupFileModel? _currentBackup;
 
         private readonly DispatcherTimer _refreshTimer = null!;
@@ -243,6 +244,7 @@ namespace MediaMonitor.UI
             FilesGrid.ItemsSource    = _items;
             HistoryGrid.ItemsSource  = _history;
             BackupGrid.ItemsSource   = _backupFiltered;
+            TrustedDevicesGrid.ItemsSource = _trustedDevices;
 
             TopSeriesGrid.ItemsSource   = new ObservableCollection<StatRow>();
             TopArtistesGrid.ItemsSource = new ObservableCollection<StatRow>();
@@ -288,6 +290,9 @@ namespace MediaMonitor.UI
                                     chk1m.IsChecked   = d == 30;
                                 }
                             }
+
+                            if (line.StartsWith("OtpEnabled=", StringComparison.OrdinalIgnoreCase))
+                                ToggleOtp.IsChecked = line.Split('=', 2)[1].Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
                         }
 
                         foreach (var line in File.ReadAllLines(settingsPath))
@@ -326,6 +331,7 @@ namespace MediaMonitor.UI
         {
             await LoadEmailSwitch();
             await LoadLogSwitch();
+            await RefreshTrustedDevicesAsync();
             await InitBackupTabAsync();
         }
 
@@ -461,6 +467,81 @@ namespace MediaMonitor.UI
             UiLog("Serveur Web désactivé");
             try { await ServiceIpcClient.SetWebEnabled(false); UiLog("Service : serveur web désactivé"); }
             catch (Exception ex) { UiLog("Erreur IPC SetWebEnabled(false) : " + ex.Message); }
+        }
+
+        // ============================================================
+        //  OTP / appareils de confiance
+        // ============================================================
+
+        private async void ToggleOtp_Checked(object sender, RoutedEventArgs e)
+        {
+            if (_chargingOtp()) return;
+            await ApplyOtpEnabled(true);
+        }
+
+        private async void ToggleOtp_Unchecked(object sender, RoutedEventArgs e)
+        {
+            if (_chargingOtp()) return;
+            await ApplyOtpEnabled(false);
+        }
+
+        private bool _chargingOtp() => _loadingConfig || _chargementReglages;
+
+        private async Task ApplyOtpEnabled(bool enabled)
+        {
+            UiLog("OTP par email : " + (enabled ? "activé" : "désactivé"));
+            try
+            {
+                await ServiceIpcClient.SetOtpEnabled(enabled);
+                UiLog("Service : OTP " + (enabled ? "activé" : "désactivé"));
+            }
+            catch (Exception ex)
+            {
+                UiLog("Erreur IPC SetOtpEnabled : " + ex.Message);
+            }
+        }
+
+        private async void RefreshTrustedDevices_Click(object sender, RoutedEventArgs e)
+            => await RefreshTrustedDevicesAsync();
+
+        private async Task RefreshTrustedDevicesAsync()
+        {
+            var devices = await ServiceIpcClient.GetTrustedDevicesAsync();
+
+            _trustedDevices.Clear();
+            if (devices != null)
+            {
+                foreach (var d in devices)
+                {
+                    _trustedDevices.Add(new TrustedDeviceRow
+                    {
+                        Fingerprint = d.fingerprint,
+                        UserAgent   = d.userAgent,
+                        CreatedAt   = d.createdAt.ToLocalTime(),
+                        ExpiresAt   = d.expiresAt.ToLocalTime()
+                    });
+                }
+            }
+
+            txtTrustedDevicesSummary.Text = _trustedDevices.Count == 0
+                ? "Aucun appareil de confiance"
+                : $"{_trustedDevices.Count} appareil(s) de confiance";
+        }
+
+        private async void RevokeTrustedDevice_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not System.Windows.Controls.Button btn) return;
+            string? fingerprint = btn.Tag as string;
+            if (string.IsNullOrWhiteSpace(fingerprint)) return;
+
+            await ServiceIpcClient.RevokeTrustedDeviceAsync(fingerprint);
+            await RefreshTrustedDevicesAsync();
+        }
+
+        private async void RevokeAllTrustedDevices_Click(object sender, RoutedEventArgs e)
+        {
+            await ServiceIpcClient.RevokeAllTrustedDevicesAsync();
+            await RefreshTrustedDevicesAsync();
         }
 
         private void btnOpenWeb_Click(object sender, RoutedEventArgs e)
@@ -1182,5 +1263,26 @@ namespace MediaMonitor.UI
                         ?? "Erreur lors de l'analyse du fichier :") + " " + ex.Message);
             }
         }
+    }
+
+    /// <summary>Une ligne du tableau des appareils de confiance.</summary>
+    public class TrustedDeviceRow
+    {
+        public string Fingerprint { get; set; } = "";
+        public string UserAgent { get; set; } = "";
+        public DateTime CreatedAt { get; set; }
+        public DateTime ExpiresAt { get; set; }
+
+        public string UserAgentDisplay
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(UserAgent)) return "(inconnu)";
+                return UserAgent.Length <= 80 ? UserAgent : UserAgent.Substring(0, 77) + "…";
+            }
+        }
+
+        public string CreatedAtDisplay => CreatedAt.ToString("dd/MM/yyyy HH:mm");
+        public string ExpiresAtDisplay => ExpiresAt.ToString("dd/MM/yyyy HH:mm");
     }
 }

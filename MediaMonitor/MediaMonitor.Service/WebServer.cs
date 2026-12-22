@@ -24,6 +24,13 @@ namespace MediaMonitor.Service
         // mutuellement. Le nom est donc qualifié par le port d'écoute.
         private string SessionCookieName => $"mm_session_{_port}";
 
+        // Cookie de l'appareil de confiance (même clé que dans NetMonitor : un cookie
+        // n'est pas cloisonné par le port, on le qualifie donc par le port d'écoute).
+        private string TrustedCookieName => $"mm_trusted_device_{_port}";
+
+        // Adresses de la machine elle-même : une connexion locale ne demande pas d'OTP.
+        private readonly List<string> _localIps = new();
+
         private Thread? _thread;
         private bool _running = false;
         private long _requestCount = 0;
@@ -133,6 +140,23 @@ namespace MediaMonitor.Service
         {
             if (_running) return;
             _running = true;
+
+            try
+            {
+                foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
+                    foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+                    {
+                        string ip = ua.Address.ToString();
+                        if (!_localIps.Contains(ip)) _localIps.Add(ip);
+                    }
+                }
+                _localIps.Add("127.0.0.1");
+                _localIps.Add("::1");
+            }
+            catch { }
+
             _listener.Start();
             _thread = new Thread(ServerLoop) { IsBackground = true };
             _thread.Start();
@@ -181,6 +205,22 @@ namespace MediaMonitor.Service
                 string path = (ctx.Request.Url?.AbsolutePath ?? "/").ToLowerInvariant();
                 string method = ctx.Request.HttpMethod;
                 string remoteIp = ctx.Request.RemoteEndPoint?.Address?.ToString() ?? "";
+
+                // Derrière la passerelle, la connexion arrive de 127.0.0.1 : sans cette
+                // correction, toute requête relayée passerait pour locale et l'OTP serait
+                // contourné alors que le visiteur vient d'Internet. L'en-tête n'est lu que
+                // si la connexion vient bien du proxy local.
+                if (remoteIp is "127.0.0.1" or "::1")
+                {
+                    string? transmis = ctx.Request.Headers["X-Forwarded-For"];
+                    if (!string.IsNullOrWhiteSpace(transmis))
+                    {
+                        string premiere = transmis.Split(',')[0].Trim();
+                        if (premiere.Length > 0) remoteIp = premiere;
+                    }
+                }
+
+                bool isLocal = IsLocalRequest(remoteIp, _localIps);
                 bool isApiRoute = path == "/ping"
                                || path == "/peers"
                                || path == "/history"
@@ -219,26 +259,124 @@ namespace MediaMonitor.Service
                 else if (path == "/login" && method == "GET")
                 {
                     string? original = ctx.Request.QueryString["original"];
-                    LoginPages.SendLoginPage(ctx, error: null, original);
+                    LoginPages.SendLoginPage(ctx, step: 1, error: null, original);
                     return;
                 }
                 else if (path == "/login" && method == "POST")
                 {
+                    CoreLog.Write($"[LOGIN] POST /login reçu de {remoteIp} (isLocal={isLocal}, otpEnabled={_settings.OtpEnabled})");
+
                     var form = ReadForm(ctx);
+                    form.TryGetValue("step", out var stepStr);
                     form.TryGetValue("username", out var username);
                     form.TryGetValue("password", out var password);
+                    form.TryGetValue("otp", out var otpCode);
                     form.TryGetValue("original", out var original);
+                    form.TryGetValue("remember", out var rememberStr);
+                    bool rememberDevice = rememberStr == "1";
 
+                    // Vérifie si l'appareil est déjà de confiance (cookie signé)
+                    string? trustedFingerprint = GetCookie(ctx, TrustedCookieName);
+                    bool isTrustedDevice = SessionStore.IsTrustedDevice(trustedFingerprint);
+
+                    int step = int.TryParse(stepStr, out var s) ? s : 1;
+
+                    // 2a. Vérifier user/password
                     if (!LoginService.CheckCredentials(username, password, _settings))
                     {
-                        LoginPages.SendLoginPage(ctx, "Identifiant ou mot de passe incorrect.", original);
+                        LoginPages.SendLoginPage(ctx, step: 1, "Identifiant ou mot de passe incorrect.", original);
                         return;
                     }
 
-                    string session = SessionStore.Create(15);
-                    SetCookie(ctx, SessionCookieName, session, 15 * 60);
-                    CoreLog.Write($"[LOGIN] Session créée pour {remoteIp}");
-                    RedirectTo(ctx, string.IsNullOrWhiteSpace(original) ? "/" : original);
+                    // 2b. IP locale → session directe (bypass OTP)
+                    if (isLocal)
+                    {
+                        string session = SessionStore.Create(_settings.OtpSessionMinutes);
+                        SetCookie(ctx, SessionCookieName, session, _settings.OtpSessionMinutes * 60);
+                        CoreLog.Write($"[LOGIN] Session créée (local) pour {remoteIp}");
+                        RedirectTo(ctx, string.IsNullOrWhiteSpace(original) ? "/" : original);
+                        return;
+                    }
+
+                    // 2c. OTP désactivé → session directe
+                    if (!_settings.OtpEnabled)
+                    {
+                        string session = SessionStore.Create(_settings.OtpSessionMinutes);
+                        SetCookie(ctx, SessionCookieName, session, _settings.OtpSessionMinutes * 60);
+                        CoreLog.Write($"[LOGIN] Session créée (OTP désactivé) pour {remoteIp}");
+                        RedirectTo(ctx, string.IsNullOrWhiteSpace(original) ? "/" : original);
+                        return;
+                    }
+
+                    // 2c-bis. Appareil de confiance → bypass OTP
+                    if (isTrustedDevice)
+                    {
+                        string session = SessionStore.Create(_settings.OtpSessionMinutes);
+                        SetCookie(ctx, SessionCookieName, session, _settings.OtpSessionMinutes * 60);
+                        CoreLog.Write($"[LOGIN] Session créée (appareil de confiance) pour {remoteIp}");
+                        RedirectTo(ctx, string.IsNullOrWhiteSpace(original) ? "/" : original);
+                        return;
+                    }
+
+                    // 2d. OTP activé, étape 1 → envoyer l'OTP, réafficher en étape 2
+                    if (step == 1)
+                    {
+                        var (result, sent) = LoginService.SendOtpIfNeededAsync(remoteIp, _settings).GetAwaiter().GetResult();
+                        if (result == LoginService.LoginResult.SmtpError)
+                        {
+                            LoginPages.SendLoginPage(ctx, step: 1,
+                                (LanguageManager.Get("Impossible d'envoyer le code OTP. Vérifiez la config SMTP.") ?? "Impossible d'envoyer le code OTP. Vérifiez la config SMTP."), original);
+                            return;
+                        }
+
+                        LoginPages.SendLoginPage(ctx, step: 2,
+                            (LanguageManager.Get("Un code OTP vous a été envoyé par email.") ?? "Un code OTP vous a été envoyé par email."), original);
+                        return;
+                    }
+
+                    // 2e. OTP activé, étape 2 → valider le code
+                    if (step == 2)
+                    {
+                        if (string.IsNullOrWhiteSpace(otpCode))
+                        {
+                            LoginPages.SendLoginPage(ctx, step: 2, (LanguageManager.Get("Veuillez saisir le code OTP reçu par email.") ?? "Veuillez saisir le code OTP reçu par email."), original);
+                            return;
+                        }
+
+                        var otpResult = LoginService.ValidateOtp(remoteIp, otpCode);
+                        if (otpResult != LoginService.LoginResult.Ok)
+                        {
+                            string msg = otpResult switch
+                            {
+                                LoginService.LoginResult.BadOtp          => (LanguageManager.Get("Code OTP incorrect.") ?? "Code OTP incorrect."),
+                                LoginService.LoginResult.OtpExpired      => (LanguageManager.Get("Code OTP expiré. Reconnectez-vous.") ?? "Code OTP expiré. Reconnectez-vous."),
+                                LoginService.LoginResult.TooManyAttempts => (LanguageManager.Get("Trop de tentatives. Reconnectez-vous.") ?? "Trop de tentatives. Reconnectez-vous."),
+                                _                                        => (LanguageManager.Get("Erreur de validation OTP.") ?? "Erreur de validation OTP.")
+                            };
+                            LoginPages.SendLoginPage(ctx, step: 2, msg, original);
+                            return;
+                        }
+
+                        // OTP validé → session
+                        string session = SessionStore.Create(_settings.OtpSessionMinutes);
+                        SetCookie(ctx, SessionCookieName, session, _settings.OtpSessionMinutes * 60);
+                        CoreLog.Write($"[LOGIN] Session créée (OTP validé) pour {remoteIp}");
+
+                        // Si "Se souvenir de cet appareil" coché → pose le cookie de confiance
+                        if (rememberDevice)
+                        {
+                            string userAgent = ctx.Request.UserAgent ?? "";
+                            string fingerprint = SessionStore.CreateTrustedDevice(userAgent);
+                            SetCookie(ctx, TrustedCookieName, fingerprint, 30 * 24 * 3600);
+                            CoreLog.Write($"[LOGIN] Appareil mémorisé 30 jours pour {remoteIp}");
+                        }
+
+                        RedirectTo(ctx, string.IsNullOrWhiteSpace(original) ? "/" : original);
+                        return;
+                    }
+
+                    // Cas imprévu
+                    LoginPages.SendLoginPage(ctx, step: 1, (LanguageManager.Get("Erreur de formulaire. Réessayez.") ?? "Erreur de formulaire. Réessayez."), original);
                     return;
                 }
                 else if (path == "/logout")
@@ -458,6 +596,19 @@ namespace MediaMonitor.Service
         // ============================================================
         //  Helpers login
         // ============================================================
+        private static bool IsLocalRequest(string? remoteIp, List<string> localIps)
+        {
+            if (string.IsNullOrWhiteSpace(remoteIp)) return false;
+
+            if (remoteIp == "127.0.0.1" || remoteIp == "::1") return true;
+
+            foreach (var ip in localIps)
+                if (string.Equals(ip, remoteIp, StringComparison.OrdinalIgnoreCase))
+                    return true;
+
+            return false;
+        }
+
         private static void RedirectTo(HttpListenerContext ctx, string location)
         {
             ctx.Response.StatusCode = 302;
