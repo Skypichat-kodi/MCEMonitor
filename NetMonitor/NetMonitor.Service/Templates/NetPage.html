@@ -57,6 +57,7 @@
         gap: 6px;
         align-items: baseline;
     }
+    .info-pair.etat { align-items: center; }
     .label { color: #ccc; }
     .value { font-weight: bold; color: #fff; }
 
@@ -135,6 +136,7 @@
     .dot-green  { background: #6CCB5F; }
     .dot-orange { background: #FFB900; }
     .dot-red    { background: #D32F2F; }
+    .dot-gris   { background: #808080; }
     .dot-vide   { background: transparent; border: 1px solid #5A6B7C; box-shadow: none; }
     .badge.danger { background: #FF6347; color: white; }
 
@@ -533,6 +535,10 @@
     .fiche-valeur  { flex: 1; word-break: break-word; }
     .fiche-oui     { color: #4CAF50; }
     .fiche-non     { color: #888; }
+    .fiche-critical { color: #FF6347; }
+    .fiche-warning  { color: #FFB900; }
+    .fiche-ok       { color: #6CCB5F; }
+    .fiche-unknown  { color: #888; }
 
     /* L'arbre du réseau (AS) : un SVG dessiné par construireSectionAsIp */
     .as-arbre-svg { display: block; }
@@ -1036,6 +1042,8 @@
         <span class="info-pair"><span class="label">{{tr:Dernière mise à jour}} :</span><span class="value">{{LastUpdate}}</span></span>
         <span class="info-pair"><span class="label">{{tr:Intrusions Actives}} :</span><span class="value">{{ActiveCount}}</span></span>
         <span class="info-pair"><span class="label">{{tr:IP Bloquées}} :</span><span class="value">{{BlockedCount}}</span></span>
+        <span class="info-pair etat">{{WinDivertDot}}<span class="label">WinDivert</span></span>
+        <span class="info-pair etat">{{GeoIpDot}}<span class="label">GeoIP</span></span>
     </div>
 </div>
 
@@ -2767,10 +2775,13 @@ function afficherDetailsIp(d) {
     // Listes
     var listes = [];
     (d.listes || []).forEach(function (l) {
-        listes.push([l.nom, l.presente ? 'oui' : 'non', l.presente]);
+        if (l.libelle)
+            listes.push([l.nom, l.libelle, 'fiche-' + (l.ton || 'unknown')]);
+        else
+            listes.push([l.nom, l.presente ? 'oui' : 'non', l.presente ? 'fiche-oui' : 'fiche-non']);
     });
-    listes.push(['Scanner connu', d.estScannerConnu ? 'oui' : 'non', d.estScannerConnu]);
-    listes.push(['Marquée Safe manuellement', d.safeManuel ? 'oui' : 'non', d.safeManuel]);
+    listes.push(['Scanner connu', d.estScannerConnu ? 'oui' : 'non', d.estScannerConnu ? 'fiche-oui' : 'fiche-non']);
+    listes.push(['Marquée Safe manuellement', d.safeManuel ? 'oui' : 'non', d.safeManuel ? 'fiche-oui' : 'fiche-non']);
     sections.push(['Listes et confiance', listes]);
 
     sections.forEach(function (sec) {
@@ -2783,7 +2794,7 @@ function afficherDetailsIp(d) {
         html += '<div class="fiche-section"><h4>' + escHtmlIp(sec[0]) + '</h4>';
         lignes.forEach(function (l) {
             var valeur = escHtmlIp(l[1]);
-            if (l.length > 2) valeur = '<span class="' + (l[2] ? 'fiche-oui' : 'fiche-non') + '">' + valeur + '</span>';
+            if (l.length > 2 && l[2]) valeur = '<span class="' + l[2] + '">' + valeur + '</span>';
 
             html += '<div class="fiche-ligne"><div class="fiche-libelle">' + escHtmlIp(l[0]) + '</div>'
                   + '<div class="fiche-valeur">' + valeur + '</div></div>';

@@ -423,7 +423,9 @@ namespace NetMonitor.Service.Web
                     ["PendingRows"]         = pendingRows.ToString(),
                     ["PendingCount"]        = pending.Count,
                     ["BlockedRetriesRows"]  = blockedRetriesRows.ToString(),
-                    ["BlockedRetriesCount"] = blockedRetries.Count                                        
+                    ["BlockedRetriesCount"] = blockedRetries.Count,
+                    ["WinDivertDot"]        = BuildEtatWinDivertDot(engine),
+                    ["GeoIpDot"]            = BuildEtatGeoIpDot(engine)
                 };
 
                 string html = ViewRenderer.Render("NetPage.html", model);
@@ -442,6 +444,55 @@ namespace NetMonitor.Service.Web
         /// Retourne le badge "i" cliquable qui ouvre la fiche AbuseIPDB de l'IP.
         /// Pure ASCII ("i" + CSS) pour éviter tout problème d'encodage.
         /// </summary>
+        /// <summary>
+        /// Une pastille d'état de la barre « info » de la page web (WinDivert, GeoIP),
+        /// avec une infobulle traduite — mêmes couleurs que la barre d'état WPF.
+        /// </summary>
+        private static string DotEtat(string classe, string infobulle)
+            => $"<span class='dot {classe}' title='{WebUtility.HtmlEncode(infobulle)}'></span>";
+
+        /// <summary>Pastille du pilote de capture : verte active, orange en conflit
+        /// avec un anti-cheat, grise désactivée (ou état inconnu).</summary>
+        private static string BuildEtatWinDivertDot(NetMonitorEngine engine)
+        {
+            switch (engine.WinDivertStatus)
+            {
+                case "actif":
+                    return DotEtat("dot-green", LanguageManager.Get("Capture par pilote active") ?? "Capture par pilote active");
+
+                case "conflit":
+                    return DotEtat("dot-orange",
+                        (LanguageManager.Get("Capture suspendue — conflit avec") ?? "Capture suspendue — conflit avec")
+                        + " " + engine.ConflitProcessus);
+
+                case "desactive":
+                    return DotEtat("dot-gris", LanguageManager.Get("Pilote de capture désactivé") ?? "Pilote de capture désactivé");
+
+                default:
+                    return DotEtat("dot-gris", LanguageManager.Get("État du pilote de capture") ?? "État du pilote de capture");
+            }
+        }
+
+        /// <summary>Pastille de la géolocalisation : verte quand les résolutions passent,
+        /// rouge quand le quota de l'API est épuisé, grise désactivée.</summary>
+        private static string BuildEtatGeoIpDot(NetMonitorEngine engine)
+        {
+            var (actif, quotaEpuise, reprise, enCache) = engine.GetGeoIpStatus();
+
+            if (!actif)
+                return DotEtat("dot-gris", LanguageManager.Get("Géolocalisation désactivée") ?? "Géolocalisation désactivée");
+
+            if (quotaEpuise)
+                return DotEtat("dot-red",
+                    (LanguageManager.Get("Quota épuisé — reprise") ?? "Quota épuisé — reprise")
+                    + $" {reprise.ToLocalTime():dd/MM HH:mm} — "
+                    + string.Format(LanguageManager.Get("{0} IP en cache") ?? "{0} IP en cache", enCache));
+
+            return DotEtat("dot-green",
+                string.Format(LanguageManager.Get("Résolutions actives — {0} IP en cache")
+                              ?? "Résolutions actives — {0} IP en cache", enCache));
+        }
+
         /// <summary>
         /// Trois cellules de pastilles (IPsum, WinDivert, ETW), juste avant la colonne
         /// Info : mêmes tons que les logos de la fiche. IPsum selon le niveau de

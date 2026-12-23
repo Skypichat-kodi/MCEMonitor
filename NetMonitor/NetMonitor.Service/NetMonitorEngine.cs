@@ -1309,12 +1309,24 @@ namespace NetMonitor.Service
             // Niveau IPsum : nombre de listes noires où l'adresse figure (0 absente).
             d.IpsumNiveau = _threatIntel?.GetIpsumLevel(ip) ?? 0;
 
+            // Le libellé d'IPsum dit le niveau (Critique / Warning / Sain / Inconnu)
+            // et non un simple oui/non : une adresse niveau 7+ est rouge, 5-6 orange,
+            // 0-4 verte ; sans liste chargée, « inconnu » gris.
+            string libelleIpsum;
+            string tonIpsum;
+            if (_threatIntel == null || !_threatIntel.IpsumCharge)
+            {
+                libelleIpsum = "Inconnu";
+                tonIpsum     = "unknown";
+            }
+            else if (d.IpsumNiveau >= 7) { libelleIpsum = "Critique"; tonIpsum = "critical"; }
+            else if (d.IpsumNiveau >= 5) { libelleIpsum = "Warning";  tonIpsum = "warning";  }
+            else if (d.IpsumNiveau > 0)  { libelleIpsum = $"Listé ({d.IpsumNiveau})"; tonIpsum = "ok"; }
+            else { libelleIpsum = "Sain"; tonIpsum = "ok"; }
+
             d.Listes = new List<AppartenanceListe>
             {
-                // « Présente » dès que l'adresse figure dans ipsum.txt, à n'importe quel
-                // niveau : le seuil de blocage (BlacklistLevel) ne fait que décider si
-                // elle est bloquée, pas si elle est dans la liste.
-                new() { Nom = "IPsum",              Presente = d.IpsumNiveau > 0 },
+                new() { Nom = "IPsum",              Presente = d.IpsumNiveau > 0, Libelle = libelleIpsum, Ton = tonIpsum },
                 new() { Nom = "Microsoft",          Presente = _msRanges?.IsMicrosoftIp(ip) == true },
                 new() { Nom = "Google",             Presente = _googleRanges?.IsGoogleIp(ip) == true },
                 new() { Nom = "Amazon",             Presente = _awsRanges?.IsAwsIp(ip) == true },

@@ -281,6 +281,13 @@ namespace NetMonitor.Service.Services
             lock (_lock) return _niveaux.TryGetValue(ip, out int niveau) ? niveau : 0;
         }
 
+        /// <summary>Vrai quand la liste IPsum est chargée (cache local présent) : sans elle,
+        /// un niveau 0 ne veut pas dire « sain » mais « inconnu ».</summary>
+        public bool IpsumCharge
+        {
+            get { lock (_lock) return _niveaux.Count > 0; }
+        }
+
         public void Stop()
         {
             _watcher?.Dispose();

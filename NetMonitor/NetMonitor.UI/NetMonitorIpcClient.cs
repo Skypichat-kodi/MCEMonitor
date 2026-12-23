@@ -134,6 +134,8 @@ namespace NetMonitor.UI
     {
         public string Nom      { get; set; } = "";
         public bool   Presente { get; set; }
+        public string Libelle  { get; set; } = "";
+        public string Ton      { get; set; } = "";
     }
 
     /// <summary>L'AS d'une IP et ses voisins de routage — l'arbre de la fiche.</summary>

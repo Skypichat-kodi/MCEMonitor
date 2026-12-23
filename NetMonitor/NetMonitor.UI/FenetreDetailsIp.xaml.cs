@@ -357,19 +357,41 @@ namespace NetMonitor.UI
             });
 
             // Listes et confiance
-            var listes = new List<(string, string?)>();
+            var listes = new List<(string, string?, Brush?)>();
 
             if (_d.Listes != null)
                 foreach (var l in _d.Listes)
-                    listes.Add((l.Nom, l.Presente ? "✔ oui" : "✗ non"));
+                {
+                    if (!string.IsNullOrWhiteSpace(l.Libelle))
+                        listes.Add((l.Nom, l.Libelle, CouleurTon(l.Ton)));
+                    else
+                        listes.Add((l.Nom, l.Presente ? "✔ oui" : "✗ non", null));
+                }
 
-            listes.Add(("Scanner connu", _d.EstScannerConnu ? "✔ oui" : "✗ non"));
-            listes.Add(("Marquée Safe manuellement", _d.SafeManuel ? "✔ oui" : "✗ non"));
+            listes.Add(("Scanner connu", _d.EstScannerConnu ? "✔ oui" : "✗ non", null));
+            listes.Add(("Marquée Safe manuellement", _d.SafeManuel ? "✔ oui" : "✗ non", null));
 
             AjouterSection("Listes et confiance", "\uE8FD", listes.ToArray());
         }
 
+        private static Brush CouleurTon(string? ton)
+        {
+            Color c = ton switch
+            {
+                "critical" => Color.FromRgb(0xFF, 0x63, 0x47),
+                "warning"  => Color.FromRgb(0xFF, 0xB9, 0x00),
+                "ok"       => Color.FromRgb(0x6C, 0xCB, 0x5F),
+                _          => Color.FromRgb(0x88, 0x88, 0x88),
+            };
+            var b = new SolidColorBrush(c);
+            b.Freeze();
+            return b;
+        }
+
         private void AjouterSection(string titre, string icone, (string libelle, string? valeur)[] lignes)
+            => AjouterSection(titre, icone, lignes.Select(l => (l.libelle, l.valeur, (Brush?)null)).ToArray());
+
+        private void AjouterSection(string titre, string icone, (string libelle, string? valeur, Brush? couleur)[] lignes)
         {
             var retenues = lignes.Where(l => !string.IsNullOrWhiteSpace(l.valeur)).ToList();
             if (retenues.Count == 0) return;
@@ -399,7 +421,7 @@ namespace NetMonitor.UI
                 var valeur = new TextBlock
                 {
                     Text = retenues[i].valeur,
-                    Foreground = Ressource("Texte", Brushes.White),
+                    Foreground = retenues[i].couleur ?? Ressource("Texte", Brushes.White),
                     FontSize = 12.5,
                     TextWrapping = TextWrapping.Wrap,
                     Margin = new Thickness(0, 0, 0, 3)

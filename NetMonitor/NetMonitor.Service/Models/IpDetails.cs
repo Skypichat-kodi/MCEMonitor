@@ -98,5 +98,12 @@ namespace NetMonitor.Service.Models
     {
         public string Nom      { get; set; } = "";
         public bool   Presente { get; set; }
+
+        /// <summary>Libellé propre à la liste quand « oui / non » ne dit pas assez —
+        /// pour IPsum : Critique / Warning / Sain / Inconnu (niveau de l'adresse).</summary>
+        public string Libelle  { get; set; } = "";
+
+        /// <summary>Ton du libellé : « critical », « warning », « ok », « unknown ».</summary>
+        public string Ton      { get; set; } = "";
     }
 }

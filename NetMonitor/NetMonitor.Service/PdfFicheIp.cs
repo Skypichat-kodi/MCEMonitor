@@ -181,7 +181,9 @@ namespace NetMonitor.Service
 
             if (d.Listes != null)
                 foreach (var l in d.Listes)
-                    listes.Add((l.Nom, l.Presente ? "oui" : "non"));
+                    listes.Add((l.Nom, !string.IsNullOrWhiteSpace(l.Libelle)
+                        ? l.Libelle
+                        : (l.Presente ? "oui" : "non")));
 
             listes.Add(("Scanner connu", d.EstScannerConnu ? "oui" : "non"));
             listes.Add(("Marquée Safe manuellement", d.SafeManuel ? "oui" : "non"));
