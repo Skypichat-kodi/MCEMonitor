@@ -120,6 +120,16 @@ namespace NetMonitor.UI
         public bool winDivertEnabled            { get; set; } = true;
         public string[] driverConflictProcesses { get; set; } = Array.Empty<string>();
         public string[] whitelistPatterns       { get; set; } = Array.Empty<string>();
+
+        // Protection des ports (pare-feu)
+        public PortGuardRuleDto[] portGuardRules { get; set; } = Array.Empty<PortGuardRuleDto>();
+    }
+
+    /// <summary>Une ligne de la table « Protection des ports » : port + hôte autorisé.</summary>
+    public class PortGuardRuleDto
+    {
+        public int    port { get; set; }
+        public string hote { get; set; } = "";
     }
 
     public class NetWebStatus

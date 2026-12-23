@@ -2031,6 +2031,8 @@ namespace NetMonitor.UI
                         new() { Value = "stretchoid.com" }
                     };
 
+                    GridPortGuard.ItemsSource = new List<PortGuardRow>();
+
                     txtPortScanWindow.Text                  = "10";
                     txtPortScanThreshold.Text               = "20";
                     txtBeaconWindow.Text                    = "300";
@@ -2126,6 +2128,14 @@ namespace NetMonitor.UI
                     .Select(x => new PatternRow { Value = x })
                     .ToList();
 
+                GridPortGuard.ItemsSource = (cfg.portGuardRules ?? Array.Empty<PortGuardRuleDto>())
+                    .Select(r => new PortGuardRow
+                    {
+                        PortText = r.port > 0 ? r.port.ToString() : "",
+                        Hote     = r.hote ?? ""
+                    })
+                    .ToList();
+
                 // --- Pilote de capture ---
                 chkWinDivert.IsChecked   = cfg.winDivertEnabled;
                 txtDriverConflicts.Text  = string.Join(Environment.NewLine,
@@ -2159,6 +2169,12 @@ namespace NetMonitor.UI
                     "",
                     "# --- Pilote de capture (WinDivert) ---",
                     "# Desactive le pilote tant que ces executables tournent (anti-cheats)."
+                },
+                ["PortGuardRules"] = new[]
+                {
+                    "",
+                    "# --- Protection des ports (pare-feu) ---",
+                    "# port=domaine ou IP, separes par ; - vide = aucune regle."
                 }
             };
 
@@ -2286,6 +2302,19 @@ namespace NetMonitor.UI
                 var crawlerPatterns   = GetPatternsFromGrid(GridCrawlerPatterns);
                 var whitelistPatterns = GetPatternsFromGrid(GridWhitelistPatterns);
 
+                // Protection des ports : une ligne invalide bloque l'enregistrement
+                // plutôt que de passer sous silence un port resté ouvert.
+                GridPortGuard.CommitEdit(DataGridEditingUnit.Cell, true);
+                GridPortGuard.CommitEdit(DataGridEditingUnit.Row, true);
+
+                if (!TryLirePortGuard(GridPortGuard, out string portGuardValeur, out string portGuardErreur))
+                {
+                    Boite.Show(this, portGuardErreur,
+                        LanguageManager.Get("NetMonitor") ?? "NetMonitor",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
                 // ────────────────────────────────────────────────────────────
                 //  Dictionnaire des modifications (uniquement ce que l'UI affiche)
                 //  ➜ Tous les settings non listés ici seront PRÉSERVÉS tels quels
@@ -2361,6 +2390,9 @@ namespace NetMonitor.UI
 
                     // --- Recherche d'IP (préservé par défaut via merge, mais on le renvoie au cas où) ---
                     ["IpLookupUrl"] = LoadIpLookupUrl(),
+
+                    // --- Protection des ports ---
+                    ["PortGuardRules"] = portGuardValeur,
                 };
 
                 // ────────────────────────────────────────────────────────────
@@ -3538,6 +3570,100 @@ namespace NetMonitor.UI
                 grid.CurrentCell = new DataGridCellInfo(newRow, grid.Columns[0]);
                 grid.BeginEdit();
             }
+        }
+
+        /// <summary>
+        /// « Appliquer » de la carte Protection des ports : enregistre la table dans
+        /// NetMonitor.config, puis fait recharger la config par le service, qui crée
+        /// ou retire aussitôt les règles pare-feu (les ports supprimés sont rouverts).
+        /// </summary>
+        private async void btnApplyPortGuard_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                // Une saisie en cours dans la grille (ligne pas encore validée par Entrée) :
+                // on la valide avant de lire, sinon elle serait ignorée.
+                GridPortGuard.CommitEdit(DataGridEditingUnit.Cell, true);
+                GridPortGuard.CommitEdit(DataGridEditingUnit.Row, true);
+
+                if (!TryLirePortGuard(GridPortGuard, out string valeur, out string erreur))
+                {
+                    Boite.Show(this, erreur, LanguageManager.Get("NetMonitor") ?? "NetMonitor",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                string configPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                    "MCEMonitor", "NetMonitor.config");
+
+                Directory.CreateDirectory(Path.GetDirectoryName(configPath)!);
+
+                MergeConfigFile(configPath, new Dictionary<string, string>
+                {
+                    ["PortGuardRules"] = valeur
+                });
+
+                var fi = new FileInfo(configPath);
+                _lastConfigWriteTime = fi.LastWriteTime;
+                _lastConfigSize      = fi.Length;
+
+                bool reloaded = await NetMonitorIpcClient.ReloadConfigAsync();
+
+                Boite.Show(this,
+                    reloaded
+                        ? (LanguageManager.Get("Protection des ports appliquée.") ?? "Protection des ports appliquée.")
+                        : (LanguageManager.Get("Règles enregistrées, mais le service n'a pas pu être notifié.") ?? "Règles enregistrées, mais le service n'a pas pu être notifié."),
+                    LanguageManager.Get("NetMonitor") ?? "NetMonitor", MessageBoxButton.OK,
+                    reloaded ? MessageBoxImage.Information : MessageBoxImage.Warning);
+            }
+            catch (Exception ex)
+            {
+                Boite.Show(this, (LanguageManager.Get("Erreur :") ?? "Erreur :") + " " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Lit la grille « Protection des ports » et construit la valeur du fichier
+        /// (« 3306=hote;8089=hote »). Faux avec un message si une ligne est incomplète
+        /// ou si le port n'est pas entre 1 et 65535.
+        /// </summary>
+        private static bool TryLirePortGuard(DataGrid grid, out string valeur, out string erreur)
+        {
+            valeur = "";
+            erreur = "";
+
+            var morceaux = new List<string>();
+            if (grid.ItemsSource is not IEnumerable<PortGuardRow> rows)
+                return true;
+
+            foreach (var r in rows)
+            {
+                string port = (r.PortText ?? "").Trim();
+                string hote = (r.Hote ?? "").Trim();
+
+                // Ligne vide (celle proposée par le « + » de la grille) : ignorée.
+                if (port.Length == 0 && hote.Length == 0) continue;
+
+                if (!int.TryParse(port, out int p) || p < 1 || p > 65535)
+                {
+                    erreur = (LanguageManager.Get("Protection des ports : port invalide")
+                              ?? "Protection des ports : port invalide") + " : " + port;
+                    return false;
+                }
+
+                if (hote.Length == 0)
+                {
+                    erreur = (LanguageManager.Get("Protection des ports : domaine ou IP manquant pour le port")
+                              ?? "Protection des ports : domaine ou IP manquant pour le port") + " " + p;
+                    return false;
+                }
+
+                morceaux.Add(p + "=" + hote);
+            }
+
+            valeur = string.Join(";", morceaux);
+            return true;
         }
 
         // ------------------------------------------------------------
@@ -5010,6 +5136,13 @@ namespace NetMonitor.UI
     {
         public string Value             { get; set; } = "";
 
+    }
+
+    /// <summary>Une ligne de la table « Protection des ports » (port, hôte autorisé).</summary>
+    public class PortGuardRow
+    {
+        public string PortText { get; set; } = "";
+        public string Hote     { get; set; } = "";
     }
     
     public class TrustedDeviceRow

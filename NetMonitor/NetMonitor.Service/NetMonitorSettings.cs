@@ -1,10 +1,22 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Diagnostics;
 
 namespace NetMonitor.Service
 {
+    /// <summary>
+    /// Une entrée de la protection des ports : le port à fermer vu de l'extérieur,
+    /// et le nom de domaine ou l'IP (ou la plage CIDR) qui reste autorisé.
+    /// </summary>
+    public sealed class PortGuardRule
+    {
+        public int    Port { get; set; }
+        public string Hote { get; set; } = "";
+    }
+
     public class NetMonitorSettings
     {
         private static readonly string ConfigFolder = Path.Combine(
@@ -152,6 +164,12 @@ namespace NetMonitor.Service
         public int SeverityVersion { get; set; } = 0;
 
         // ============================================================
+        //  Protection des ports (pare-feu Windows)
+        //  Une entrée par ligne : port = domaine ou IP.
+        // ============================================================
+        public List<PortGuardRule> PortGuardRules { get; set; } = new();
+
+        // ============================================================
         //  Bruit / Faux positifs
         // ============================================================
         public int[] IgnoredRemotePorts     { get; set; } = { 53, 123 };
@@ -164,6 +182,36 @@ namespace NetMonitor.Service
         // ============================================================
         //  Chargement
         // ============================================================
+        /// <summary>
+        /// « 3306=maison.ddns.net;8089=203.0.113.7 » → liste de règles. Toute entrée
+        /// invalide (port hors 1-65535, hôte vide) est ignorée silencieusement.
+        /// </summary>
+        private static List<PortGuardRule> ParsePortGuardRules(string value)
+        {
+            var liste = new List<PortGuardRule>();
+
+            foreach (var morceau in value.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                int sep = morceau.IndexOf('=');
+                if (sep <= 0) continue;
+
+                if (!int.TryParse(morceau[..sep].Trim(), out int port)) continue;
+                string hote = morceau[(sep + 1)..].Trim();
+
+                if (port < 1 || port > 65535 || hote.Length == 0) continue;
+                liste.Add(new PortGuardRule { Port = port, Hote = hote });
+            }
+
+            return liste;
+        }
+
+        private static string FormatPortGuardRules(List<PortGuardRule>? regles)
+            => regles == null
+                ? ""
+                : string.Join(";", regles
+                    .Where(r => r.Port >= 1 && r.Port <= 65535 && !string.IsNullOrWhiteSpace(r.Hote))
+                    .Select(r => $"{r.Port}={r.Hote.Trim()}"));
+
         public static NetMonitorSettings Load()
         {
             var settings = new NetMonitorSettings();
@@ -234,6 +282,7 @@ namespace NetMonitor.Service
                             case "CrawlerPatterns"              : settings.CrawlerPatterns = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries); break;                            
                             case "WinDivertEnabled"             : if (bool.TryParse(value, out bool wde)) settings.WinDivertEnabled = wde; break;
                             case "DriverConflictProcesses"      : settings.DriverConflictProcesses = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries); break;
+                            case "PortGuardRules"               : settings.PortGuardRules = ParsePortGuardRules(value); break;
                         }
                     }
                 }
@@ -365,6 +414,10 @@ namespace NetMonitor.Service
                     "# Desactive le pilote tant que ces executables tournent (anti-cheats).",
                     $"WinDivertEnabled={WinDivertEnabled.ToString().ToLower()}",
                     $"DriverConflictProcesses={string.Join(",", DriverConflictProcesses)}",
+
+                    "# --- Protection des ports (pare-feu) ---",
+                    "# port=domaine ou IP, separes par ; - vide = aucune regle.",
+                    $"PortGuardRules={FormatPortGuardRules(PortGuardRules)}",
                     "",
                     "# --- Fichier Microsoft IP Ranges ---",
                     $"MicrosoftIpRangeEnabled={MicrosoftIpRangeEnabled.ToString().ToLower()}",
@@ -477,6 +530,7 @@ namespace NetMonitor.Service
                             case "CrawlerPatterns"              : CrawlerPatterns = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries); break;                            
                             case "WinDivertEnabled"             : if (bool.TryParse(value, out bool wde2)) WinDivertEnabled = wde2; break;
                             case "DriverConflictProcesses"      : DriverConflictProcesses = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries); break;
+                            case "PortGuardRules"               : PortGuardRules = ParsePortGuardRules(value); break;
                             case "IgnoredNetworks"              : IgnoredNetworks = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries); break;
                             case "DisableFilters"               : if (bool.TryParse(value, out bool df)) DisableFilters = df; break;
                             case "SuspiciousRemotePorts"        : if (value.Contains(',')) { var ports = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries); if (ports.Length > 0) SuspiciousRemotePorts = Array.ConvertAll(ports, int.Parse); } break;

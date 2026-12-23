@@ -86,7 +86,12 @@ invisibles en français à cause du repli. Ajoutées en `fr-FR` et `en-GB` (comm
 
 ## 🔧 En cours
 
-_(rien)_
+- [ ] **Protection des ports — à tester à l'usage** (session 2026-12-23)
+  - Compilé le 2026-12-23 au soir, **pas encore testé en réel** (essai prévu le 2026-12-24)
+  - À vérifier : règle pare-feu `NetMonitor-PortGuard-<port>` créée/mise à jour/supprimée,
+    bascule DDNS, ligne d'audit « Connexion autorisée sur le port … » à la connexion
+  - Si aucune ligne d'audit n'apparaît : WinDivert ne verrait pas non plus les paquets laissés
+    passer par le pare-feu → autre piste à trouver
 
 ## 📋 À faire
 
@@ -120,6 +125,47 @@ _(rien)_
 ---
 
 ## ✅ Terminé récent
+
+### Session 2026-12-23 — l'IP publique au peigne fin, et la protection des ports
+
+**Audit des ports ouverts sur la box** (IP publique `90.48.71.48`, MCE-SERVER `192.168.1.19`) :
+
+- **80 et 443** : Caddy (normal) ; **3306** : MariaDB 10.4.17 exposée (vue par Shodan) — fermée par
+  Christophe dans la Livebox ; **8050 et 8089** : routeur Aspia ; **15901** : VNC (RFB 003.008,
+  VNC Auth + TightVNC) ; 8080 ne répond pas ; rien d'autre sur ~300 ports testés ;
+- **IPv6** : l'adresse globale de MCE-SERVER répond en direct depuis le LAN (80, 135, 443, 445,
+  3306, 11001-14001) mais **timeout depuis Internet** → le pare-feu de la Livebox filtre tout l'IPv6 entrant.
+
+**NetMonitor — la fiche d'IP dit le niveau IPsum** (WPF + web + PDF) :
+
+- la ligne IPsum de « Listes et confiance » ne dit plus « oui » mais **Critique** (≥ 7, rouge),
+  **Warning** (5-6, orange), **Listé (n)** (1-4, vert), **Sain** (0, vert), **Inconnu** (liste non
+  chargée, gris) ; `AppartenanceListe.Libelle`/`Ton`, `ThreatIntelService.IpsumCharge`, couleur par
+  ligne dans `FenetreDetailsIp` (survol `AjouterSection`), classes `.fiche-critical/warning/ok/unknown`.
+
+**NetMonitor — pastilles d'état WinDivert et GeoIP sur la page web** : dans `.info-grid` de
+`NetPage.html` (mêmes couleurs que la barre d'état WPF : vert actif, orange conflit, rouge quota
+GeoIP, gris désactivé) avec infobulles traduites ; `BuildEtatWinDivertDot` / `BuildEtatGeoIpDot`.
+
+**NetMonitor — Protection des ports (nouveau)** :
+
+- carte **« 🔒 Protection des ports »** dans Réglages : grille **Port | Nom de domaine ou IP**
+  (lignes ajoutées/supprimées librement), bouton **Appliquer** → écrit `PortGuardRules` dans
+  `NetMonitor.config` puis `ReloadConfigAsync()` ; le bouton général « Enregistrer les réglages »
+  inclut aussi la table ; une ligne invalide bloque l'enregistrement avec un message ;
+- `Services/PortGuardService.cs` : une règle pare-feu **`NetMonitor-PortGuard-<port>`** par port
+  (TCP entrant, `remoteip` = complément IPv4 des plages LAN + des IP/domaines autorisés), domaines
+  résolus **toutes les 60 s**, mise à jour **sur place** (`set rule ... new remoteip`), **grâce de
+  15 min** sur échec DNS (dernière IP conservée), suppression de la règle quand une ligne disparaît
+  → port rouvert ; colonne hôte : domaine, IP ou CIDR ; IPv4 seulement (IPv6 filtré par la Livebox) ;
+- `FirewallHelper` : `Add/Set/Delete/DeleteAllPortGuardRules` ; `get-config` expose `portGuardRules` ;
+  7 traductions fr-FR / en-GB ; commentaire d'en-tête de la clé dans `MergeConfigFile` ;
+- **trace d'audit** : un SYN entrant sur un port protégé (connexion laissée passer par le pare-feu)
+  → ligne « **Connexion autorisée sur le port N** (autorisé : hôte) », Détecteur `PortGuard`,
+  Severity Safe, IP/ports/PID/processus + géo/IPsum/pastilles ; SYN retransmis dédoublonnés 2 s ;
+  `PortGuardService.HoteAutorise(port, ip)` sans DNS (dernière résolution en cache).
+
+**Commit** : `945bc73` (niveau IPsum + pastilles web), puis commit protection des ports.
 
 ### Session 2026-12-22 — pastilles de voies dans NetMonitor, et l'OTP arrive dans MediaMonitor
 

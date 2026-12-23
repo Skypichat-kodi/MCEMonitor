@@ -582,6 +582,10 @@ namespace NetMonitor.Service.Ipc
                 safePatterns             = _settings.SafePatterns,
                 criticalPatterns         = _settings.CriticalPatterns,
                 whitelistPatterns        = _settings.WhitelistPatterns,
+
+                // Protection des ports (pare-feu)
+                portGuardRules           = _settings.PortGuardRules
+                    .Select(r => new { port = r.Port, hote = r.Hote }).ToArray(),
             });
         }
 

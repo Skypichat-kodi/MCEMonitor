@@ -26,6 +26,7 @@ namespace NetMonitor.Service
         private AsnInfoService? _asn;
         private EmailDigestScheduler? _emailScheduler;
         private ProcessTrustService? _processTrust;
+        private PortGuardService? _portGuard;
 
         // Microsoft IP ranges + overrides manuels "Safe ?"
         private MicrosoftIpRangeService? _msRanges;
@@ -476,6 +477,9 @@ namespace NetMonitor.Service
             _emailScheduler = new EmailDigestScheduler(_settings);
             _emailScheduler.Start();
 
+            _portGuard = new PortGuardService(_settings);
+            _portGuard.Start();
+
             _etw.Start();
             _evictTimer = new System.Threading.Timer(
                 _ => _context.EvictStale(TimeSpan.FromMinutes(30)),
@@ -871,6 +875,9 @@ namespace NetMonitor.Service
             _emailScheduler?.Dispose();
             _emailScheduler = null;
 
+            _portGuard?.Dispose();
+            _portGuard = null;
+
             _capture?.Stop();
             _packetChannel?.Writer.TryComplete();
             try { _consumerTask?.Wait(TimeSpan.FromSeconds(2)); } catch { }
@@ -933,7 +940,95 @@ namespace NetMonitor.Service
                     if (result is { IsThreat: true })
                         RaiseIntrusionPacket(det.Name, result, evt);
                 }
+
+                // Protection des ports : une connexion entrante que le pare-feu a
+                // laissée passer (IP autorisée) laisse une trace dans l'audit.
+                TracerConnexionPortProtege(evt);
             }
+        }
+
+        // Dernière trace d'un port protégé, par tuple (IP source|port source|port local) :
+        // un SYN retransmis (serveur lent) ne doit pas créer une ligne de plus.
+        private readonly ConcurrentDictionary<string, DateTime> _dernieresTracesPortGuard = new();
+
+        /// <summary>
+        /// Trace dans l'audit une connexion entrante acceptée sur un port protégé
+        /// par la table « Protection des ports » : le pare-feu l'a laissée passer
+        /// (l'IP source fait partie des autorisations), la capture la voit. Le reste
+        /// des informations (pays, FAI, IPsum, pastilles) s'ajoute comme pour toute
+        /// alerte via GetAuditHistoryGrouped.
+        /// </summary>
+        private void TracerConnexionPortProtege(NetworkEvent evt)
+        {
+            if (_portGuard == null || evt.IsOutbound) return;
+            if (evt.Protocol != TransportProtocol.Tcp) return;
+
+            // Seul le SYN d'ouverture : ni les ACK, ni les données, ni les RST.
+            bool synSeul = (evt.TcpFlags & 0x02) != 0 && (evt.TcpFlags & 0x10) == 0;
+            if (!synSeul) return;
+
+            string? hote = _portGuard.HoteAutorise(evt.DestPort, evt.SourceIp);
+            if (hote == null) return;   // ce port n'est pas dans la table
+
+            // Un SYN retransmis dans les 2 s ne crée pas de doublon.
+            string cle = $"{evt.SourceIp}|{evt.SourcePort}|{evt.DestPort}";
+            var maintenant = DateTime.UtcNow;
+
+            if (_dernieresTracesPortGuard.TryGetValue(cle, out var dernier)
+                && (maintenant - dernier).TotalSeconds < 2)
+                return;
+
+            _dernieresTracesPortGuard[cle] = maintenant;
+
+            // Au-delà de 2 000 entrées, on fait un petit ménage des vieilles clefs.
+            if (_dernieresTracesPortGuard.Count > 2000)
+            {
+                foreach (var kv in _dernieresTracesPortGuard)
+                    if ((maintenant - kv.Value).TotalMinutes > 5)
+                        _dernieresTracesPortGuard.TryRemove(kv.Key, out _);
+            }
+
+            int pid = SocketOwner.TrouverPid(TransportProtocol.Tcp, evt.DestIp, evt.DestPort, evt.SourceIp, evt.SourcePort);
+            string? nomProcessus    = pid > 0 ? ProcessResolver.Resolve(pid) : null;
+            string? cheminProcessus = pid > 0 ? ProcessResolver.ResolvePath(pid) : null;
+
+            string libelle = string.IsNullOrWhiteSpace(hote) ? "" : $" (autorisé : {hote})";
+            string phrase  = $"Connexion autorisée sur le port {evt.DestPort}{libelle}";
+
+            var geo = _geoIp?.TryGetCached(evt.SourceIp);
+            var trace = new IntrusionEvent
+            {
+                Timestamp   = evt.Timestamp,
+                Source      = "PortGuard",
+                Severity    = Severity.Safe,
+                Message     = phrase,
+                RemoteIp    = evt.SourceIp,
+                RemotePort  = evt.SourcePort,
+                LocalPort   = evt.DestPort,
+                Pid         = pid,
+                ProcessName = nomProcessus,
+                ProcessPath = cheminProcessus,
+                TrustReason = phrase,
+                Details     = $"{evt.SourceIp}:{evt.SourcePort} → port {evt.DestPort}{libelle}",
+                IsOutbound  = false,
+                Voie        = "WinDivert"
+            };
+
+            // Origine de l'IP (local, Microsoft, blacklist...), comme pour une alerte.
+            SeverityScorer.Evaluate(evt.SourceIp, geo?.ReverseDns, geo?.Isp, geo?.Org,
+                "PortGuard", trace.Severity, _settings, _googleRanges, _msRanges,
+                _threatIntel, out var origin);
+            trace.Origin = origin;
+
+            lock (_alertsLock)
+            {
+                _auditHistory.Add(trace);
+                if (_auditHistory.Count > 500) _auditHistory.RemoveAt(0);
+            }
+            SaveAudit();
+
+            _geoIp?.ResolveInBackground(evt.SourceIp);
+            CoreLog.Info($"[PORTGUARD] {phrase}");
         }
 
         // ------------------------------------------------------------
@@ -2832,6 +2927,9 @@ namespace NetMonitor.Service
                     _settings.GeoIpEnabled,
                     _settings.ReverseDnsEnabled);
             }
+
+            // Protection des ports : la table peut avoir changé, on réapplique.
+            _portGuard?.Appliquer();
         }
 
         public void ForceScan()

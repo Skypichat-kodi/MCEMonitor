@@ -1339,5 +1339,12 @@
   "Détail de l’adresse": "Address details",
   "Détail de l'adresse {0}": "Details for address {0}",
   "Tout ce que NetMonitor sait de cette adresse": "Everything NetMonitor knows about this address",
-  "Aucun détail disponible pour cette adresse.": "No details available for this address."
+  "Aucun détail disponible pour cette adresse.": "No details available for this address.",
+  "Protection des ports": "Port protection",
+  "Net.PortGuardHelp": "Closes a port to the outside world: give the port and the domain name, IP or CIDR range that stays allowed. The local network is never blocked. Domains are re-resolved every 60 s; if a domain stops answering, its last IP is kept for 15 min.",
+  "Nom de domaine ou IP": "Domain name or IP",
+  "Protection des ports appliquée.": "Port protection applied.",
+  "Règles enregistrées, mais le service n'a pas pu être notifié.": "Rules saved, but the service could not be notified.",
+  "Protection des ports : port invalide": "Port protection: invalid port",
+  "Protection des ports : domaine ou IP manquant pour le port": "Port protection: missing domain name or IP for port"
 }

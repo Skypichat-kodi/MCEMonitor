@@ -624,6 +624,67 @@ namespace NetMonitor.Service
                 path.ToLowerInvariant().Replace('/', '\\').TrimEnd('\\')));
             // 8 premiers octets = 16 caractères hex, largement suffisant
             return Convert.ToHexString(hash).Substring(0, 16);
-        }        
+        }
+
+        // ============================================================
+        //  Protection des ports : une règle de blocage par port
+        //  (NetMonitor-PortGuard-<port>), qui laisse passer les IP
+        //  autorisées et le réseau local.
+        // ============================================================
+        private const string PortGuardPrefix = "NetMonitor-PortGuard-";
+
+        public static bool AddPortGuardRule(int port, string remoteIp)
+            => ExecuteNetsh($"advfirewall firewall add rule name=\"{PortGuardPrefix}{port}\" " +
+                            $"dir=in action=block protocol=TCP localport={port} remoteip=\"{remoteIp}\"");
+
+        public static bool SetPortGuardRule(int port, string remoteIp)
+            => ExecuteNetsh($"advfirewall firewall set rule name=\"{PortGuardPrefix}{port}\" " +
+                            $"new remoteip=\"{remoteIp}\"");
+
+        public static bool DeletePortGuardRule(int port)
+            => ExecuteNetsh($"advfirewall firewall delete rule name=\"{PortGuardPrefix}{port}\"");
+
+        /// <summary>Retire toutes les règles de protection des ports (démarrage, ou
+        /// nettoyage complet). Même principe que DeleteAllBlockRules.</summary>
+        public static void DeleteAllPortGuardRules()
+        {
+            try
+            {
+                var psi = new ProcessStartInfo("powershell.exe",
+                    "-NoProfile -ExecutionPolicy Bypass -Command \"Remove-NetFirewallRule " +
+                    $"-DisplayName '{PortGuardPrefix}*' -ErrorAction SilentlyContinue\"")
+                {
+                    RedirectStandardOutput = false,
+                    RedirectStandardError  = true,
+                    UseShellExecute        = false,
+                    CreateNoWindow         = true
+                };
+
+                using var p = Process.Start(psi);
+                if (p == null)
+                {
+                    CoreLog.Warn("DeleteAllPortGuardRules : impossible de lancer PowerShell");
+                    return;
+                }
+
+                var errTask = p.StandardError.ReadToEndAsync();
+
+                if (!p.WaitForExit(NETSH_TIMEOUT_MS))
+                {
+                    try { p.Kill(true); } catch { }
+                    CoreLog.Warn($"DeleteAllPortGuardRules : timeout PowerShell ({NETSH_TIMEOUT_MS} ms)");
+                    return;
+                }
+
+                if (p.ExitCode == 0)
+                    CoreLog.Info("Firewall : règles de protection des ports supprimées");
+                else
+                    CoreLog.Warn($"DeleteAllPortGuardRules : échec ({p.ExitCode}) {SafeResult(errTask)}");
+            }
+            catch (Exception ex)
+            {
+                CoreLog.Warn($"DeleteAllPortGuardRules : {ex.Message}");
+            }
+        }
     }
 }

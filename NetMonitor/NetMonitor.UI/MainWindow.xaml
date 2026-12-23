@@ -3515,6 +3515,28 @@
                                 </StackPanel>
                             </Border>
 
+                            <!-- Protection des ports : ferme au pare-feu les ports choisis, sauf
+                                 pour les domaines ou IP listés (le réseau local reste toujours autorisé). -->
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,15">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <TextBlock Text="🔒" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{loc:Tr 'Protection des ports'}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource DescriptionText}" TextWrapping="Wrap"
+                                               Text="{loc:Tr 'Net.PortGuardHelp'}"/>
+                                    <DataGrid x:Name="GridPortGuard" AutoGenerateColumns="False" CanUserAddRows="True" CanUserDeleteRows="True"
+                                              HeadersVisibility="Column" MinHeight="80" MaxHeight="160" Margin="0,0,0,10">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{loc:Tr 'Port'}" Binding="{Binding PortText}" Width="80" ElementStyle="{StaticResource TexteCellule}"/>
+                                            <DataGridTextColumn Header="{loc:Tr 'Nom de domaine ou IP'}" Binding="{Binding Hote}" Width="*" ElementStyle="{StaticResource TexteCellule}"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <Button Content="{loc:Tr 'Appliquer'}" Width="150" Height="28" HorizontalAlignment="Left"
+                                            Click="btnApplyPortGuard_Click"/>
+                                </StackPanel>
+                            </Border>
+
                             <!-- Mode Debug -->
                             <Border Style="{StaticResource CardBorder}" Margin="0,0,0,15" BorderBrush="{StaticResource Rouge}">
                                 <StackPanel>
