@@ -101,6 +101,29 @@ _(rien)_
 
 ### 🟡 Planifié
 
+- [ ] **Désinstallation : les règles du pare-feu doivent partir avec MCEMonitor**
+  - Aujourd'hui l'installeur (`[UninstallRun]`) tue `NetMonitor.Service.exe` au `taskkill` sans lui
+    demander de libérer ses règles : restent dans le pare-feu Windows les règles `NetMonitor-Block-*`
+    (chaque IP bloquée, entrée `-In` et sortie `-Out`), `NetMonitor-Block-Process-*` (blocage de
+    processus), `NetMonitor-PortGuard-*` (protection des ports) et `NetMonitorWebPort` (port web)
+  - **Voulu** : l'Uninstaller retire toutes les règles NetMonitor du pare-feu avant d'arrêter le
+    service, **sans vider les fichiers d'état** — une commande IPC dédiée (par ex. `firewall-release`)
+    qui supprime `NetMonitor-Block-*`, `NetMonitor-Block-Process-*`, `NetMonitor-PortGuard-*` et
+    `NetMonitorWebPort` ; filet si le service ne répond plus ou en silencieux :
+    `Remove-NetFirewallRule -DisplayName 'NetMonitor-*'` + `NetMonitorWebPort`
+  - **Ne pas réutiliser `clear-all-blocked`** : cette commande fait `SaveBlockedIps()` après avoir
+    vidé la liste → `blocked_ips.json` serait écrasé à vide et une future installation ne
+    retrouverait plus les IP bloquées d'avant. Or au démarrage `Program.cs` → `LoadBlockedIps()`
+    relit le fichier et le resynchronise (`SyncFirewallRules` + `SyncProcessRules`), et
+    `PortGuardService` reconstruit ses règles depuis `PortGuardRules` (NetMonitor.config) : si
+    l'état est conservé, la réinstallation rétablit tout ; s'il a été supprimé par le choix
+    « supprimer les logs et fichiers » de l'installeur, l'installation repart propre
+  - **À vérifier** : plus aucune règle `NetMonitor-*` ni `NetMonitorWebPort` dans le pare-feu après
+    désinstallation (interactive et silencieuse) ; service déjà arrêté → le filet fait le ménage ;
+    réinstallation avec `blocked_ips.json` conservé → les IP bloquées reviennent ; ne pas toucher
+    aux règles d'un autre logiciel (`NetMonitor` est notre préfixe, pas celui d'ailleurs)
+  - **Priorité** : 🟡 moyenne
+
 - [ ] **Site : des adresses propres par page, pour les sitelinks**
   - Le site est une page unique à ancres JS (`#home`, `#docs`, `#sujet/…`) : Google n'y voit qu'une
     page, et les onglets sous le résultat (sitelinks) ne peuvent pas apparaître
