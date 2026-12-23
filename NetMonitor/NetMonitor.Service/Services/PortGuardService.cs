@@ -74,8 +74,10 @@ namespace NetMonitor.Service.Services
             List<string>? hotes = null;
             foreach (var r in regles)
             {
-                if (r.Port != port || string.IsNullOrWhiteSpace(r.Hote)) continue;
-                (hotes ??= new List<string>()).Add(r.Hote.Trim());
+                if (r.Port != port) continue;
+                string h = NormaliserHote(r.Hote);
+                if (h.Length == 0) continue;
+                (hotes ??= new List<string>()).Add(h);
             }
             if (hotes == null) return null;
 
@@ -159,10 +161,11 @@ namespace NetMonitor.Service.Services
             var parPort = new Dictionary<int, List<string>>();
             foreach (var r in regles)
             {
-                if (r.Port < 1 || r.Port > 65535 || string.IsNullOrWhiteSpace(r.Hote)) continue;
+                string h = NormaliserHote(r.Hote);
+                if (r.Port < 1 || r.Port > 65535 || h.Length == 0) continue;
                 if (!parPort.TryGetValue(r.Port, out var liste))
                     parPort[r.Port] = liste = new List<string>();
-                liste.Add(r.Hote.Trim());
+                liste.Add(h);
             }
 
             // Ports retirés de la table : la règle saute, le port est rouvert.
@@ -275,6 +278,41 @@ namespace NetMonitor.Service.Services
                 return dernieres;
 
             return new();
+        }
+
+        /// <summary>
+        /// Nettoie la saisie d'un hôte : retire un éventuel schéma (http://, https://),
+        /// un chemin, une query, un « :port » final et un point terminal.
+        /// « https://maison.ddns.net:8443/x?y » devient « maison.ddns.net ».
+        /// Une plage CIDR (203.0.113.0/24) est conservée telle quelle.
+        /// </summary>
+        public static string NormaliserHote(string? hote)
+        {
+            string s = (hote ?? "").Trim();
+            if (s.Length == 0) return "";
+
+            int sep = s.IndexOf("://", StringComparison.Ordinal);
+            if (sep >= 0) s = s[(sep + 3)..];
+
+            // CIDR (203.0.113.0/24) : le slash appartient à la plage, on ne coupe pas.
+            int slash = s.IndexOf('/');
+            if (slash > 0
+                && IPAddress.TryParse(s[..slash], out var ipAvantSlash)
+                && ipAvantSlash.AddressFamily == AddressFamily.InterNetwork
+                && int.TryParse(s[(slash + 1)..], out int prefixe) && prefixe >= 0 && prefixe <= 32)
+                return s;
+
+            // Chemin, query ou fragment : ne fait pas partie du nom d'hôte.
+            int coupe = s.IndexOfAny(new[] { '/', '?', '#' });
+            if (coupe >= 0) s = s[..coupe];
+
+            // « :port » final (pas d'IPv6 ici : on ne traite que l'IPv4).
+            int deuxPoints = s.LastIndexOf(':');
+            if (deuxPoints > 0 && s.IndexOf(':') == deuxPoints
+                && int.TryParse(s[(deuxPoints + 1)..], out _))
+                s = s[..deuxPoints];
+
+            return s.Trim().TrimEnd('.');
         }
 
         private static (uint Debut, uint Fin)? PlageCidr(string cidr)

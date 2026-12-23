@@ -3530,6 +3530,31 @@
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="{loc:Tr 'Port'}" Binding="{Binding PortText}" Width="80" ElementStyle="{StaticResource TexteCellule}"/>
                                             <DataGridTextColumn Header="{loc:Tr 'Nom de domaine ou IP'}" Binding="{Binding Hote}" Width="*" ElementStyle="{StaticResource TexteCellule}"/>
+                                            <DataGridTemplateColumn Width="40" CanUserResize="False" CanUserSort="False">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Button Click="SupprimerPortGuard_Click"
+                                                                Width="26" Height="22"
+                                                                Padding="0"
+                                                                ToolTip="{loc:Tr 'Supprimer'}">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                                    <Setter Property="Background" Value="{StaticResource BoutonRougeFond}"/>
+                                                                    <Setter Property="BorderBrush" Value="{StaticResource BoutonRougeBordure}"/>
+                                                                    <Setter Property="Foreground" Value="{StaticResource BoutonRougeTexte}"/>
+                                                                    <Setter Property="Padding" Value="0"/>
+                                                                    <Style.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter Property="Background" Value="{StaticResource BoutonRougeSurvol}"/>
+                                                                        </Trigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                            <TextBlock Text="🗑" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
                                         </DataGrid.Columns>
                                     </DataGrid>
                                     <Button Content="{loc:Tr 'Appliquer'}" Width="150" Height="28" HorizontalAlignment="Left"

@@ -2031,7 +2031,7 @@ namespace NetMonitor.UI
                         new() { Value = "stretchoid.com" }
                     };
 
-                    GridPortGuard.ItemsSource = new List<PortGuardRow>();
+                    GridPortGuard.ItemsSource = new ObservableCollection<PortGuardRow>();
 
                     txtPortScanWindow.Text                  = "10";
                     txtPortScanThreshold.Text               = "20";
@@ -2128,13 +2128,13 @@ namespace NetMonitor.UI
                     .Select(x => new PatternRow { Value = x })
                     .ToList();
 
-                GridPortGuard.ItemsSource = (cfg.portGuardRules ?? Array.Empty<PortGuardRuleDto>())
-                    .Select(r => new PortGuardRow
-                    {
-                        PortText = r.port > 0 ? r.port.ToString() : "",
-                        Hote     = r.hote ?? ""
-                    })
-                    .ToList();
+                GridPortGuard.ItemsSource = new ObservableCollection<PortGuardRow>(
+                    (cfg.portGuardRules ?? Array.Empty<PortGuardRuleDto>())
+                        .Select(r => new PortGuardRow
+                        {
+                            PortText = r.port > 0 ? r.port.ToString() : "",
+                            Hote     = r.hote ?? ""
+                        }));
 
                 // --- Pilote de capture ---
                 chkWinDivert.IsChecked   = cfg.winDivertEnabled;
@@ -3569,6 +3569,21 @@ namespace NetMonitor.UI
             {
                 grid.CurrentCell = new DataGridCellInfo(newRow, grid.Columns[0]);
                 grid.BeginEdit();
+            }
+        }
+
+        /// <summary>
+        /// Supprime une ligne de la table « Protection des ports » (bouton 🗑).
+        /// Le port sera rouvert au prochain « Appliquer ».
+        /// </summary>
+        private void SupprimerPortGuard_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement fe || fe.DataContext is not PortGuardRow row) return;
+
+            if (GridPortGuard.ItemsSource is ObservableCollection<PortGuardRow> liste)
+            {
+                MarquerModifie();
+                liste.Remove(row);
             }
         }
 
