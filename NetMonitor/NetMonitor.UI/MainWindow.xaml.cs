@@ -806,10 +806,8 @@ namespace NetMonitor.UI
                         .ThenByDescending(x => x.LastSeen)
                         .ToList();
 
-                    ApplyDisplayLimit(_auditGrouped, _allAuditGrouped, _showAllAudit);
-                    UpdateMoreIndicator(panelAuditMore, txtAuditMoreLabel, _allAuditGrouped.Count, _showAllAudit);
-                    if (!_showAllAudit)
-                        AuditGrid.Height = CalculateDataGridHeight(_auditGrouped.Count);
+                    PopulateDetectorCombo(cmbAuditDetector, _allAuditGrouped.Select(a => a.Source));
+                    AppliquerFiltreAudit();
 
                     // Restauration de sélection
                     if (!string.IsNullOrEmpty(key))
@@ -819,8 +817,6 @@ namespace NetMonitor.UI
                             if (item.GroupKey == key) { AuditGrid.SelectedItem = item; break; }
                         }
                     }
-
-                    PopulateDetectorCombo(cmbAuditDetector, _auditGrouped.Select(a => a.Source));
                 }
 
                 // ---- Tentatives sur IP bloquée ----
@@ -1000,8 +996,6 @@ namespace NetMonitor.UI
         private void ToggleAuditMore_Click(object sender, RoutedEventArgs e)
         {
             _showAllAudit = !_showAllAudit;
-            ApplyDisplayLimit(_auditGrouped, _allAuditGrouped, _showAllAudit);
-            UpdateMoreIndicator(panelAuditMore, txtAuditMoreLabel, _allAuditGrouped.Count, _showAllAudit);
 
             if (_showAllAudit)
             {
@@ -1011,8 +1005,63 @@ namespace NetMonitor.UI
             else
             {
                 AuditGrid.MaxHeight = double.PositiveInfinity;
-                AuditGrid.Height = CalculateDataGridHeight(_auditGrouped.Count);
             }
+
+            AppliquerFiltreAudit();
+        }
+
+        /// <summary>
+        /// Reconstruit la liste affichée de l'audit : le filtre (détecteur, recherche)
+        /// porte sur la liste COMPLÈTE, pas seulement sur les 12 lignes visibles —
+        /// sinon un détecteur rare (PortGuard…) restait introuvable tant que le
+        /// tableau n'était pas déplié. La limite d'affichage s'applique ensuite
+        /// au résultat filtré.
+        /// </summary>
+        private void AppliquerFiltreAudit()
+        {
+            string detecteur = cmbAuditDetector.SelectedIndex > 0
+                ? (cmbAuditDetector.SelectedItem?.ToString() ?? "")
+                : "";
+            string recherche = (txtAuditSearch.Text ?? "").Trim().ToLowerInvariant();
+
+            IEnumerable<AuditGroupedRow> liste = _allAuditGrouped;
+
+            if (detecteur.Length > 0)
+                liste = liste.Where(r => string.Equals(r.Source, detecteur, StringComparison.OrdinalIgnoreCase));
+
+            if (recherche.Length > 0)
+                liste = liste.Where(r =>
+                    $"{r.RemoteIp} {r.ProcessName} {r.TrustReason} {r.Details} {r.Source}"
+                        .ToLowerInvariant().Contains(recherche));
+
+            var resultat = liste.ToList();
+
+            // Tri par clic sur un en-tête : il doit porter sur la liste complète,
+            // avant la limite des 12 lignes — sinon trier par Date ne réordonnait
+            // que les 12 lignes déjà affichées (les plus anciennes).
+            var colTrie = AuditGrid.Columns.FirstOrDefault(c => c.SortDirection != null);
+            if (colTrie != null && !string.IsNullOrEmpty(colTrie.SortMemberPath))
+            {
+                var prop = typeof(AuditGroupedRow).GetProperty(colTrie.SortMemberPath);
+                if (prop != null)
+                {
+                    bool desc = colTrie.SortDirection == ListSortDirection.Descending;
+                    resultat = (desc
+                        ? resultat.OrderByDescending(r => prop.GetValue(r))
+                        : resultat.OrderBy(r => prop.GetValue(r))).ToList();
+                }
+            }
+
+            _auditGrouped.Clear();
+            foreach (var item in (_showAllAudit ? resultat : resultat.Take(DisplayLimit)))
+                _auditGrouped.Add(item);
+
+            UpdateMoreIndicator(panelAuditMore, txtAuditMoreLabel, resultat.Count, _showAllAudit);
+
+            if (!_showAllAudit)
+                AuditGrid.Height = CalculateDataGridHeight(_auditGrouped.Count);
+
+            UpdateFilterCount(AuditGrid, lblAuditFilterCount, _auditGrouped.Count);
         }
 
         private static int SeverityRank(string? severity) => severity switch
@@ -3521,8 +3570,7 @@ namespace NetMonitor.UI
         private void AuditFilter_Changed(object sender, EventArgs e)
         {
             SuspendreAutoRefresh();
-            CollectionViewSource.GetDefaultView(_auditGrouped)?.Refresh();
-            UpdateFilterCount(AuditGrid, lblAuditFilterCount, _auditGrouped.Count);
+            AppliquerFiltreAudit();
         }
 
         private void RetriesFilter_Changed(object sender, EventArgs e)
@@ -3795,6 +3843,10 @@ namespace NetMonitor.UI
                     // Aucune SortDescription = retour à l'ordre d'insertion (défaut)
                 }
             }
+
+            // L'audit est limité à 12 lignes : le tri doit être réappliqué à la
+            // liste complète, sinon il ne bouge que ces 12 lignes.
+            if (grid == AuditGrid) AppliquerFiltreAudit();
         }
 
         // ------------------------------------------------------------

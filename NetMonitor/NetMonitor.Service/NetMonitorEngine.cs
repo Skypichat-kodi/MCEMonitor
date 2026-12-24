@@ -4007,6 +4007,17 @@ namespace NetMonitor.Service
                 var list = System.Text.Json.JsonSerializer.Deserialize<List<IntrusionEvent>>(json, JsonFileOpts);
                 if (list != null)
                 {
+                    // Traces PortGuard fausses de l'ancienne version : WinDivert voit le SYN
+                    // avant que le pare-feu ne le jette, et le traçait « Connexion autorisée »
+                    // même pour une IP bloquée (la ligne n'a alors pas « (autorisé : …) »).
+                    // On les retire ici, une fois pour toutes.
+                    int faussesTraces = list.RemoveAll(e =>
+                        string.Equals(e.Source, "PortGuard", StringComparison.OrdinalIgnoreCase)
+                        && !(e.Message ?? "").Contains("(autorisé :", StringComparison.Ordinal));
+
+                    if (faussesTraces > 0)
+                        CoreLog.Info($"[AUDIT] {faussesTraces} trace(s) PortGuard fausse(s) retirée(s)");
+
                     // Les entrées antérieures aux origines Cloudflare et Local portent
                     // Unknown alors que l'information est dans leur raison. On les
                     // reclasse ici : sans cela, l'historique afficherait éternellement
@@ -4029,9 +4040,10 @@ namespace NetMonitor.Service
                         _auditHistory.AddRange(list);
                     }
 
-                    if (reclassees > 0)
+                    if (reclassees > 0 || faussesTraces > 0)
                     {
-                        CoreLog.Info($"[AUDIT] {reclassees} origine(s) précisée(s) (Cloudflare / local / Google)");
+                        if (reclassees > 0)
+                            CoreLog.Info($"[AUDIT] {reclassees} origine(s) précisée(s) (Cloudflare / local / Google)");
                         SaveAudit();
                     }
                 }

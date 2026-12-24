@@ -106,7 +106,7 @@ namespace NetMonitor.Service.Web
                         activeRows.Append($@"<tr class='selectable' onclick=""rowClick(this, 'active-sel')"">
                             {BuildTrafficCell(item.IsOutbound)}
                             <td style='width:30px;text-align:center'><input type='radio' name='active-sel' value='{ipEnc}'></td>
-                            <td title='Premiere : {item.FirstSeen:dd/MM HH:mm:ss} | Derniere : {item.LastSeen:dd/MM HH:mm:ss}'>{item.LastSeen:dd/MM HH:mm:ss}</td>
+                            <td data-sort='{item.LastSeen:yyyyMMddHHmmss}' title='Premiere : {item.FirstSeen:dd/MM HH:mm:ss} | Derniere : {item.LastSeen:dd/MM HH:mm:ss}'>{item.LastSeen:dd/MM HH:mm:ss}</td>
                             <td class='count-cell'><span class='count-badge {countClass}' title='{item.Count} alertes'>{item.Count}</span></td>
                             <td><span class='badge {sevClass}'>{WebUtility.HtmlEncode(badgeText)}</span>{safeBtn}</td>
                             <td><span class='badge {originClass}'>{WebUtility.HtmlEncode(originText)}</span></td>
@@ -131,7 +131,7 @@ namespace NetMonitor.Service.Web
                         activeRows.Append($@"<tr>
                             <td></td>
                             <td></td>
-                            <td>{a.Timestamp:dd/MM HH:mm:ss}</td>
+                            <td data-sort='{a.Timestamp:yyyyMMddHHmmss}'>{a.Timestamp:dd/MM HH:mm:ss}</td>
                             <td class='count-cell'><span class='count-badge c1'>-</span></td>
                             <td><span class='badge {sevClass}'>{WebUtility.HtmlEncode(badgeText)}</span></td>
                             <td><span class='badge origin-unknown'>—</span></td>
@@ -173,7 +173,7 @@ namespace NetMonitor.Service.Web
                         pendingRows.Append($@"<tr class='selectable' onclick=""rowClick(this, 'pending-sel')"">
                             {BuildTrafficCell(false)}
                             <td style='width:30px;text-align:center'><input type='radio' name='pending-sel' value='{pathEnc}'></td>
-                            <td>{p.LastSeen.ToLocalTime():dd/MM HH:mm:ss}</td>
+                            <td data-sort='{p.LastSeen.ToLocalTime():yyyyMMddHHmmss}'>{p.LastSeen.ToLocalTime():dd/MM HH:mm:ss}</td>
                             <td><span class='badge {sevClass}'>{p.Severity}</span></td>
                             <td><span class='badge {OriginToCssClass(p.Origin.ToString())}'>{WebUtility.HtmlEncode(OriginToDisplay(p.Origin.ToString()))}</span></td>
                             <td>{WebUtility.HtmlEncode(p.Detector ?? "-")}</td>
@@ -231,7 +231,7 @@ namespace NetMonitor.Service.Web
                             blockedRows.Append($@"<tr class='selectable' onclick=""rowClick(this, 'blocked-sel')"" data-isp='{WebUtility.HtmlEncode(b.Isp ?? "")}' data-org='{WebUtility.HtmlEncode(b.Org ?? "")}' data-rdns='{WebUtility.HtmlEncode(b.ReverseDns ?? "")}' data-type='{(b.IsProcess ? "Processus" : "IP")}' data-sev='{WebUtility.HtmlEncode(badgeText)}' data-origin='{WebUtility.HtmlEncode(OriginToDisplay(b.Origin.ToString()))}'>
                             {BuildTrafficCell(b.IsOutbound)}
                             <td style='width:30px;text-align:center'><input type='radio' name='blocked-sel' value='{ipEnc}'></td>
-                            <td>{b.BlockedAt.ToLocalTime():dd/MM HH:mm:ss}</td>
+                            <td data-sort='{b.BlockedAt.ToLocalTime():yyyyMMddHHmmss}'>{b.BlockedAt.ToLocalTime():dd/MM HH:mm:ss}</td>
                             <td>{typeLabel}</td>
                             <td title='{displayEnc}'><b>{WebUtility.HtmlEncode(Truncate(display, 60))}</b></td>
                             <td>{WebUtility.HtmlEncode(FormatCountry(b.Country, b.CountryCode))}</td>
@@ -269,7 +269,7 @@ namespace NetMonitor.Service.Web
 
                         historyRows.Append($@"<tr>
                             {BuildTrafficCell(h.IsOutbound)}
-                            <td>{h.Timestamp:dd/MM HH:mm:ss}</td>
+                            <td data-sort='{h.Timestamp:yyyyMMddHHmmss}'>{h.Timestamp:dd/MM HH:mm:ss}</td>
                             <td><span class='badge {sevClass}'>{WebUtility.HtmlEncode(badgeText)}</span></td>
                             <td><span class='badge {originClass}'>{WebUtility.HtmlEncode(originText)}</span></td>
                             <td>{WebUtility.HtmlEncode(h.Source)}</td>
@@ -300,7 +300,7 @@ namespace NetMonitor.Service.Web
 
                 if (auditGrouped.Count > 0)
                 {
-                    foreach (var a in auditGrouped.Take(200))
+                    foreach (var a in auditGrouped)
                     {
                         string sevClass    = SeverityToCssClass(a.Severity.ToString());
                         string badgeText   = a.Severity.ToString();
@@ -318,8 +318,8 @@ namespace NetMonitor.Service.Web
 
                         auditRows.Append($@"<tr>
                             {BuildTrafficCell(a.IsOutbound)}
-                            <td>{a.FirstSeen.ToLocalTime():dd/MM HH:mm:ss}</td>
-                            <td>{a.LastSeen.ToLocalTime():dd/MM HH:mm:ss}</td>
+                            <td data-sort='{a.FirstSeen.ToLocalTime():yyyyMMddHHmmss}'>{a.FirstSeen.ToLocalTime():dd/MM HH:mm:ss}</td>
+                            <td data-sort='{a.LastSeen.ToLocalTime():yyyyMMddHHmmss}'>{a.LastSeen.ToLocalTime():dd/MM HH:mm:ss}</td>
                             <td class='count-cell'><span class='count-badge green {countClass}' title='{a.Count} occurrence(s)'>{a.Count}</span></td>
                             <td><span class='badge {sevClass}'>{WebUtility.HtmlEncode(badgeText)}</span></td>
                             <td><span class='badge {originClass}'>{WebUtility.HtmlEncode(originText)}</span></td>
@@ -397,9 +397,9 @@ namespace NetMonitor.Service.Web
                             <td class='text-center'><span class='badge {sevClass}'>{WebUtility.HtmlEncode(badgeText)}</span></td>
                             <td class='text-center'><span class='badge {originClass}'>{WebUtility.HtmlEncode(originText)}</span></td>
                             <td>{WebUtility.HtmlEncode(r.OriginalDetector ?? "-")}</td>
-                            <td>{r.BlockedAt.ToLocalTime():dd/MM HH:mm:ss}</td>
-                            <td>{r.FirstRetryAt.ToLocalTime():dd/MM HH:mm:ss}</td>
-                            <td>{r.LastRetryAt.ToLocalTime():dd/MM HH:mm:ss}</td>
+                            <td data-sort='{r.BlockedAt.ToLocalTime():yyyyMMddHHmmss}'>{r.BlockedAt.ToLocalTime():dd/MM HH:mm:ss}</td>
+                            <td data-sort='{r.FirstRetryAt.ToLocalTime():yyyyMMddHHmmss}'>{r.FirstRetryAt.ToLocalTime():dd/MM HH:mm:ss}</td>
+                            <td data-sort='{r.LastRetryAt.ToLocalTime():yyyyMMddHHmmss}'>{r.LastRetryAt.ToLocalTime():dd/MM HH:mm:ss}</td>
                         </tr>");
                     }
                 }
