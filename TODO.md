@@ -103,6 +103,15 @@ _(rien)_
 
 ### 🟢 Opportuniste
 
+- [ ] **Pages de login des modules : `<meta name="robots" content="noindex, nofollow">`**
+  - Bing a mis du temps à retirer les sous-domaines de service (`netmonitor.mcemonitor.org` …) de son
+    index malgré l'en-tête Caddy `X-Robots-Tag: noindex, nofollow, noarchive` et le `robots.txt`
+    (`Disallow: /`) ; retrait demandé via Bing Webmaster Tools
+  - **Ceinture et bretelles** : ajouter `<meta name="robots" content="noindex, nofollow">` dans le
+    HTML des pages de login des quatre modules (NetMonitor `Web/LoginPages.cs`, MediaMonitor,
+    RomMonitor, SystemMonitor) — couvre aussi les pages servies sans passer par Caddy
+  - **Priorité** : 🟢 basse
+
 - [ ] **Renforcer les ACL de `email.config` et des `*.web.config`**
   - Ces fichiers contiennent les mots de passe SMTP et web. Leur ACL actuelle accorde **`BUILTIN\Utilisateurs : Read`**, donc tout compte local peut les lire
   - `icacls` de l'installeur retire l'héritage mais accorde délibérément la lecture au groupe Utilisateurs : la protection porte sur la *modification*, pas la confidentialité
