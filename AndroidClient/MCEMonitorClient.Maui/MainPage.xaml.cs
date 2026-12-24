@@ -180,6 +180,15 @@ public partial class MainPage : ContentPage
     {
         var page = new SettingsPage();
         await Navigation.PushModalAsync(page);
+
+        // Rafraîchir au retour : un import dans les Réglages peut avoir remplacé la
+        // liste des serveurs (l'import n'était pris en compte qu'au redémarrage).
+        page.Disappearing += async (_, __) =>
+        {
+            await LoadServersAsync();
+            UpdateServiceStatus();
+            RefreshStatusColors();
+        };
     }
 
     private async void OnToggleServiceClicked(object sender, EventArgs e)
