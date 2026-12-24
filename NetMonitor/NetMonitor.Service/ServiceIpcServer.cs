@@ -16,6 +16,14 @@ namespace NetMonitor.Service
 
         private const string PipeName = "MCEMonitor_NetMonitorPipe";
 
+        // Plus d'une instance autorisée : si un client n'a pas encore relâché son
+        // tuyau, la création de l'instance suivante échouait (« Access to the path
+        // is denied ») au lieu d'attendre le prochain client.
+        private const int MaxPipeInstances = 4;
+
+        private string _dernierMessageErreur = "";
+        private DateTime _derniereErreurUtc = DateTime.MinValue;
+
         public ServiceIpcServer(NetMonitorEngine engine, NetMonitorSettings settings)
         {
             _engine = engine;
@@ -61,7 +69,21 @@ namespace NetMonitor.Service
                 }
                 catch (Exception ex)
                 {
-                    CoreLog.Write("IPC ERREUR : " + ex.Message);
+                    // Le tuyau nommé ne supporte qu'un nombre limité d'instances : un client
+                    // qui n'a pas encore relâché le sien faisait échouer la création, et la
+                    // boucle tournait alors à vide en inondant le journal. On attend avant
+                    // de réessayer, et le même message n'est réécrit qu'une fois par minute.
+                    string message = "IPC ERREUR : " + ex.Message;
+
+                    if (message != _dernierMessageErreur
+                        || (DateTime.UtcNow - _derniereErreurUtc).TotalSeconds >= 60)
+                    {
+                        CoreLog.Write(message);
+                        _dernierMessageErreur = message;
+                        _derniereErreurUtc = DateTime.UtcNow;
+                    }
+
+                    Thread.Sleep(100);
                 }
             }
 
@@ -91,7 +113,7 @@ namespace NetMonitor.Service
             return NamedPipeServerStreamAcl.Create(
                 PipeName,
                 PipeDirection.InOut,
-                1,
+                MaxPipeInstances,
                 PipeTransmissionMode.Byte,
                 PipeOptions.None,
                 0, 0,

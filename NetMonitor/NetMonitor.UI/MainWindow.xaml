@@ -408,6 +408,26 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
+        <!-- Cellules des tableaux de l'onglet Réglages (et Appareils de confiance) :
+             le gabarit de base n'a aucune marge, le texte collait au bord gauche. -->
+        <Style x:Key="CellulesReglages" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter VerticalAlignment="Center"
+                                              HorizontalAlignment="Stretch"
+                                              Margin="8,0,6,0"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="CardBorder" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource Surface}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Bordure}"/>
@@ -3383,7 +3403,7 @@
                                     </StackPanel>
                                     <TextBlock Style="{StaticResource DescriptionText}"
                                                Text="{loc:Tr 'Net.IgnoredNetworksHelp'}"/>
-                                    <DataGrid x:Name="GridIgnoredNetworks" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True"
+                                    <DataGrid x:Name="GridIgnoredNetworks" CellStyle="{StaticResource CellulesReglages}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True"
                                               HeadersVisibility="Column" MinHeight="80" MaxHeight="150" Margin="0,0,0,10">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="{loc:Tr 'Réseau (CIDR)'}" Binding="{Binding Value}" Width="*" ElementStyle="{StaticResource TexteCellule}"/>
@@ -3431,7 +3451,7 @@
                                             <StackPanel Margin="0,10,0,0">
                                                 <TextBlock Style="{StaticResource DescriptionText}"
                                                            Text="{loc:Tr 'Domaines et ISP légitimes (Microsoft, Google, Cloudflare...). Les IPs correspondantes seront marquées Safe (vert).'}"/>
-                                                <DataGrid x:Name="GridSafePatterns" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True"
+                                                <DataGrid x:Name="GridSafePatterns" CellStyle="{StaticResource CellulesReglages}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True"
                                                           HeadersVisibility="Column" MinHeight="150" MaxHeight="250" Margin="0,0,0,10">
                                                     <DataGrid.Columns>
                                                         <DataGridTextColumn Header="{loc:Tr 'Pattern (ex: microsoft.com)'}" Binding="{Binding Value}" Width="*" ElementStyle="{StaticResource TexteCellule}"/>
@@ -3445,7 +3465,7 @@
                                             <StackPanel Margin="0,10,0,0">
                                                 <TextBlock Style="{StaticResource DescriptionText}"
                                                            Text="{loc:Tr 'Domaines et ISP connus pour être malveillants (bulletproof hosting, etc.). Les IPs correspondantes seront marquées Critical (rouge).'}"/>
-                                                <DataGrid x:Name="GridCriticalPatterns" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True"
+                                                <DataGrid x:Name="GridCriticalPatterns" CellStyle="{StaticResource CellulesReglages}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True"
                                                           HeadersVisibility="Column" MinHeight="150" MaxHeight="250" Margin="0,0,0,10">
                                                     <DataGrid.Columns>
                                                         <DataGridTextColumn Header="{loc:Tr 'Pattern (ex: infrawat.ch)'}" Binding="{Binding Value}" Width="*" ElementStyle="{StaticResource TexteCellule}"/>
@@ -3459,7 +3479,7 @@
                                             <StackPanel Margin="0,10,0,0">
                                                 <TextBlock Style="{StaticResource DescriptionText}"
                                                            Text="{loc:Tr 'Net.ScannerHelp'}"/>
-                                                <DataGrid x:Name="GridScannerPatterns" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True"
+                                                <DataGrid x:Name="GridScannerPatterns" CellStyle="{StaticResource CellulesReglages}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True"
                                                           HeadersVisibility="Column" MinHeight="150" MaxHeight="250" Margin="0,0,0,10">
                                                     <DataGrid.Columns>
                                                         <DataGridTextColumn Header="{loc:Tr 'Pattern (ex: shodan.io)'}" Binding="{Binding Value}" Width="*" ElementStyle="{StaticResource TexteCellule}"/>
@@ -3473,7 +3493,7 @@
                                             <StackPanel Margin="0,10,0,0">
                                                 <TextBlock Style="{StaticResource DescriptionText}"
                                                            Text="{loc:Tr 'Net.CrawlerHelp'}"/>
-                                                <DataGrid x:Name="GridCrawlerPatterns" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True"
+                                                <DataGrid x:Name="GridCrawlerPatterns" CellStyle="{StaticResource CellulesReglages}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True"
                                                           HeadersVisibility="Column" MinHeight="150" MaxHeight="250" Margin="0,0,0,10">
                                                     <DataGrid.Columns>
                                                         <DataGridTextColumn Header="{loc:Tr 'Pattern (ex: yandex.com)'}" Binding="{Binding Value}" Width="*" ElementStyle="{StaticResource TexteCellule}"/>
@@ -3487,7 +3507,7 @@
                                             <StackPanel Margin="0,10,0,0">
                                                 <TextBlock Style="{StaticResource DescriptionText}"
                                                            Text="{loc:Tr 'Patterns personnels. Les IPs correspondantes seront marquées Whitelisted (blanc) et ignorées.'}"/>
-                                                <DataGrid x:Name="GridWhitelistPatterns" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True"
+                                                <DataGrid x:Name="GridWhitelistPatterns" CellStyle="{StaticResource CellulesReglages}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="True"
                                                           HeadersVisibility="Column" MinHeight="150" MaxHeight="250" Margin="0,0,0,10">
                                                     <DataGrid.Columns>
                                                         <DataGridTextColumn Header="Pattern" Binding="{Binding Value}" Width="*" ElementStyle="{StaticResource TexteCellule}"/>
@@ -3525,32 +3545,45 @@
                                     </StackPanel>
                                     <TextBlock Style="{StaticResource DescriptionText}" TextWrapping="Wrap"
                                                Text="{loc:Tr 'Net.PortGuardHelp'}"/>
-                                    <DataGrid x:Name="GridPortGuard" AutoGenerateColumns="False" CanUserAddRows="True" CanUserDeleteRows="True"
+                                    <DataGrid x:Name="GridPortGuard" CellStyle="{StaticResource CellulesReglages}" AutoGenerateColumns="False" CanUserAddRows="True" CanUserDeleteRows="True"
                                               HeadersVisibility="Column" MinHeight="80" MaxHeight="160" Margin="0,0,0,10">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="{loc:Tr 'Port'}" Binding="{Binding PortText}" Width="80" ElementStyle="{StaticResource TexteCellule}"/>
                                             <DataGridTextColumn Header="{loc:Tr 'Nom de domaine ou IP'}" Binding="{Binding Hote}" Width="*" ElementStyle="{StaticResource TexteCellule}"/>
-                                            <DataGridTemplateColumn Width="40" CanUserResize="False" CanUserSort="False">
+                                            <DataGridTemplateColumn Width="32" CanUserResize="False" CanUserSort="False">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <Button Click="SupprimerPortGuard_Click"
-                                                                Width="26" Height="22"
-                                                                Padding="0"
+                                                                Width="24" Height="22"
                                                                 ToolTip="{loc:Tr 'Supprimer'}">
                                                             <Button.Style>
-                                                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                                                    <Setter Property="Background" Value="{StaticResource BoutonRougeFond}"/>
-                                                                    <Setter Property="BorderBrush" Value="{StaticResource BoutonRougeBordure}"/>
-                                                                    <Setter Property="Foreground" Value="{StaticResource BoutonRougeTexte}"/>
+                                                                <Style TargetType="Button">
+                                                                    <Setter Property="Background" Value="Transparent"/>
+                                                                    <Setter Property="BorderThickness" Value="0"/>
+                                                                    <Setter Property="Foreground" Value="{StaticResource TexteSecondaire}"/>
                                                                     <Setter Property="Padding" Value="0"/>
+                                                                    <Setter Property="Cursor" Value="Hand"/>
+                                                                    <Setter Property="Template">
+                                                                        <Setter.Value>
+                                                                            <ControlTemplate TargetType="Button">
+                                                                                <ContentPresenter HorizontalAlignment="Center"
+                                                                                                  VerticalAlignment="Center"
+                                                                                                  Margin="{TemplateBinding Padding}"/>
+                                                                            </ControlTemplate>
+                                                                        </Setter.Value>
+                                                                    </Setter>
                                                                     <Style.Triggers>
                                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                                            <Setter Property="Background" Value="{StaticResource BoutonRougeSurvol}"/>
+                                                                            <Setter Property="Foreground" Value="{StaticResource Rouge}"/>
                                                                         </Trigger>
                                                                     </Style.Triggers>
                                                                 </Style>
                                                             </Button.Style>
-                                                            <TextBlock Text="🗑" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="&#xE74D;"
+                                                                       FontFamily="Segoe MDL2 Assets"
+                                                                       FontSize="13"
+                                                                       HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center"/>
                                                         </Button>
                                                     </DataTemplate>
                                                 </DataGridTemplateColumn.CellTemplate>
@@ -3737,6 +3770,7 @@
                     </StackPanel>
 
                     <DataGrid x:Name="TrustedDevicesGrid" Grid.Row="2"
+                              CellStyle="{StaticResource CellulesReglages}"
                               RowHeight="32"
                               AutoGenerateColumns="False"
                               CanUserAddRows="False"

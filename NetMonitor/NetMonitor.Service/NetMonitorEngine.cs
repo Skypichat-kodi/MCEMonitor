@@ -970,6 +970,11 @@ namespace NetMonitor.Service
             string? hote = _portGuard.HoteAutorise(evt.DestPort, evt.SourceIp);
             if (hote == null) return;   // ce port n'est pas dans la table
 
+            // hote vide = la source n'est ni le réseau local ni un hôte autorisé :
+            // le SYN a été vu par WinDivert avant que le pare-feu ne le jette, ce
+            // n'est donc pas une connexion autorisée — pas de trace.
+            if (hote.Length == 0) return;
+
             // Un SYN retransmis dans les 2 s ne crée pas de doublon.
             string cle = $"{evt.SourceIp}|{evt.SourcePort}|{evt.DestPort}";
             var maintenant = DateTime.UtcNow;
@@ -992,7 +997,7 @@ namespace NetMonitor.Service
             string? nomProcessus    = pid > 0 ? ProcessResolver.Resolve(pid) : null;
             string? cheminProcessus = pid > 0 ? ProcessResolver.ResolvePath(pid) : null;
 
-            string libelle = string.IsNullOrWhiteSpace(hote) ? "" : $" (autorisé : {hote})";
+            string libelle = $" (autorisé : {hote})";
             string phrase  = $"Connexion autorisée sur le port {evt.DestPort}{libelle}";
 
             var geo = _geoIp?.TryGetCached(evt.SourceIp);

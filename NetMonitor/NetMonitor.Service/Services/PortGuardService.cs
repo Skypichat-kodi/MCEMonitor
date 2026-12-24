@@ -193,9 +193,10 @@ namespace NetMonitor.Service.Services
                 if (_appliques.TryGetValue(port, out var deja) && deja == remoteIp)
                     continue;
 
-                // « set » d'abord : la règle est mise à jour sur place quand elle
-                // existe déjà (pas de trou où le port serait rouvert). Sinon on la crée.
-                bool ok = FirewallHelper.SetPortGuardRule(port, remoteIp)
+                // « set » d'abord quand la règle existe déjà (mise à jour sur place, pas
+                // de trou où le port serait rouvert) ; sinon on la crée directement —
+                // évite un avertissement netsh « exit=1 » à chaque nouveau port.
+                bool ok = (_appliques.ContainsKey(port) && FirewallHelper.SetPortGuardRule(port, remoteIp))
                        || FirewallHelper.AddPortGuardRule(port, remoteIp);
 
                 if (ok)
