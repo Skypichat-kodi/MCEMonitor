@@ -203,7 +203,10 @@ namespace MediaMonitor.Core.Services
                     {
                         "Serie" => seconds >= 7,
                         "Video" => seconds >= 7,
-                        "Audio" => seconds >= 10,
+                        // Audio : 15 s minimum — un fichier effleuré (piste suivante, zapping,
+                        // premier échantillon) ne doit pas apparaître dans l'API et faire
+                        // réagir les clients.
+                        "Audio" => seconds >= 15,
                         _ => seconds >= 20
                     };
 
