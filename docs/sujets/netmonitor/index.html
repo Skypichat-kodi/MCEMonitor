@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NetMonitor – MCEMonitor</title>
+
+    <meta name="description" content="Ce qui entre et sort du réseau, et ce qui n’aurait pas dû.">
+    <link rel="canonical" href="https://mcemonitor.org/sujets/netmonitor/">
+
+    <!-- Aperçu du lien partagé (réseaux, messageries) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MCEMonitor">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="NetMonitor – MCEMonitor">
+    <meta property="og:description" content="Ce qui entre et sort du réseau, et ce qui n’aurait pas dû.">
+    <meta property="og:url" content="https://mcemonitor.org/sujets/netmonitor/">
+    <meta property="og:image" content="https://mcemonitor.org/assets/images/NetMonitor-UI.png">
+    <meta property="og:image:width" content="1500">
+    <meta property="og:image:height" content="851">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="NetMonitor – MCEMonitor">
+    <meta name="twitter:description" content="Ce qui entre et sort du réseau, et ce qui n’aurait pas dû.">
+    <meta name="twitter:image" content="https://mcemonitor.org/assets/images/NetMonitor-UI.png">
+
+    <!-- Icônes : Google n'accepte comme favicon que des carrés multiples de 48 px -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/assets/images/icone-32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="/assets/images/icone-48.png" sizes="48x48" type="image/png">
+    <link rel="icon" href="/assets/images/icone-96.png" sizes="96x96" type="image/png">
+    <link rel="icon" href="/assets/images/icone-144.png" sizes="144x144" type="image/png">
+    <link rel="icon" href="/assets/images/icone-192.png" sizes="192x192" type="image/png">
+    <link rel="apple-touch-icon" href="/assets/images/icone-180.png">
+
+    <link rel="stylesheet" href="/assets/style.css?v=37">
+</head>
+
+<body>
+    <!-- Champ de points animé, derrière tout le contenu -->
+    <canvas id="fond-particules" aria-hidden="true"></canvas>
+
+    <header class="header">
+        <h1>MCEMonitor</h1>
+        <nav>
+            <a href="/">Accueil</a>
+            <a href="/telechargements/">Téléchargements</a>
+            <a href="/documentation/">Documentation</a>
+            <a href="/captures/">Captures</a>
+        </nav>
+    </header>
+
+    <!-- HERO FULL WIDTH -->
+    <div id="hero-container"></div>
+
+    <!-- CONTENU -->
+    <div id="content">
+<section class="sujet">
+<nav class="sujet-nav sujet-nav-haut"><a class="sujet-nav-lien" href="/sujets/systemmonitor/"><span class="sujet-nav-sens">← Précédent</span><span class="sujet-nav-titre">SystemMonitor</span></a><a class="sujet-nav-lien sujet-nav-droite" href="/sujets/wakemonitor/"><span class="sujet-nav-sens">Suivant →</span><span class="sujet-nav-titre">WakeMonitor</span></a></nav>
+    <h2>NetMonitor</h2>
+
+    <figure class="sujet-capture">
+        <img src="/assets/images/MCEMonitor-NetMonitor.png" alt="La page NetMonitor : blocage automatique et niveaux de menace.">
+        <figcaption>La page NetMonitor : blocage automatique et niveaux de menace.</figcaption>
+    </figure>
+
+    <figure class="sujet-capture">
+        <img src="/assets/images/NetMonitor-UI.png?v=2" alt="L’interface NetMonitor : intrusions, processus en attente et IP bloquées.">
+        <figcaption>L’interface NetMonitor : intrusions, processus en attente et IP bloquées.</figcaption>
+    </figure>
+
+    <p>Ce qui entre et sort du réseau, et ce qui n’aurait pas dû.</p>
+
+    <h3>D’un paquet à une règle de pare-feu</h3>
+    <figure class="sujet-capture">
+        <a href="/netmonitor-schema.html">
+            <img src="/assets/images/netmonitor-fonctionnement.svg?v=2"
+                 alt="Schéma du fonctionnement de NetMonitor : captures ETW et WinDivert, détecteurs, classement de la sévérité, décision de blocage, pare-feu et suites.">
+        </a>
+        <figcaption>Le trajet d’une alerte : capture, détecteurs, classement, décision, pare-feu —
+        cliquez pour l’ouvrir en grand, avec zoom et défilement.</figcaption>
+    </figure>
+
+    <h3>La capture</h3>
+    <p>Le trafic est observé par le pilote <strong>WinDivert</strong>. Chaque adresse est géolocalisée,
+    et confrontée aux listes noires : IPsum, plages Amazon.</p>
+
+    <h3>Ce qui déclenche une alerte</h3>
+    <ul>
+        <li>les <strong>scans de ports</strong> ;</li>
+        <li>les connexions sortantes suspectes ;</li>
+        <li>le <strong>beaconing</strong> : des rappels réguliers vers un même serveur, signature d’un
+        poste enrôlé ;</li>
+        <li>les organisations connues pour scanner, comme Censys ou Shadowserver.</li>
+    </ul>
+
+    <h3>Le blocage</h3>
+    <p>Les adresses hostiles peuvent être bloquées automatiquement par le pare-feu Windows. Un
+    interrupteur principal commande quatre niveaux : menaces critiques, menaces inconnues, scanners de
+    recherche, robots d’indexation. Les services de confiance restent épargnés.</p>
+    <p>Une adresse bloquée par erreur s’ignore d’un clic ; un processus légitime s’ajoute à la liste
+    blanche.</p>
+
+    <h3>Les statistiques</h3>
+    <p>Répartition par pays, ports les plus visés, et un classement d’agressivité par organisation —
+    volume, insistance et diversité, ramenés à un score de 0 à 100.</p>
+
+    <h3>Les rapports et l’accès</h3>
+    <ul>
+        <li>export PDF, carte des origines comprise ;</li>
+        <li>page web protégée par mot de passe, avec en option un <strong>code à six chiffres par
+        email</strong>, valable cinq minutes et à usage unique.</li>
+    </ul>
+</section>
+
+<nav class="sujet-nav"><a class="sujet-nav-lien" href="/sujets/systemmonitor/"><span class="sujet-nav-sens">← Précédent</span><span class="sujet-nav-titre">SystemMonitor</span></a><a class="sujet-nav-lien sujet-nav-droite" href="/sujets/wakemonitor/"><span class="sujet-nav-sens">Suivant →</span><span class="sujet-nav-titre">WakeMonitor</span></a></nav>
+    </div>
+
+    <!-- VIEWER PREMIUM -->
+    <div class="viewer" id="viewer">
+        <img id="viewer-img" src="" alt="">
+        <button id="viewer-prev" class="viewer-nav">⟨</button>
+        <button id="viewer-next" class="viewer-nav">⟩</button>
+    </div>
+
+    <footer>
+        <p>© 2026 MCEMonitor – Projet open-source</p>
+    </footer>
+
+    <script>
+        // ===========================
+        // VIEWER PREMIUM
+        // ===========================
+
+        let galleryImages = [];
+        let currentIndex = 0;
+
+        function updateGalleryImages() {
+            galleryImages = Array.from(document.querySelectorAll(".card img"));
+        }
+
+        updateGalleryImages();
+
+        // Ouvrir le viewer
+        document.addEventListener("click", function(e) {
+            if (e.target.tagName === "IMG" && e.target.closest(".card")) {
+                currentIndex = galleryImages.indexOf(e.target);
+
+                const viewer = document.getElementById("viewer");
+                const viewerImg = document.getElementById("viewer-img");
+
+                viewerImg.src = e.target.src;
+                viewer.style.display = "flex";
+
+                viewerImg.classList.add("zoom-in");
+                setTimeout(() => viewerImg.classList.remove("zoom-in"), 300);
+            }
+        });
+
+        // Fermer le viewer
+        document.getElementById("viewer").addEventListener("click", function(e) {
+            if (e.target.id === "viewer") {
+                this.style.display = "none";
+            }
+        });
+
+        // Navigation ← →
+        document.getElementById("viewer-prev").addEventListener("click", function(e) {
+            e.stopPropagation();
+            currentIndex = (currentIndex - 1 + galleryImages.length) % galleryImages.length;
+            document.getElementById("viewer-img").src = galleryImages[currentIndex].src;
+        });
+
+        document.getElementById("viewer-next").addEventListener("click", function(e) {
+            e.stopPropagation();
+            currentIndex = (currentIndex + 1) % galleryImages.length;
+            document.getElementById("viewer-img").src = galleryImages[currentIndex].src;
+        });
+
+        // Navigation clavier
+        document.addEventListener("keydown", function(e) {
+            const viewer = document.getElementById("viewer");
+            if (viewer.style.display !== "flex") return;
+
+            if (e.key === "ArrowLeft") {
+                currentIndex = (currentIndex - 1 + galleryImages.length) % galleryImages.length;
+                document.getElementById("viewer-img").src = galleryImages[currentIndex].src;
+            }
+            if (e.key === "ArrowRight") {
+                currentIndex = (currentIndex + 1) % galleryImages.length;
+                document.getElementById("viewer-img").src = galleryImages[currentIndex].src;
+            }
+            if (e.key === "Escape") {
+                viewer.style.display = "none";
+            }
+        });
+
+        // ===========================
+        // CHAMP DE POINTS ANIMÉ
+        // ===========================
+
+        (function () {
+            const canvas = document.getElementById("fond-particules");
+            if (!canvas || !canvas.getContext) return;
+
+            const ctx = canvas.getContext("2d");
+            const mouvementReduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            const ECART = 11;        // espacement de la grille, en pixels
+            const AMPLITUDE = 78;    // hauteur de la vague
+            const TAILLE = 2;        // côté d un point
+
+            let largeur = 0;
+            let hauteur = 0;
+            let colonnes = 0;
+            let rangees = 0;
+
+            // Positions calculées une fois par image, stockées à plat : pas d objet
+            // créé à chaque rafraîchissement.
+            let px = new Float32Array(0);
+            let py = new Float32Array(0);
+            let po = new Float32Array(0);
+
+            let image = null;
+
+            function mesurer() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                largeur = window.innerWidth;
+                hauteur = window.innerHeight;
+
+                canvas.width = Math.floor(largeur * dpr);
+                canvas.height = Math.floor(hauteur * dpr);
+                canvas.style.width = largeur + "px";
+                canvas.style.height = hauteur + "px";
+
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                colonnes = Math.max(1, Math.ceil((largeur - ECART) / ECART));
+                rangees = Math.max(1, Math.ceil((hauteur - ECART) / ECART));
+
+                const total = colonnes * rangees;
+                px = new Float32Array(total);
+                py = new Float32Array(total);
+                po = new Float32Array(total);
+            }
+
+            function dessiner(temps) {
+                ctx.clearRect(0, 0, largeur, hauteur);
+
+                // Trois ondes de périodes différentes : la somme donne une vague
+                // qui se creuse et se replie, jamais tout à fait la même.
+                for (let r = 0; r < rangees; r++) {
+                    const y = (r + 1) * ECART;
+
+                    for (let c = 0; c < colonnes; c++) {
+                        const x = (c + 1) * ECART;
+                        const i = r * colonnes + c;
+
+                        const onde =
+                            Math.sin(x / 145 + temps / 2400) +
+                            Math.sin(y / 120 - temps / 2800) +
+                            Math.sin((x + y) / 165 + temps / 3200);
+
+                        px[i] = x + onde * AMPLITUDE * 0.60;
+                        py[i] = y + onde * AMPLITUDE;
+                        po[i] = onde;
+                    }
+                }
+
+                // Le maillage : un seul tracé pour tous les segments, sinon chaque
+                // trait coûterait un appel.
+                ctx.strokeStyle = "#4fc3f7";
+                ctx.lineWidth = 1;
+                ctx.globalAlpha = 0.09;
+                ctx.beginPath();
+
+                for (let r = 0; r < rangees; r++) {
+                    for (let c = 0; c < colonnes; c++) {
+                        const i = r * colonnes + c;
+
+                        if (c + 1 < colonnes) {
+                            const d = i + 1;
+                            ctx.moveTo(px[i], py[i]);
+                            ctx.lineTo(px[d], py[d]);
+                        }
+
+                        if (r + 1 < rangees) {
+                            const b = i + colonnes;
+                            ctx.moveTo(px[i], py[i]);
+                            ctx.lineTo(px[b], py[b]);
+                        }
+                    }
+                }
+
+                ctx.stroke();
+
+                // Les points par-dessus, d autant plus visibles que la crête est haute.
+                ctx.fillStyle = "#4fc3f7";
+
+                for (let i = 0; i < px.length; i++) {
+                    ctx.globalAlpha = 0.22 + 0.34 * ((po[i] + 3) / 6);
+                    ctx.fillRect(px[i], py[i], TAILLE, TAILLE);
+                }
+
+                ctx.globalAlpha = 1;
+            }
+
+            function animer(temps) {
+                dessiner(temps);
+                image = requestAnimationFrame(animer);
+            }
+
+            function demarrer() {
+                if (image === null) image = requestAnimationFrame(animer);
+            }
+
+            function arreter() {
+                if (image !== null) {
+                    cancelAnimationFrame(image);
+                    image = null;
+                }
+            }
+
+            mesurer();
+
+            if (mouvementReduit) {
+                dessiner(0);
+            } else {
+                demarrer();
+
+                // Un onglet caché ne consomme rien.
+                document.addEventListener("visibilitychange", () => {
+                    if (document.hidden) arreter();
+                    else demarrer();
+                });
+            }
+
+            let attente = null;
+            window.addEventListener("resize", () => {
+                clearTimeout(attente);
+                attente = setTimeout(() => {
+                    mesurer();
+                    if (mouvementReduit) dessiner(0);
+                }, 200);
+            });
+        })();
+    </script>
+</body>
+</html>

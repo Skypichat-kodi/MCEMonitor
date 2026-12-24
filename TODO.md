@@ -96,13 +96,6 @@ _(rien)_
 
 ### 🟡 Planifié
 
-- [ ] **Site : des adresses propres par page, pour les sitelinks**
-  - Le site est une page unique à ancres JS (`#home`, `#docs`, `#sujet/…`) : Google n'y voit qu'une
-    page, et les onglets sous le résultat (sitelinks) ne peuvent pas apparaître
-  - **À faire** : générer de vraies pages statiques `/documentation/`, `/telechargements/`,
-    `/captures/`, `/sujets/<nom>/`, chacune avec son titre, sa description et son canonique
-  - **Priorité** : 🟢 basse
-
 - [ ] **Traduire `de-DE` et `es-ES`** *(via Autotrad)*
   - Les deux fichiers sont vides (`{}`) ; `fr-FR` (1 192 clés) et `en-GB` (1 193 clés) sont complets
   - Autotrad remplit les JSON depuis les clés détectées dans le code (XAML, C#, HTML)
@@ -175,8 +168,28 @@ _(rien)_
   (TCP 14003) est recréée au démarrage (ajout dans `Program.cs` — elle n'était créée que par
   `RestartWebServer()`, donc absente tant qu'on n'avait pas cliqué « Appliquer » sur le serveur Web).
 
+**Site web — refonte en pages statiques (pour les moteurs de recherche)** :
+
+- le site était une page unique dont le contenu était chargé en JavaScript (`fetch` de
+  `pages/*.html`) et navigué par ancres (`#docs`, `#sujet/x`) — Google n'y voyait qu'une page vide ;
+- sources déplacées dans `site/` (`site/pages/*.html`, `site/script.js`) et générateur
+  **`site/generer.js`** (`bun site/generer.js`) qui écrit dans `docs/` : `index.html`,
+  `documentation/index.html`, `telechargements/index.html`, `captures/index.html`,
+  `sujets/<clé>/index.html` (13 sujets) — chacune avec son titre, sa description, sa canonique,
+  les balises OpenGraph/Twitter et les favicons en chemins absolus ;
+- liens réécrits (`#sujet/x` → `/sujets/x/`, `#docs` → `/documentation/`, `#downloads` →
+  `/telechargements/`, `#screenshots` → `/captures/`, images `./assets/` → `/assets/`),
+  navigation précédent/suivant des sujets générée en HTML (plus par JS) ; le script (viewer,
+  particules) est inliné dans chaque page ; `docs/pages/` a disparu de la publication ;
+- `sitemap.xml` : 18 URL (à la place de 2) ; `netmonitor-schema.html` : lien retour, image,
+  description et canonique remis d'équerre ;
+- pause après : demander l'indexation dans Search Console (et laisser Google recrawler le favicon).
+
+**Release 3.7.6** publiée (`v3.7.6`, Latest) : `MCEMonitorSetup-3.7.6.0.exe` + `MCEMonitorClient-3.7.6.apk`
+(versionName 3.7.6, versionCode 30706).
+
 **Commits** : `e2996b0` (traces PortGuard, add direct, boucle IPC, UI), `0e79055` (audit UI + web,
-purge), `15c41b9` (désinstallation / pare-feu).
+purge), `15c41b9` (désinstallation / pare-feu), `cf3dc37` (TODO).
 
 ### Session 2026-12-23 — l'IP publique au peigne fin, et la protection des ports
 

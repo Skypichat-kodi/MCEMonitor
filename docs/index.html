@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MCEMonitor – Tableau de bord média</title>
 
-    <!-- La phrase affichée sous le résultat de recherche, et l adresse canonique. -->
     <meta name="description" content="MCEMonitor – supervision et automatisation de votre Media Center : MediaMonitor, RomMonitor, SystemMonitor, NetMonitor, WakeMonitor, StopMonitor. Interface Windows en WPF et client Android.">
     <link rel="canonical" href="https://mcemonitor.org/">
 
@@ -14,31 +13,25 @@
     <meta property="og:site_name" content="MCEMonitor">
     <meta property="og:locale" content="fr_FR">
     <meta property="og:title" content="MCEMonitor – Tableau de bord média">
-    <meta property="og:description" content="Supervision et automatisation de votre Media Center : MediaMonitor, RomMonitor, SystemMonitor, NetMonitor, WakeMonitor, StopMonitor.">
+    <meta property="og:description" content="MCEMonitor – supervision et automatisation de votre Media Center : MediaMonitor, RomMonitor, SystemMonitor, NetMonitor, WakeMonitor, StopMonitor. Interface Windows en WPF et client Android.">
     <meta property="og:url" content="https://mcemonitor.org/">
     <meta property="og:image" content="https://mcemonitor.org/assets/images/NetMonitor-UI.png">
     <meta property="og:image:width" content="1500">
     <meta property="og:image:height" content="851">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="MCEMonitor – Tableau de bord média">
-    <meta name="twitter:description" content="Supervision et automatisation de votre Media Center.">
+    <meta name="twitter:description" content="MCEMonitor – supervision et automatisation de votre Media Center : MediaMonitor, RomMonitor, SystemMonitor, NetMonitor, WakeMonitor, StopMonitor. Interface Windows en WPF et client Android.">
     <meta name="twitter:image" content="https://mcemonitor.org/assets/images/NetMonitor-UI.png">
-    <!-- Le numéro change quand la feuille change : sans lui, le navigateur
-         continue d'appliquer l'ancienne version, et les encadrés cliquables
-         redeviennent de simples liens bleus. -->
-    <!-- Icone de l onglet : vectorielle d abord, PNG pour les appareils qui l exigent.
-         Google ne retient comme favicon que les carres dont le cote est un multiple
-         de 48 px : d ou les 96, 144, 192 et 512. -->
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-    <link rel="icon" href="./assets/images/icone-32.png" sizes="32x32" type="image/png">
-    <link rel="icon" href="./assets/images/icone-48.png" sizes="48x48" type="image/png">
-    <link rel="icon" href="./assets/images/icone-96.png" sizes="96x96" type="image/png">
-    <link rel="icon" href="./assets/images/icone-144.png" sizes="144x144" type="image/png">
-    <link rel="icon" href="./assets/images/icone-192.png" sizes="192x192" type="image/png">
-    <link rel="apple-touch-icon" href="./assets/images/icone-180.png">
 
-    <!-- Le logo de l organisation, pour Google (resultat de recherche, panneau de
-         connaissance). Le carre est declare avec ses dimensions : Google l exige. -->
+    <!-- Icônes : Google n'accepte comme favicon que des carrés multiples de 48 px -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/assets/images/icone-32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="/assets/images/icone-48.png" sizes="48x48" type="image/png">
+    <link rel="icon" href="/assets/images/icone-96.png" sizes="96x96" type="image/png">
+    <link rel="icon" href="/assets/images/icone-144.png" sizes="144x144" type="image/png">
+    <link rel="icon" href="/assets/images/icone-192.png" sizes="192x192" type="image/png">
+    <link rel="apple-touch-icon" href="/assets/images/icone-180.png">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -54,7 +47,7 @@
     }
     </script>
 
-    <link rel="stylesheet" href="./assets/style.css?v=37">
+    <link rel="stylesheet" href="/assets/style.css?v=37">
 </head>
 
 <body>
@@ -64,18 +57,63 @@
     <header class="header">
         <h1>MCEMonitor</h1>
         <nav>
-            <a href="#home">Accueil</a>
-            <a href="#downloads">Téléchargements</a>
-            <a href="#docs">Documentation</a>
-            <a href="#screenshots">Captures</a>
+            <a href="/">Accueil</a>
+            <a href="/telechargements/">Téléchargements</a>
+            <a href="/documentation/">Documentation</a>
+            <a href="/captures/">Captures</a>
         </nav>
     </header>
 
     <!-- HERO FULL WIDTH -->
-    <div id="hero-container"></div>
+    <div id="hero-container">
+<section class="hero">
+    <div class="hero-content">
+        <h2>Le central de supervision de votre Media Center</h2>
+        <p>Une seule fenêtre pour surveiller le matériel, les disques, les lectures en cours, le réseau et les réveils de votre machine.</p>
+        <a class="btn" href="/telechargements/">Télécharger</a>
+    </div>
+</section>
+    </div>
 
-    <!-- CONTENT LIMITÉ À 1000px -->
-    <div id="content"></div>
+    <!-- CONTENU -->
+    <div id="content">
+<section class="sujet">
+    <h2>Bienvenue</h2>
+
+    <p>MCEMonitor est une application Windows qui réunit, dans une seule fenêtre, tous les
+    contrôleurs d’une installation média. Le matériel, les disques, les lectures en cours, le réseau,
+    les réveils et les arrêts de la machine y sont rassemblés — là où il fallait jusqu’ici ouvrir un
+    outil différent pour chacun.</p>
+
+    <p>Chaque domaine est un <strong>module autonome</strong> : un service qui collecte, une interface
+    qui montre, une icône de notification qui prévient, et une page web consultable à distance. Aucun
+    module ne dépend d’un autre. On peut en installer un seul, le désactiver, le réinstaller, ou le
+    laisser tomber sans que le reste s’en aperçoive.</p>
+
+    <p>Le logiciel ne se contente pas d’afficher des courbes : <strong>il agit</strong>. Il bloque une
+    adresse hostile au pare-feu, coupe la machine à l’heure dite, envoie un rapport avant l’arrêt,
+    publie les modules en HTTPS sous un nom de domaine, réveille une machine par Wake-on-LAN.</p>
+
+    <h3>Trois principes</h3>
+
+    <p><strong>Des modules indépendants.</strong> Chacun a ses propres réglages, sa plage de ports et
+    ses ressources, sans bibliothèque commune. C’est ce qui permet à l’un de vivre seul, et à
+    l’ensemble de rester réparable.</p>
+
+    <p><strong>Des tâches planifiées plutôt qu’un service noyau.</strong> Les modules sont lancés par
+    Windows à la demande, quand vous activez le leur dans MCEMonitor. La désinstallation reste
+    propre : il n’y a pas de service fantôme à traquer.</p>
+
+    <p><strong>Une page web par module.</strong> Chacun embarque son propre serveur, avec
+    authentification, sessions et export PDF. Les clients Windows et Android s’y connectent.</p>
+
+    <h3>Par où commencer</h3>
+
+    <p>La <a href="/documentation/">documentation</a> décrit chaque page de l’interface et chaque module, du
+    réglage du courrier jusqu’à l’accès distant. La page des <a href="/telechargements/">téléchargements</a>
+    mène aux versions publiées sur GitHub.</p>
+</section>
+    </div>
 
     <!-- VIEWER PREMIUM -->
     <div class="viewer" id="viewer">
@@ -89,118 +127,6 @@
     </footer>
 
     <script>
-        async function loadPage(page) {
-            const pages = {
-                home: "pages/home.html",
-                downloads: "pages/downloads.html",
-                docs: "pages/docs.html",
-                screenshots: "pages/screenshots.html"
-            };
-
-            // Un sujet s'écrit #sujet/nom : il vient de pages/sujets/, sans bandeau.
-            const estSujet = page.startsWith("sujet/");
-            const fichier = estSujet
-                ? "pages/sujets/" + page.substring(6).replace(/[^a-z0-9-]/gi, "") + ".html"
-                : (pages[page] || pages.home);
-
-            let html;
-
-            try {
-                // Un fragment sans horodatage reste en cache et la page ne change
-                // jamais : les sujets viennent d être ajoutés, ils doivent être lus.
-                const response = await fetch(fichier + "?t=" + Date.now());
-                if (!response.ok) throw new Error(response.status);
-                html = await response.text();
-            } catch {
-                html = '<section class="sujet">'
-                     + '<a href="#docs">← Documentation</a>'
-                     + '<h2>Sujet introuvable</h2>'
-                     + '<p>Cette page n’existe pas encore.</p></section>';
-            }
-
-            const temp = document.createElement("div");
-            temp.innerHTML = html;
-
-            const hero = temp.querySelector(".hero");
-
-            // Toutes les sections, pas seulement la première : une page peut en
-            // aligner plusieurs (« Mise en route », « Les modules »…).
-            const sections = Array.from(temp.querySelectorAll(".features, .sujet"));
-
-            // HERO FULL WIDTH : absent sur un sujet, qui commence par son titre
-            document.getElementById("hero-container").innerHTML =
-                estSujet ? "" : (hero ? hero.outerHTML : "");
-
-            // CONTENT LIMITÉ À 1000px
-            document.getElementById("content").innerHTML =
-                sections.length ? sections.map(s => s.outerHTML).join("") : html;
-
-            // Lecture continue : le sujet précédent et le suivant, en bas de page.
-            if (estSujet)
-                ajouterNavigationSujet(page.substring(6).replace(/[^a-z0-9-]/gi, ""));
-
-            // Met à jour la liste des images pour le viewer
-            updateGalleryImages();
-
-            window.scrollTo(0, 0);
-        }
-
-        // Ordre de lecture de la documentation, du premier au dernier sujet.
-        const ORDRE_SUJETS = [
-            ["premiers-pas", "Premiers pas"],
-            ["email", "Email"],
-            ["https", "Accès distant HTTPS"],
-            ["on-off", "On/Off"],
-            ["mediamonitor", "MediaMonitor"],
-            ["rommonitor", "RomMonitor"],
-            ["systemmonitor", "SystemMonitor"],
-            ["netmonitor", "NetMonitor"],
-            ["wakemonitor", "WakeMonitor"],
-            ["stopmonitor", "StopMonitor"],
-            ["client-windows", "Client Windows"],
-            ["client-android", "Client Android"],
-            ["a-propos", "Journaux et thème"]
-        ];
-
-        /** Ajoute en bas du sujet le precedent et le suivant, sans repasser par la liste. */
-        function ajouterNavigationSujet(cle) {
-            const index = ORDRE_SUJETS.findIndex(([c]) => c === cle);
-            if (index < 0) return;
-
-            const precedent = ORDRE_SUJETS[index - 1];
-            const suivant = ORDRE_SUJETS[index + 1];
-
-            const nav = document.createElement("nav");
-            nav.className = "sujet-nav";
-
-            nav.innerHTML =
-                (precedent
-                    ? `<a class="sujet-nav-lien" href="#sujet/${precedent[0]}"><span class="sujet-nav-sens">← Précédent</span><span class="sujet-nav-titre">${precedent[1]}</span></a>`
-                    : `<span></span>`) +
-                (suivant
-                    ? `<a class="sujet-nav-lien sujet-nav-droite" href="#sujet/${suivant[0]}"><span class="sujet-nav-sens">Suivant →</span><span class="sujet-nav-titre">${suivant[1]}</span></a>`
-                    : `<span></span>`);
-
-            const contenu = document.getElementById("content");
-
-            // En haut : juste au-dessus du titre.
-            const haut = nav.cloneNode(true);
-            haut.classList.add("sujet-nav-haut");
-
-            const titre = contenu.querySelector("h2");
-            // insertBefore exige un enfant direct : le titre est dans la section.
-            if (titre) titre.parentNode.insertBefore(haut, titre);
-            else contenu.insertBefore(haut, contenu.firstChild);
-
-            contenu.appendChild(nav);
-        }
-
-        window.addEventListener("hashchange", () => {
-            loadPage(location.hash.substring(1));
-        });
-
-        loadPage(location.hash.substring(1) || "home");
-
         // ===========================
         // VIEWER PREMIUM
         // ===========================
@@ -211,6 +137,8 @@
         function updateGalleryImages() {
             galleryImages = Array.from(document.querySelectorAll(".card img"));
         }
+
+        updateGalleryImages();
 
         // Ouvrir le viewer
         document.addEventListener("click", function(e) {
@@ -419,4 +347,3 @@
     </script>
 </body>
 </html>
-
