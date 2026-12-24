@@ -86,12 +86,7 @@ invisibles en français à cause du repli. Ajoutées en `fr-FR` et `en-GB` (comm
 
 ## 🔧 En cours
 
-- [ ] **Protection des ports — à tester à l'usage** (session 2026-12-23)
-  - Compilé le 2026-12-23 au soir, **pas encore testé en réel** (essai prévu le 2026-12-24)
-  - À vérifier : règle pare-feu `NetMonitor-PortGuard-<port>` créée/mise à jour/supprimée,
-    bascule DDNS, ligne d'audit « Connexion autorisée sur le port … » à la connexion
-  - Si aucune ligne d'audit n'apparaît : WinDivert ne verrait pas non plus les paquets laissés
-    passer par le pare-feu → autre piste à trouver
+_(rien)_
 
 ## 📋 À faire
 
@@ -148,6 +143,48 @@ _(rien)_
 ---
 
 ## ✅ Terminé récent
+
+### Session 2026-12-24 — la protection des ports mise à l'épreuve, et l'audit qui se laisse trouver
+
+**Protection des ports — test de bout en bout** (8089 Aspia, 8050 Aspia, 15901 VNC) :
+
+- bloqué depuis Internet (timeout 6 s sur ipcow), toujours ouvert en LAN et en hairpin ;
+- ligne supprimée → port rouvert (vérifié en VNC, bannière `RFB 003.008`), ligne remise → rebloqué ;
+- lignes d'audit « Connexion autorisée sur le port … (autorisé : réseau local / skypichat.mooo.com) »
+  visibles ; une IP blacklistée (151.243.11.105) apparue à tort dans l'audit : trace de l'ancienne
+  version, purgée.
+
+**Correctifs issus du log** :
+
+- **WinDivert voit les SYN avant que le pare-feu ne les jette** : les lignes « Connexion autorisée »
+  sans « (autorisé : …) » étaient des tentatives bloquées → `TracerConnexionPortProtege` sort si
+  l'hôte est vide ; purge au démarrage des fausses traces PortGuard de l'ancienne version
+  (`LoadAudit`, message sans « (autorisé : ») ;
+- **`[WARN] netsh … set rule … exit=1`** à chaque nouveau port : `add` direct si le port n'est pas
+  encore dans `_appliques`, `set` seulement pour la mise à jour sur place ;
+- **inondation `IPC ERREUR : Access to the path is denied`** : le pipe IPC était à 1 instance, un client
+  qui n'avait pas relâché son tuyau faisait échouer la création en boucle → `ServiceIpcServer`
+  : 4 instances, pause 100 ms avant de réessayer, message limité à une fois par minute.
+
+**Audit — UI et web** :
+
+- UI : le filtre (Détecteur + Recherche) et le tri par colonne portaient seulement sur les 12 lignes
+  affichées (triées par nombre → les groupes PortGuard à 1 occurrence restaient cachés) →
+  `AppliquerFiltreAudit()` filtre et trie sur `_allAuditGrouped` avant la limite ; la combo Détecteur
+  est remplie depuis la liste complète (PortGuard y figure) ; `HandleGridSorting` rappelle
+  `AppliquerFiltreAudit()` pour AuditGrid ;
+- web : plus de `Take(200)` sur l'audit ; `data-sort="yyyyMMddHHmmss"` sur toutes les cellules de
+  dates des tableaux (le tri JS comparait `dd/MM HH:mm:ss` comme du texte).
+
+**UI Réglages** :
+
+- bouton supprimer par ligne épuré : glyphe Segoe MDL2 `E74D` sans fond ni contour, rouge au survol,
+  colonne 32 px ;
+- style `CellulesReglages` (marge 8 px à gauche / 6 px à droite) sur les 8 grilles des Réglages et des
+  Appareils de confiance.
+
+**Commits** : `e2996b0` (traces PortGuard, add direct, boucle IPC, UI), `0e79055` (audit UI + web,
+purge).
 
 ### Session 2026-12-23 — l'IP publique au peigne fin, et la protection des ports
 
