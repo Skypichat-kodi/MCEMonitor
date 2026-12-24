@@ -96,29 +96,6 @@ _(rien)_
 
 ### 🟡 Planifié
 
-- [ ] **Désinstallation : les règles du pare-feu doivent partir avec MCEMonitor**
-  - Aujourd'hui l'installeur (`[UninstallRun]`) tue `NetMonitor.Service.exe` au `taskkill` sans lui
-    demander de libérer ses règles : restent dans le pare-feu Windows les règles `NetMonitor-Block-*`
-    (chaque IP bloquée, entrée `-In` et sortie `-Out`), `NetMonitor-Block-Process-*` (blocage de
-    processus), `NetMonitor-PortGuard-*` (protection des ports) et `NetMonitorWebPort` (port web)
-  - **Voulu** : l'Uninstaller retire toutes les règles NetMonitor du pare-feu avant d'arrêter le
-    service, **sans vider les fichiers d'état** — une commande IPC dédiée (par ex. `firewall-release`)
-    qui supprime `NetMonitor-Block-*`, `NetMonitor-Block-Process-*`, `NetMonitor-PortGuard-*` et
-    `NetMonitorWebPort` ; filet si le service ne répond plus ou en silencieux :
-    `Remove-NetFirewallRule -DisplayName 'NetMonitor-*'` + `NetMonitorWebPort`
-  - **Ne pas réutiliser `clear-all-blocked`** : cette commande fait `SaveBlockedIps()` après avoir
-    vidé la liste → `blocked_ips.json` serait écrasé à vide et une future installation ne
-    retrouverait plus les IP bloquées d'avant. Or au démarrage `Program.cs` → `LoadBlockedIps()`
-    relit le fichier et le resynchronise (`SyncFirewallRules` + `SyncProcessRules`), et
-    `PortGuardService` reconstruit ses règles depuis `PortGuardRules` (NetMonitor.config) : si
-    l'état est conservé, la réinstallation rétablit tout ; s'il a été supprimé par le choix
-    « supprimer les logs et fichiers » de l'installeur, l'installation repart propre
-  - **À vérifier** : plus aucune règle `NetMonitor-*` ni `NetMonitorWebPort` dans le pare-feu après
-    désinstallation (interactive et silencieuse) ; service déjà arrêté → le filet fait le ménage ;
-    réinstallation avec `blocked_ips.json` conservé → les IP bloquées reviennent ; ne pas toucher
-    aux règles d'un autre logiciel (`NetMonitor` est notre préfixe, pas celui d'ailleurs)
-  - **Priorité** : 🟡 moyenne
-
 - [ ] **Site : des adresses propres par page, pour les sitelinks**
   - Le site est une page unique à ancres JS (`#home`, `#docs`, `#sujet/…`) : Google n'y voit qu'une
     page, et les onglets sous le résultat (sitelinks) ne peuvent pas apparaître
@@ -183,8 +160,23 @@ _(rien)_
 - style `CellulesReglages` (marge 8 px à gauche / 6 px à droite) sur les 8 grilles des Réglages et des
   Appareils de confiance.
 
+**Désinstallation — libération du pare-feu (testé sur MCE11-SALON : désinstaller → réinstaller) :**
+
+- commande IPC **`firewall-release`** → `NetMonitorEngine.LibererPareFou()` : verrou `_pareFouLibere`
+  (plus aucune resynchronisation), arrêt de `PortGuardService`, `FirewallHelper.ReleaseAllRules()`
+  (`NetMonitor-Block-*` IP et processus, `NetMonitor-PortGuard-*`, `NetMonitorWebPort`) —**sans toucher
+  aux fichiers d'état** : `blocked_ips.json`, `NetMonitor.config`, historiques restent ;
+- désinstalleur (`MCEMonitorInstaller.iss`) : `LibererPareFeuNetMonitor()` appelée à l'étape
+  `usUninstall` (avant le `taskkill` de `[UninstallRun]`) — script PowerShell temporaire qui envoie la
+  commande au pipe `MCEMonitor_NetMonitorPipe`, puis filet `Remove-NetFirewallRule -DisplayName
+  'NetMonitor-*'` et `'NetMonitorWebPort'` (service arrêté / silencieux) ;
+- vérifié : après désinstallation plus aucune règle `NetMonitor*`, les 5 IP de `blocked_ips.json`
+  conservées ; après réinstallation les 5 IP reviennent bloquées et la règle `NetMonitorWebPort`
+  (TCP 14003) est recréée au démarrage (ajout dans `Program.cs` — elle n'était créée que par
+  `RestartWebServer()`, donc absente tant qu'on n'avait pas cliqué « Appliquer » sur le serveur Web).
+
 **Commits** : `e2996b0` (traces PortGuard, add direct, boucle IPC, UI), `0e79055` (audit UI + web,
-purge).
+purge), `15c41b9` (désinstallation / pare-feu).
 
 ### Session 2026-12-23 — l'IP publique au peigne fin, et la protection des ports
 
