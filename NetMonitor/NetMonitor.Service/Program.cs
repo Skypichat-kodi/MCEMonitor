@@ -202,6 +202,14 @@ namespace NetMonitor.Service
             _webServer = new Web.MiniHttpServer(_engine, settings);
             _webServer.Start();
 
+            // Règle pare-feu du port web : sans elle, le port resterait fermé après une
+            // désinstallation/réinstallation (le nettoyage du désinstalleur l'a retirée)
+            // jusqu'à ce qu'on clique « Appliquer » sur le serveur Web.
+            if (settings.WebEnabled)
+                FirewallHelper.UpdateFirewallRule(settings.WebPort);
+            else
+                FirewallHelper.RemoveRule();
+
             // Purge périodique des OTP expirés (évite la fuite mémoire sur _pendingOtps)
             // Fréquence : toutes les 5 min = même durée que OtpExpiryMinutes
             _otpPurgeTimer = new Timer(

@@ -95,6 +95,10 @@ namespace NetMonitor.Service
         private Timer? _pareFusMinuteur;
         private bool _pareFusDemande;
 
+        // Vrai après la libération demandée par le désinstalleur : plus aucune règle
+        // ne doit être recréée avant l'arrêt du processus.
+        private bool _pareFouLibere;
+
         /// <summary>
         /// IPs dont le blocage a été reporté faute de géolocalisation, avec la décision
         /// qui en décidera. La première rencontre d'une adresse inconnue ne tranche rien :
@@ -135,6 +139,8 @@ namespace NetMonitor.Service
         /// </summary>
         private void DemanderSyncPareFus()
         {
+            if (_pareFouLibere) return;
+
             lock (_pareFusVerrou)
             {
                 _pareFusDemande = true;
@@ -150,6 +156,8 @@ namespace NetMonitor.Service
         /// </summary>
         private void AppliquerSyncPareFus()
         {
+            if (_pareFouLibere) return;
+
             lock (_pareFusVerrou)
             {
                 if (!_pareFusDemande) return;
@@ -2940,6 +2948,34 @@ namespace NetMonitor.Service
         public void ForceScan()
         {
             CoreLog.Write("ForceScan demandé (no-op en mode ETW).");
+        }
+
+        /// <summary>
+        /// Désinstallation : retire toutes les règles pare-feu du produit (blocage
+        /// d'IP, blocage de processus, protection des ports, port web) SANS toucher
+        /// aux fichiers d'état. Une réinstallation retrouve ainsi ses IP bloquées
+        /// (blocked_ips.json → SyncFirewallRules au démarrage) et sa table de ports
+        /// (NetMonitor.config → PortGuardService). La protection des ports est arrêtée
+        /// et toute resynchronisation bloquée, pour qu'aucune règle ne réapparaisse
+        /// avant que le désinstalleur n'arrête le service.
+        /// </summary>
+        public void LibererPareFou()
+        {
+            _pareFouLibere = true;
+
+            lock (_pareFusVerrou)
+            {
+                _pareFusDemande = false;
+                _pareFusMinuteur?.Dispose();
+                _pareFusMinuteur = null;
+            }
+
+            _portGuard?.Dispose();
+            _portGuard = null;
+
+            FirewallHelper.ReleaseAllRules();
+
+            CoreLog.Info("[UNINSTALL] Règles pare-feu NetMonitor libérées (fichiers d'état conservés)");
         }
 
         // ------------------------------------------------------------

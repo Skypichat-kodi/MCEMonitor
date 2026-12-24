@@ -686,5 +686,17 @@ namespace NetMonitor.Service
                 CoreLog.Warn($"DeleteAllPortGuardRules : {ex.Message}");
             }
         }
+
+        /// <summary>
+        /// Désinstallation : retire TOUTES les règles pare-feu du produit —
+        /// NetMonitor-Block-* (IP et processus), NetMonitor-PortGuard-*, et
+        /// NetMonitorWebPort — sans toucher aux fichiers d'état.
+        /// </summary>
+        public static void ReleaseAllRules()
+        {
+            DeleteAllBlockRules();
+            DeleteAllPortGuardRules();
+            RemoveRule();
+        }
     }
 }

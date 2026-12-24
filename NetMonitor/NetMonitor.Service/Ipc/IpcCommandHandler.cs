@@ -256,6 +256,7 @@ namespace NetMonitor.Service.Ipc
                 case "restore-default-patterns":    HandleRestoreDefaultPatterns(server); break;
                 case "reset-all":                   HandleResetAll(server); break;
                 case "get-trusted-devices":         HandleGetTrustedDevices(server); break;                                                                                                          
+                case "firewall-release":            HandleFirewallRelease(server); break;
                 default:                            IpcResponse.Error(server, "unknown command"); break;
             }
         }
@@ -684,6 +685,25 @@ namespace NetMonitor.Service.Ipc
             catch (Exception ex) { IpcResponse.Error(server, ex.Message); }
         }
         
+        /// <summary>
+        /// Désinstallation (appelé par le désinstalleur) : retire tes règles pare-feu
+        /// NetMonitor sans vider les fichiers d'état. Une réinstallation retrouve
+        /// alors les IP bloquées et la protection des ports.
+        /// </summary>
+        private void HandleFirewallRelease(NamedPipeServerStream server)
+        {
+            try
+            {
+                _engine.LibererPareFou();
+                IpcResponse.Json(server, new { status = "ok", released = true });
+            }
+            catch (Exception ex)
+            {
+                CoreLog.Error("Erreur HandleFirewallRelease : " + ex.Message);
+                IpcResponse.Error(server, ex.Message);
+            }
+        }
+
         /// <summary>État de la géolocalisation, pour l indicateur de la barre d état.</summary>
         private void HandleGetGeoIpStatus(NamedPipeServerStream server)
         {

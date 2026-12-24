@@ -730,6 +730,49 @@ begin
   end;
 end;
 
+// ============================================================
+//  Désinstallation : libérer les règles NetMonitor du pare-feu
+//
+//  D'abord on demande au service (IPC « firewall-release ») : il retire ses règles
+//  sans toucher à blocked_ips.json ni à NetMonitor.config, une réinstallation
+//  retrouve donc ses IP bloquées et sa protection des ports. Puis, en filet (service
+//  déjà arrêté, qui ne répond pas, ou en mode silencieux), PowerShell retire ce
+//  qui resterait.
+// ============================================================
+procedure LibererPareFeuNetMonitor();
+var
+  ScriptFile: String;
+  ScriptContent: String;
+  ResultCode: Integer;
+begin
+  ScriptFile := ExpandConstant('{tmp}\netmonitor-firewall.ps1');
+
+  ScriptContent :=
+    '$ErrorActionPreference = "SilentlyContinue"' + #13#10 +
+    'try {' + #13#10 +
+    '  $p = New-Object System.IO.Pipes.NamedPipeClientStream(".", "MCEMonitor_NetMonitorPipe", "InOut")' + #13#10 +
+    '  $p.Connect(3000)' + #13#10 +
+    '  $b = [Text.Encoding]::UTF8.GetBytes("firewall-release")' + #13#10 +
+    '  $p.Write($b, 0, $b.Length)' + #13#10 +
+    '  $p.Flush()' + #13#10 +
+    '  $buf = New-Object byte[] 1024' + #13#10 +
+    '  $null = $p.Read($buf, 0, 1024)' + #13#10 +
+    '  $p.Dispose()' + #13#10 +
+    '} catch {}' + #13#10 +
+    'Remove-NetFirewallRule -DisplayName "NetMonitor-*" -ErrorAction SilentlyContinue' + #13#10 +
+    'Remove-NetFirewallRule -DisplayName "NetMonitorWebPort" -ErrorAction SilentlyContinue';
+
+  SaveStringToFile(ScriptFile, ScriptContent, False);
+
+  Log('=== Libération des règles pare-feu NetMonitor ===');
+  Exec('powershell.exe',
+       '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + ScriptFile + '"',
+       '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Log('=== Libération pare-feu terminée (code ' + IntToStr(ResultCode) + ') ===');
+
+  DeleteFile(ScriptFile);
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   DataDir, BackupDir: String;
@@ -738,6 +781,14 @@ var
   i: Integer;
   SourceFile, DestFile: String;
 begin
+  // Avant tout arrêt du service (taskkill de [UninstallRun]) : on lui demande de
+  // libérer ses règles pare-feu, puis un filet PowerShell passe derrière.
+  if CurUninstallStep = usUninstall then
+  begin
+    LibererPareFeuNetMonitor();
+    Exit;
+  end;
+
   if CurUninstallStep = usPostUninstall then
   begin
     if UninstallSilent then
